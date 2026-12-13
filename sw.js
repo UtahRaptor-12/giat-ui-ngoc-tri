@@ -1,5 +1,5 @@
-/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.0 (iPhone, iPad & Windows PWA — Bulletproof Auto-Update) */
-const CACHE_NAME = 'ngoctri-pwa-v8.8.0';
+/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.4 (iPhone, iPad & Windows PWA — Bulletproof Auto-Update) */
+const CACHE_NAME = 'ngoctri-pwa-v8.8.4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -65,7 +65,15 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+            const isRootNav = req.mode === 'navigate' && (url.pathname === '/' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'));
+            const cloneRoot = isRootNav ? res.clone() : null;
+            const cloneIdx = isRootNav ? res.clone() : null;
+            caches.open(CACHE_NAME).then((c) => {
+              const tasks = [c.put(req, clone)];
+              if (cloneRoot) tasks.push(c.put('./', cloneRoot));
+              if (cloneIdx) tasks.push(c.put('./index.html', cloneIdx));
+              return Promise.all(tasks);
+            }).catch(() => {});
           }
           return res;
         })
