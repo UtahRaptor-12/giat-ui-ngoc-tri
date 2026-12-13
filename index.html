@@ -48,7 +48,13 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.0';
+      var BASE_VER = 'v8.8.4';
+      try {
+        if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
+          var cleanUrl = window.location.pathname + (window.location.hash || '');
+          window.history.replaceState(null, '', cleanUrl);
+        }
+      } catch (e) {}
       try {
         var req = indexedDB.open('GiatUiPro_OTA_DB', 1);
         req.onupgradeneeded = function (ev) {
@@ -70,7 +76,9 @@
                 } catch (e) {}
                 return;
               }
+              if (window.__GIATUI_OTA_BOOTED__ || window.__GIATUI_OTA_SUPERSEDED__) return;
               window.__GIATUI_OTA_BOOTED__ = true;
+              window.__GIATUI_OTA_SUPERSEDED__ = true;
               var bootFlag = '<script>window.__GIATUI_OTA_BOOTED__=true;<\/script>';
               var injected = /<head\b[^>]*>/i.test(rec.html)
                 ? rec.html.replace(/<head\b[^>]*>/i, function (m) { return m + bootFlag; })
@@ -245,6 +253,8 @@
       #modal-extra-labels,
       #modal-admin-login,
       #modal-scanner,
+      #modal-order-quick-info,
+      #modal-confirm,
       #toast-container,
       .no-print {
         display: none !important;
@@ -882,7 +892,7 @@
 
   <!-- APP SHELL (Hidden until authenticated) -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- TOP HEADER (v8.8.0: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
+    <!-- TOP HEADER (v8.8.4: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-xs ios-header-safe">
       <div class="max-w-[1400px] mx-auto px-3 sm:px-4 py-2 flex flex-col items-center gap-2">
         <!-- Row 1: Khung tên tiệm nổi bật chính giữa -->
@@ -898,7 +908,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.0</span>
+            <span id="app-version-badge" class="hidden">v8.8.4</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2656,13 +2666,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.0</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.4</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.0</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.4</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2844,7 +2854,7 @@
       </footer>
     </main>
 
-    <!-- MOBILE BOTTOM NAV (v8.8.0: Quét QR đặt ở trung tâm như app ngân hàng) -->
+    <!-- MOBILE BOTTOM NAV (v8.8.4: Quét QR đặt ở trung tâm như app ngân hàng) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 mobile-bottom-nav px-1.5 pt-1">
       <div class="flex items-end justify-around gap-0.5 max-w-md mx-auto">
         <button type="button" data-tab="receive" id="nav-mobile-receive" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold transition-all">
@@ -3107,7 +3117,7 @@
 
       <div class="p-5 space-y-4 overflow-y-auto">
         <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center">
-          <video id="qr-video" playsinline muted class="w-full h-full object-cover hidden"></video>
+          <video id="qr-video" autoplay playsinline webkit-playsinline="true" muted class="w-full h-full object-cover hidden"></video>
           <canvas id="qr-canvas" class="hidden"></canvas>
           <div id="qr-camera-placeholder" class="text-center p-5 text-slate-300 space-y-2">
             <i data-lucide="camera" class="w-10 h-10 mx-auto text-sky-400"></i>
@@ -3278,7 +3288,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.0';
+      const APP_VERSION = 'v8.8.4';
       const SUPER_ADMIN_EMAIL = 'ngocduy200199@gmail.com';
       const DEFAULT_CLOUD_API_URL = ''; // Tự động điền khi Admin bấm "Tải index.html gắn sẵn Cloud"
       const DEFAULT_GOOGLE_CLIENT_ID = '857683148680-bsm7slq2a3t9q3ho0e8qhq2kfqfvd555.apps.googleusercontent.com';
@@ -4058,7 +4068,7 @@
         const emergency = safeGetStorage(STORAGE_KEY_EMERGENCY_BACKUP);
         if (emergency && Array.isArray(emergency.orders) && emergency.orders.length) {
           orders = emergency.orders;
-          safeSetStorage(STORAGE_KEY_ORDERS, orders);
+          safeSetStorage(STORAGE_KEY_ORDERS, orders, { skipVault: true });
         } else {
           // Không tự tạo đơn mẫu giả khi đã có đồng bộ Cloud để tránh ghi đè dữ liệu thật trên Google Sheet
           orders = [];
@@ -4134,18 +4144,7 @@
           orders = mergeOrdersList(orders, latestOrders, deletedOrderIds || {});
         }
 
-        // Fetch live order status from cloud shop-sync.json / GitHub Raw when customer scans QR!
-        if (!openCustomerTrackingView._skipRemote && /^https?:$/i.test(window.location.protocol)) {
-          pullCloudShopSyncIfNewer(true).then(applied => {
-            if (applied && activeTrackOrderId === orderId) {
-              openCustomerTrackingView._skipRemote = true;
-              openCustomerTrackingView(orderId, activeTrackIsInternalPreview);
-              openCustomerTrackingView._skipRemote = false;
-            }
-          }).catch(() => {});
-        }
-
-        const order = orders.find(o => o.id.toUpperCase() === String(orderId || '').toUpperCase());
+        const order = orders.find(o => String(o.id || '').toUpperCase() === String(orderId || '').toUpperCase());
         document.getElementById('track-shop-name').textContent = settings.shopName;
         document.getElementById('track-shop-info').textContent = `${settings.shopAddress} • Hotline: ${settings.shopPhone}`;
         document.getElementById('track-order-id').textContent = orderId || '---';
@@ -4153,9 +4152,47 @@
         const notFoundEl = document.getElementById('track-not-found');
         const contentEl = document.getElementById('track-content');
 
+        // Fetch live order status from Firebase Realtime (<0.5s) AND cloud shop-sync.json when customer scans QR!
+        const shouldFetchRemote = !openCustomerTrackingView._skipRemote && /^https?:$/i.test(window.location.protocol);
+        if (shouldFetchRemote) {
+          if (!order && notFoundEl && contentEl) {
+            notFoundEl.classList.remove('hidden');
+            contentEl.classList.add('hidden');
+            const nfH2 = notFoundEl.querySelector('h2');
+            const nfP = notFoundEl.querySelector('p');
+            if (nfH2) nfH2.textContent = 'Đang tải thông tin đơn hàng...';
+            if (nfP) nfP.textContent = 'Vui lòng chờ giây lát để đồng bộ trạng thái mới nhất từ tiệm.';
+          }
+          (async () => {
+            try {
+              const p1 = pullPublicRtdbForCustomerTracking().catch(() => false);
+              const p2 = pullCloudShopSyncIfNewer(true).catch(() => false);
+              const [r1, r2] = await Promise.all([p1, p2]);
+              let r3 = false;
+              const foundNow = orders.some(o => String(o.id || '').toUpperCase() === String(orderId || '').toUpperCase());
+              if (!foundNow && _discoveredRtdbPublic && _discoveredRtdbPublic.url) {
+                r3 = await pullPublicRtdbForCustomerTracking().catch(() => false);
+              }
+              if (activeTrackOrderId === orderId && (r1 || r2 || r3 || !order)) {
+                openCustomerTrackingView._skipRemote = true;
+                openCustomerTrackingView(orderId, activeTrackIsInternalPreview);
+                openCustomerTrackingView._skipRemote = false;
+              }
+            } catch (e) {}
+          })();
+          if (!order) {
+            lucide.createIcons();
+            return;
+          }
+        }
+
         if (!order) {
           notFoundEl.classList.remove('hidden');
           contentEl.classList.add('hidden');
+          const nfH2 = notFoundEl.querySelector('h2');
+          const nfP = notFoundEl.querySelector('p');
+          if (nfH2) nfH2.textContent = 'Không tìm thấy mã đơn này';
+          if (nfP) nfP.textContent = 'Vui lòng kiểm tra lại mã QR hoặc liên hệ trực tiếp cửa tiệm.';
           lucide.createIcons();
           return;
         }
@@ -4260,6 +4297,18 @@
         }
         const m = h.match(/^#track=([^&]+)/i);
         if (m && m[1]) {
+          const fbM = h.match(/[&?]fb=([^&]+)/i);
+          const rmM = h.match(/[&?]rm=([^&]+)/i);
+          if (fbM && fbM[1]) {
+            let fbHost = fbM[1];
+            try { fbHost = decodeURIComponent(fbHost); } catch (e) {}
+            const fbUrl = /^https?:\/\//i.test(fbHost) ? normalizeRtdbUrl(fbHost) : normalizeRtdbUrl('https://' + fbHost);
+            let rmVal = DEFAULT_RTDB_CONFIG.room;
+            if (rmM && rmM[1]) {
+              try { rmVal = sanitizeRtdbRoom(decodeURIComponent(rmM[1])); } catch (e) {}
+            }
+            if (fbUrl) _discoveredRtdbPublic = { url: fbUrl, room: rmVal };
+          }
           openCustomerTrackingView(decodeURIComponent(m[1]));
           return true;
         }
@@ -4312,9 +4361,10 @@
         if (activeTrackOrderId) return;
         const hadSessionEmail = currentSession && currentSession.email ? currentSession.email : '';
         const authed = isAuthenticated();
-        if (!authed && hadSessionEmail) {
+        // Do not wipe a staff session before IndexedDB Vault finishes hydrating staffAccounts
+        if (!authed && hadSessionEmail && vaultHydrated) {
           currentSession = null;
-                    safeRemoveStorage(STORAGE_KEY_SESSION);
+          safeRemoveStorage(STORAGE_KEY_SESSION);
           try { sessionStorage.removeItem(STORAGE_KEY_SESSION); } catch (e) {}
         }
         const gate = document.getElementById('auth-gate-screen');
@@ -4329,7 +4379,7 @@
         if (gateShop) gateShop.textContent = settings.shopName || 'Tiệm giặt ủi Ngọc Trí';
         const gateAddr = document.getElementById('gate-shop-address');
         if (gateAddr) gateAddr.textContent = settings.shopAddress || '503 Lê Đại Hành, P Thống Nhất, Gia Lai';
-        if (!authed && hadSessionEmail) {
+        if (!authed && hadSessionEmail && vaultHydrated) {
           switchGatePage('select');
           showGateAuthAlert(
             'Tài khoản chưa được cấp quyền',
@@ -4689,7 +4739,8 @@
       function stripPhotosForSync(list) {
         return (list || []).map(o => {
           const copy = { ...o };
-          copy.photos = Array.isArray(o.photos) ? o.photos : [];
+          delete copy.photos;
+          delete copy.afterPhotos;
           return copy;
         });
       }
@@ -4719,8 +4770,8 @@
           if (hasLo && !hasCo) return loArr.slice();
           if (!hasLo && hasCo) return coArr.slice();
           if (!hasLo && !hasCo) return [];
-          // Both sides have explicit arrays: if one side is strictly newer, respect deletions on the newer side unless newer is empty while older has photos and wasn't explicitly cleared
-          if (coIsNewer) return coArr.length ? coArr.slice() : (loArr.length ? coArr.slice() : []);
+          // Both sides have explicit arrays: if one side is strictly newer, preserve older photos when newer side has an empty array (e.g. from a photo-less device) unless explicitly cleared
+          if (coIsNewer) return coArr.length ? coArr.slice() : (loArr.length ? loArr.slice() : []);
           return Array.from(new Set([...loArr, ...coArr]));
         };
         (localList || []).forEach(o => { if (o && o.id) map.set(o.id, o); });
@@ -4769,7 +4820,12 @@
       let _rtdbReconnectAttempt = 0;
       let _rtdbConnected = false;
       let _rtdbPushInFlight = false;
+      let _rtdbPushQueued = false;
       let _rtdbInitialHydrated = false;
+      function getUtf8ByteLength(str) {
+        try { return new TextEncoder().encode(String(str || '')).length; }
+        catch (e) { return String(str || '').length * 3; }
+      }
 
       let _discoveredRtdbPublic = null;
       const DEFAULT_RTDB_CONFIG = {
@@ -4927,7 +4983,7 @@
         }
       }
 
-      async function pushShopSyncToFirebaseRTDB(silent = true, allowKeepalive = false) {
+      async function pushShopSyncToFirebaseRTDB(silent = true, allowKeepalive = false, versionOverride = '') {
         const cfg = loadRtdbConfig();
         const urlErr = validateRtdbUrlOrError(cfg.url);
         if (urlErr) {
@@ -4937,19 +4993,27 @@
           return false;
         }
         const endpoint = buildRtdbEndpoint(cfg);
-        if (!endpoint || !navigator.onLine || _rtdbPushInFlight) return false;
+        if (!endpoint || !navigator.onLine) return false;
+        if (_rtdbPushInFlight) {
+          _rtdbPushQueued = true;
+          _hasPendingRtdbPush = true;
+          return false;
+        }
+        clearTimeout(_autoRtdbPushTimer);
         _rtdbPushInFlight = true;
+        _rtdbPushQueued = false;
         try {
           // On first push of a session, pull-merge first so a fresh device never overwrites existing cloud orders
           if (!_rtdbInitialHydrated) {
             await pullShopSyncFromFirebaseRTDB(true).catch(() => {});
             _rtdbInitialHydrated = true;
           }
-          const payload = buildCompactTransferPayload(true);
+          const effectiveVer = (versionOverride && String(versionOverride).trim()) || APP_VERSION;
+          const payload = buildCompactTransferPayload(true, effectiveVer);
           // Wrap inside safe envelope (payloadJson string) so Firebase RTDB NEVER rejects keys containing '.', '/', '#', '$', '[', ']' (like email keys in deletedAccountEmails) and NEVER strips empty arrays!
           const envelope = {
             app: 'GiatUiPro',
-            version: APP_VERSION,
+            version: effectiveVer,
             senderId: CLIENT_INSTANCE_ID,
             syncedAt: payload.syncedAt,
             orderCount: Array.isArray(payload.orders) ? payload.orders.length : 0,
@@ -4961,7 +5025,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: bodyStr
           };
-          if (allowKeepalive && bodyStr.length < 60000) fetchOpts.keepalive = true;
+          if (allowKeepalive && getUtf8ByteLength(bodyStr) < 58000) fetchOpts.keepalive = true;
           const res = await fetchWithTimeout(endpoint, fetchOpts, 12000);
           if (!res.ok) {
             const errBody = await res.text().catch(() => '');
@@ -4972,7 +5036,7 @@
                 : `Firebase PUT HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 100) : ''}`);
             throw new Error(msg);
           }
-          _hasPendingRtdbPush = false;
+          if (!_rtdbPushQueued) _hasPendingRtdbPush = false;
           _lastCloudSyncAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           _lastCloudSyncSource = 'Firebase Realtime (<1s)';
           _lastCloudSyncError = '';
@@ -4986,6 +5050,10 @@
           return false;
         } finally {
           _rtdbPushInFlight = false;
+          if (_rtdbPushQueued) {
+            _rtdbPushQueued = false;
+            scheduleAutoRtdbPush(120);
+          }
         }
       }
 
@@ -5019,6 +5087,25 @@
           return true;
         }
         return false;
+      }
+
+      async function pullPublicRtdbForCustomerTracking() {
+        const localCfg = loadRtdbConfig();
+        const url = (_discoveredRtdbPublic && _discoveredRtdbPublic.url) || (localCfg && localCfg.url) || '';
+        const room = (_discoveredRtdbPublic && _discoveredRtdbPublic.room) || (localCfg && localCfg.room) || DEFAULT_RTDB_CONFIG.room;
+        if (!url || !navigator.onLine) return false;
+        const endpoint = buildRtdbEndpoint({ url, room, auth: (localCfg && localCfg.auth) || '', enabled: true });
+        if (!endpoint) return false;
+        try {
+          const res = await fetchWithTimeout(`${endpoint}${endpoint.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' }, 9000);
+          if (!res.ok) return false;
+          const raw = await res.json();
+          const data = unwrapRtdbPayload(raw);
+          if (!data || data.app !== 'GiatUiPro') return false;
+          return applyIncomingSyncPayload(data, true);
+        } catch (e) {
+          return false;
+        }
       }
 
       function startFirebaseRealtimeStream() {
@@ -5364,12 +5451,14 @@
         };
         if (sha) payload.sha = sha;
 
-        const putRes = await fetchWithTimeout(apiUrl, {
+        const serializedBody = JSON.stringify(payload);
+        const putOpts = {
           method: 'PUT',
           headers,
-          body: JSON.stringify(payload),
-          keepalive: contentText.length < 60000
-        }, 25000);
+          body: serializedBody
+        };
+        if (getUtf8ByteLength(serializedBody) < 58000) putOpts.keepalive = true;
+        const putRes = await fetchWithTimeout(apiUrl, putOpts, 25000);
         const putData = await putRes.json().catch(() => ({}));
         if (!putRes.ok) {
           const err = new Error((putData && putData.message) || `GitHub HTTP ${putRes.status}`);
@@ -5400,7 +5489,7 @@
       // ============================================================
       // IPHONE PWA SYNC & CLOUD AUTO-UPDATE (v8.5.0)
       // ============================================================
-      function buildCompactTransferPayload(forCloud = false) {
+      function buildCompactTransferPayload(forCloud = false, versionOverride = '') {
         // Strip heavy base64 photos so transfer payload stays lightweight & fast.
         // Cloud shop-sync.json keeps ALL orders & wageLogs (NEVER contains GitHub Token!).
         // Local clipboard transfer code (forCloud=false) includes ghConfig so pasting ONCE into iPhone App activates automatic 2-way sync!
@@ -5413,7 +5502,7 @@
         });
         const payload = {
           app: 'GiatUiPro',
-          version: APP_VERSION,
+          version: (versionOverride && String(versionOverride).trim()) || APP_VERSION,
           syncedAt: new Date().toISOString(),
           settings,
           staffAccounts,
@@ -5560,9 +5649,10 @@
         const hasIncomingOrders = Array.isArray(data.orders) && data.orders.length > 0;
         const hasIncomingDeleted = data.deletedOrderIds && typeof data.deletedOrderIds === 'object' && Object.keys(data.deletedOrderIds).length > 0;
         if (hasIncomingOrders || hasIncomingDeleted) {
-          const prevSig = orders.map(o => `${o.id}|${o.updatedAt || ''}|${o.status || ''}|${o.totalQty || 0}|${o.customerName || ''}|${o.customerPhone || ''}|${o.dueDate || ''}|${o.amount || 0}|${o.paid ? 1 : 0}|${o.notifiedAt || ''}|${o.note || ''}|${o.shelfLocation ? o.shelfLocation.shelfId + ':' + o.shelfLocation.level : ''}`).join('||');
+          const makeOrderSig = o => `${o.id}|${o.updatedAt || ''}|${o.status || ''}|${o.totalQty || 0}|${o.clothesKg || 0}|${o.customerName || ''}|${o.customerPhone || ''}|${o.dueDate || ''}|${o.duePeriod || ''}|${o.amount || 0}|${o.paid ? 1 : 0}|${o.notifiedAt || ''}|${o.note || ''}|${o.shelfLocation ? o.shelfLocation.shelfId + ':' + o.shelfLocation.level : ''}`;
+          const prevSig = orders.map(makeOrderSig).join('||');
           const mergedOrders = mergeOrdersList(orders, data.orders || [], data.deletedOrderIds || {});
-          const nextSig = mergedOrders.map(o => `${o.id}|${o.updatedAt || ''}|${o.status || ''}|${o.totalQty || 0}|${o.customerName || ''}|${o.customerPhone || ''}|${o.dueDate || ''}|${o.amount || 0}|${o.paid ? 1 : 0}|${o.notifiedAt || ''}|${o.note || ''}|${o.shelfLocation ? o.shelfLocation.shelfId + ':' + o.shelfLocation.level : ''}`).join('||');
+          const nextSig = mergedOrders.map(makeOrderSig).join('||');
           if (nextSig !== prevSig) {
             orders = mergedOrders;
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
@@ -5626,14 +5716,21 @@
       }
 
       let shopSyncPushInFlight = false;
+      let _ghPushQueued = false;
       async function pushShopSyncToGitHub(silent = false) {
-        if (shopSyncPushInFlight) return false;
+        if (shopSyncPushInFlight) {
+          _ghPushQueued = true;
+          _hasPendingCloudPush = true;
+          return false;
+        }
         const cfg = loadGitHubConfig();
         if (!cfg.token || !cfg.repo) {
           if (!silent) showToast('Máy này chưa ghép nối Token ghi máy chủ. Hãy bấm "Quét QR Ghép Nối" hoặc dán mã từ máy Admin!', 'info');
           return false;
         }
+        clearTimeout(_autoCloudPushTimer);
         shopSyncPushInFlight = true;
+        _ghPushQueued = false;
         setHeaderSyncSpinning(true);
         try {
           if (!silent) showToast('Đang gộp dữ liệu máy chủ & đẩy lên GitHub...', 'info');
@@ -5656,7 +5753,7 @@
               throw err;
             }
           }
-          _hasPendingCloudPush = false;
+          if (!_ghPushQueued) _hasPendingCloudPush = false;
           _lastCloudSyncAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           _lastCloudSyncSource = 'Đẩy 2 chiều GitHub';
           _lastCloudSyncError = '';
@@ -5671,6 +5768,10 @@
         } finally {
           shopSyncPushInFlight = false;
           setHeaderSyncSpinning(false);
+          if (_ghPushQueued) {
+            _ghPushQueued = false;
+            scheduleAutoCloudSync(400);
+          }
         }
       }
 
@@ -5679,30 +5780,174 @@
       let _fastUpdateWatchTimer = null;
       let _fastUpdateWatchTarget = '';
       let _fastUpdateWatchTries = 0;
+      let _versionBroadcastChannel = null;
+
+      function compareAppVer(a, b) {
+        if (typeof window.__giatUiCompareVer === 'function') {
+          return window.__giatUiCompareVer(a, b);
+        }
+        const pa = String(a || '0').replace(/^[^0-9]*/, '').split('.').map(n => parseInt(n, 10) || 0);
+        const pb = String(b || '0').replace(/^[^0-9]*/, '').split('.').map(n => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0, db = pb[i] || 0;
+          if (da !== db) return da > db ? 1 : -1;
+        }
+        return 0;
+      }
+
+      function notifyOtherTabsVersionUpdated(newVer) {
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            if (!_versionBroadcastChannel) _versionBroadcastChannel = new BroadcastChannel('giatui_version_sync');
+            _versionBroadcastChannel.postMessage({ type: 'version_updated', version: newVer, at: Date.now() });
+          }
+        } catch (e) {}
+        try {
+          localStorage.setItem('giatui_version_signal_v8', JSON.stringify({ version: newVer, at: Date.now() }));
+        } catch (e) {}
+      }
+
+      async function fetchLatestRemoteVersionInfo() {
+        const now = Date.now();
+        const cfg = loadGitHubConfig();
+        const repo = (cfg && cfg.repo) || DEFAULT_GH_REPO;
+        const branch = (cfg && cfg.branch) || DEFAULT_GH_BRANCH;
+        const candidates = [];
+
+        const tryOrigin = async () => {
+          try {
+            const res = await fetchWithTimeout(`./version.json?t=${now}`, { cache: 'no-store' }, 8000);
+            if (!res || !res.ok) return null;
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (ct && !ct.includes('json') && !ct.includes('text/plain')) return null;
+            const info = await res.json();
+            const ver = info && info.version ? String(info.version).trim() : '';
+            return ver ? { version: ver, source: 'origin' } : null;
+          } catch (e) { return null; }
+        };
+
+        const tryGitHubApi = async () => {
+          try {
+            const headers = { 'Accept': 'application/vnd.github+json' };
+            if (cfg && cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+            const apiUrl = `https://api.github.com/repos/${repo}/contents/version.json?ref=${encodeURIComponent(branch)}&_t=${now}`;
+            const res = await fetchWithTimeout(apiUrl, { cache: 'no-store', headers }, 8000);
+            if (!res || !res.ok) return null;
+            const meta = await res.json();
+            if (!meta || !meta.content) return null;
+            const info = JSON.parse(decodeBase64Utf8(meta.content));
+            const ver = info && info.version ? String(info.version).trim() : '';
+            return ver ? { version: ver, source: 'github-api' } : null;
+          } catch (e) { return null; }
+        };
+
+        const tryGitHubRaw = async () => {
+          try {
+            const rawUrl = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/version.json?_t=${now}`;
+            const res = await fetchWithTimeout(rawUrl, { cache: 'no-store' }, 8000);
+            if (!res || !res.ok) return null;
+            const info = await res.json();
+            const ver = info && info.version ? String(info.version).trim() : '';
+            return ver ? { version: ver, source: 'github-raw' } : null;
+          } catch (e) { return null; }
+        };
+
+        const results = await Promise.all([tryOrigin(), tryGitHubApi(), tryGitHubRaw()]);
+        results.forEach(r => { if (r && r.version) candidates.push(r); });
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => compareAppVer(b.version, a.version));
+        return candidates[0];
+      }
+
+      async function fetchVerifiedRemoteIndexHtml(targetVer) {
+        const now = Date.now();
+        const cfg = loadGitHubConfig();
+        const repo = (cfg && cfg.repo) || DEFAULT_GH_REPO;
+        const branch = (cfg && cfg.branch) || DEFAULT_GH_BRANCH;
+        const baseUrl = window.location.origin + window.location.pathname;
+
+        const validateHtml = (txt, source) => {
+          if (!txt || txt.length < 50000 || !/<html/i.test(txt) || !/<\/html>/i.test(txt)) return null;
+          const vm = txt.match(/const APP_VERSION\s*=\s*'([^']+)'/);
+          const fetchedVer = vm ? vm[1].trim() : '';
+          if (!fetchedVer) return null;
+          if (compareAppVer(fetchedVer, APP_VERSION) > 0) {
+            return { html: txt, version: fetchedVer, source };
+          }
+          return null;
+        };
+
+        // 1. Try current origin (Cloudflare Pages) first
+        try {
+          const htmlRes = await fetchWithTimeout(`${baseUrl}?v=${encodeURIComponent(targetVer)}&t=${now}`, { cache: 'no-store' }, 12000);
+          if (htmlRes && htmlRes.ok) {
+            const ok = validateHtml(await htmlRes.text(), 'origin');
+            if (ok && compareAppVer(ok.version, targetVer) >= 0) return ok;
+          }
+        } catch (e) {}
+
+        // 2. Fallback to GitHub API (0-second delay even while Cloudflare Pages is still building!)
+        try {
+          const headers = { 'Accept': 'application/vnd.github.raw+json' };
+          if (cfg && cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+          const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}&_t=${now}`;
+          const ghRes = await fetchWithTimeout(apiUrl, { cache: 'no-store', headers }, 15000);
+          if (ghRes && ghRes.ok) {
+            const ok = validateHtml(await ghRes.text(), 'github-api');
+            if (ok) return ok;
+          }
+        } catch (e) {}
+
+        // 3. Fallback to raw.githubusercontent.com
+        try {
+          const rawUrl = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/index.html?_t=${now}`;
+          const rawRes = await fetchWithTimeout(rawUrl, { cache: 'no-store' }, 15000);
+          if (rawRes && rawRes.ok) {
+            const ok = validateHtml(await rawRes.text(), 'github-raw');
+            if (ok) return ok;
+          }
+        } catch (e) {}
+
+        return null;
+      }
+
+      async function clearSwCachesAndUpdate() {
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) {
+              await r.update().catch(() => {});
+              if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+          }
+        } catch (e) {}
+      }
 
       function startFastRemoteUpdateWatch(targetVer) {
         if (!targetVer || !/^https?:$/i.test(window.location.protocol)) return;
-        const cmp = (typeof window.__giatUiCompareVer === 'function')
-          ? window.__giatUiCompareVer(targetVer, APP_VERSION)
-          : (targetVer !== APP_VERSION ? 1 : 0);
-        if (cmp <= 0) return;
+        if (compareAppVer(targetVer, APP_VERSION) <= 0) return;
         if (_fastUpdateWatchTimer && _fastUpdateWatchTarget === targetVer) return;
         if (_fastUpdateWatchTimer) { clearInterval(_fastUpdateWatchTimer); _fastUpdateWatchTimer = null; }
         _fastUpdateWatchTarget = targetVer;
         _fastUpdateWatchTries = 0;
-        checkRemoteVersionAndAutoUpdate(false);
+        checkRemoteVersionAndAutoUpdate(false, targetVer);
         _fastUpdateWatchTimer = setInterval(() => {
           _fastUpdateWatchTries++;
-          if (_fastUpdateWatchTries > 18) {
+          if (_fastUpdateWatchTries > 30) {
             clearInterval(_fastUpdateWatchTimer);
             _fastUpdateWatchTimer = null;
             return;
           }
-          if (navigator.onLine) checkRemoteVersionAndAutoUpdate(false);
-        }, 8000);
+          if (navigator.onLine) checkRemoteVersionAndAutoUpdate(false, targetVer);
+        }, 5000);
       }
 
-      async function checkRemoteVersionAndAutoUpdate(manual = false) {
+      async function checkRemoteVersionAndAutoUpdate(manual = false, hintVersion = '') {
         if (versionCheckInFlight || !/^https?:$/i.test(window.location.protocol)) {
           if (manual && !/^https?:$/i.test(window.location.protocol)) {
             showToast('Chức năng tự cập nhật chỉ chạy khi mở trên web (Cloudflare Pages).', 'info');
@@ -5712,78 +5957,48 @@
         versionCheckInFlight = true;
         try {
           if (vaultHydrationPromise) { try { await vaultHydrationPromise; } catch (e) {} }
-          const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) {
+          const remoteInfo = await fetchLatestRemoteVersionInfo();
+          let remoteVer = remoteInfo ? remoteInfo.version : '';
+          if (hintVersion && compareAppVer(hintVersion, remoteVer) > 0) {
+            remoteVer = String(hintVersion).trim();
+          }
+          if (!remoteVer) {
             if (manual) showToast('Không kiểm tra được phiên bản từ máy chủ.', 'error');
             return false;
           }
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
-          if (ct && !ct.includes('json') && !ct.includes('text/plain')) return false;
-          const info = await res.json();
-          const remoteVer = info && info.version ? String(info.version).trim() : '';
-          if (!remoteVer) return false;
-          const cmp = (typeof window.__giatUiCompareVer === 'function')
-            ? window.__giatUiCompareVer(remoteVer, APP_VERSION)
-            : (remoteVer !== APP_VERSION ? 1 : 0);
-          if (cmp > 0) {
-            // Smart cooldown instead of permanent lockout so CDN propagation delay never traps a device on old version
+          if (compareAppVer(remoteVer, APP_VERSION) > 0) {
+            // Time-windowed cooldown (resets after 2 minutes) so a transient CDN/network hiccup never permanently traps a device
             const guardKey = 'giatui_auto_upgraded_meta_' + remoteVer;
             let meta = { tries: 0, lastAt: 0 };
             try { meta = JSON.parse(sessionStorage.getItem(guardKey) || '{}') || meta; } catch (e) {}
             const now = Date.now();
-            if (!manual && (meta.tries >= 3 || (now - (meta.lastAt || 0)) < 12000)) return false;
+            if ((now - (meta.lastAt || 0)) > 120000) meta.tries = 0;
+            if (!manual && (meta.tries >= 3 || (now - (meta.lastAt || 0)) < 10000)) return false;
 
-            // Fetch fresh index.html first and verify it actually contains the new version (prevents stale CDN reload loop)
-            const baseUrl = window.location.origin + window.location.pathname;
-            let freshHtml = '';
-            try {
-              const htmlRes = await fetch(`${baseUrl}?v=${encodeURIComponent(remoteVer)}&t=${now}`, { cache: 'no-store' });
-              if (htmlRes && htmlRes.ok) {
-                const txt = await htmlRes.text();
-                const vm = txt.match(/const APP_VERSION\s*=\s*'([^']+)'/);
-                const fetchedVer = vm ? vm[1].trim() : '';
-                const fCmp = fetchedVer && typeof window.__giatUiCompareVer === 'function'
-                  ? window.__giatUiCompareVer(fetchedVer, APP_VERSION)
-                  : (fetchedVer && fetchedVer !== APP_VERSION ? 1 : 0);
-                if (fCmp > 0 && /<\/html>/i.test(txt)) {
-                  freshHtml = txt;
-                } else if (!manual) {
-                  // Cloudflare Pages is still deploying index.html — wait for next poll without burning retries
-                  startFastRemoteUpdateWatch(remoteVer);
-                  return false;
-                }
+            const fetched = await fetchVerifiedRemoteIndexHtml(remoteVer);
+            if (!fetched) {
+              if (!manual) {
+                startFastRemoteUpdateWatch(remoteVer);
+                return false;
               }
-            } catch (e) {}
+              showToast(`Phát hiện bản mới ${remoteVer} nhưng máy chủ đang hoàn tất đồng bộ — thử lại sau 10 giây nhé!`, 'info');
+              startFastRemoteUpdateWatch(remoteVer);
+              return false;
+            }
 
+            const finalVer = fetched.version || remoteVer;
             sessionStorage.setItem(guardKey, JSON.stringify({ tries: (meta.tries || 0) + 1, lastAt: now }));
             if (_fastUpdateWatchTimer) { clearInterval(_fastUpdateWatchTimer); _fastUpdateWatchTimer = null; }
-            showToast(`Phát hiện bản mới ${remoteVer} — đang bảo toàn dữ liệu & tự động cập nhật...`, 'info');
+            showToast(`Phát hiện bản mới ${finalVer} — đang bảo toàn dữ liệu & tự động cập nhật...`, 'info');
             saveSettingsSafe(false);
             await flushAllDataToVaultIDB();
             try {
-              if (freshHtml) {
-                await saveOtaBundleLocal(remoteVer, freshHtml, `auto-${remoteVer}.html`);
-              } else {
-                const otaRec = await getOtaBundleLocal();
-                if (otaRec && otaRec.version && typeof window.__giatUiCompareVer === 'function' && window.__giatUiCompareVer(otaRec.version, remoteVer) <= 0) {
-                  await clearOtaBundleLocal();
-                }
-              }
+              await saveOtaBundleLocal(finalVer, fetched.html, `auto-${finalVer}-${fetched.source}.html`);
             } catch (e) {}
-            try {
-              if ('caches' in window) {
-                const keys = await caches.keys();
-                await Promise.all(keys.map(k => caches.delete(k)));
-              }
-              if ('serviceWorker' in navigator) {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                for (const r of regs) {
-                  await r.update().catch(() => {});
-                  if (r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' });
-                }
-              }
-            } catch (e) {}
-            window.location.replace(`${baseUrl}?v=${encodeURIComponent(remoteVer)}&t=${Date.now()}${window.location.hash || ''}`);
+            await clearSwCachesAndUpdate();
+            notifyOtherTabsVersionUpdated(finalVer);
+            const baseUrl = window.location.origin + window.location.pathname;
+            window.location.replace(`${baseUrl}?v=${encodeURIComponent(finalVer)}&t=${Date.now()}${window.location.hash || ''}`);
             return true;
           }
           if (manual) {
@@ -6021,8 +6236,20 @@
           if (!htmlContent || htmlContent.length < 5000 || !/<\/html>/i.test(htmlContent)) {
             throw new Error('Không đọc được mã nguồn index.html hoàn chỉnh.');
           }
-          await pushBundleToGitHub({ 'index.html': htmlContent, 'version.json': JSON.stringify({ version: APP_VERSION, build: Date.now() }, null, 2) }, APP_VERSION);
-          showToast(`Đã đẩy ${APP_VERSION} lên GitHub! Cloudflare Pages sẽ tự cập nhật sau ~30 giây.`, 'success');
+          const syncPayloadStr = JSON.stringify(buildCompactTransferPayload(true, APP_VERSION));
+          await pushBundleToGitHub({
+            'index.html': htmlContent,
+            'shop-sync.json': syncPayloadStr,
+            'version.json': JSON.stringify({ version: APP_VERSION, build: Date.now() }, null, 2)
+          }, APP_VERSION);
+          try {
+            const rtdbCfg = loadRtdbConfig();
+            if (rtdbCfg.url && rtdbCfg.enabled) {
+              await pushShopSyncToFirebaseRTDB(true, false, APP_VERSION);
+            }
+          } catch (e) {}
+          notifyOtherTabsVersionUpdated(APP_VERSION);
+          showToast(`Đã đẩy ${APP_VERSION} lên GitHub & phát tín hiệu tự cập nhật tới tất cả thiết bị!`, 'success');
         } catch (err) {
           showToast('Lỗi đẩy lên GitHub: ' + err.message, 'error');
         } finally {
@@ -6129,30 +6356,45 @@
           await saveOtaBundleLocal(detectedVer, htmlContent, file.name);
 
           const ghCfg = loadGitHubConfig();
+          let pushedToGitHub = false;
           if (ghCfg.token && ghCfg.autoPush && navigator.onLine) {
             try {
-              await pushBundleToGitHub({ 'index.html': htmlContent, 'version.json': JSON.stringify({ version: detectedVer, build: Date.now() }, null, 2), ...extraGitHubFiles }, detectedVer);
-              try {
-                const rtdbCfg = loadRtdbConfig();
-                if (rtdbCfg.url && rtdbCfg.enabled) {
-                  await pushShopSyncToFirebaseRTDB(true, false);
-                }
-              } catch (e) {}
-              showToast(`Đã cập nhật ${detectedVer} & phát tín hiệu tự cập nhật tới mọi thiết bị!`, 'success');
+              const syncPayloadStr = JSON.stringify(buildCompactTransferPayload(true, detectedVer));
+              await pushBundleToGitHub({
+                'index.html': htmlContent,
+                'shop-sync.json': syncPayloadStr,
+                'version.json': JSON.stringify({ version: detectedVer, build: Date.now() }, null, 2),
+                ...extraGitHubFiles
+              }, detectedVer);
+              pushedToGitHub = true;
             } catch (ghErr) {
               showToast(`Đã cập nhật máy này lên ${detectedVer} (GitHub lỗi: ${ghErr.message})`, 'info');
             }
-          } else {
+          }
+          if (navigator.onLine) {
+            try {
+              const rtdbCfg = loadRtdbConfig();
+              if (rtdbCfg.url && rtdbCfg.enabled) {
+                await pushShopSyncToFirebaseRTDB(true, false, detectedVer);
+              }
+            } catch (e) {}
+          }
+          if (pushedToGitHub) {
+            showToast(`Đã cập nhật ${detectedVer} & phát tín hiệu tự cập nhật tới mọi thiết bị!`, 'success');
+          } else if (!(ghCfg.token && ghCfg.autoPush && navigator.onLine)) {
             showToast(`Nâng cấp thành công lên ${detectedVer}!`, 'success');
           }
           setOtaStepState(2, 'done');
 
           setOtaStepState(3, 'active');
           setOtaProgress(true, `Bước 3/3: Đang khởi động phiên bản ${detectedVer}...`);
+          await clearSwCachesAndUpdate();
+          notifyOtherTabsVersionUpdated(detectedVer);
           await refreshOtaStatusUI();
           setOtaStepState(3, 'done');
           setTimeout(() => {
             window.__GIATUI_OTA_BOOTED__ = true;
+            window.__GIATUI_OTA_SUPERSEDED__ = true;
             window.__GIATUI_OTA_JUST_UPDATED__ = true;
             const otaFlag = '<script>window.__GIATUI_OTA_BOOTED__=true;window.__GIATUI_OTA_JUST_UPDATED__=true;<\/script>';
             const injected = /<head\b[^>]*>/i.test(htmlContent)
@@ -6252,7 +6494,20 @@
             const base = window.location.origin + window.location.pathname;
             const cUrl = getCloudApiUrl();
             const apiPart = (cUrl && !DEFAULT_CLOUD_API_URL) ? `&api=${encodeURIComponent(cUrl)}` : '';
-            return `${base}#track=${encodeURIComponent(orderId)}${apiPart}`;
+            const rtdbCfg = loadRtdbConfig();
+            let fbPart = '';
+            const rawRtdbUrl = (rtdbCfg && rtdbCfg.enabled && rtdbCfg.url) ? rtdbCfg.url : (_discoveredRtdbPublic && _discoveredRtdbPublic.url || '');
+            const rawRoom = (rtdbCfg && rtdbCfg.enabled && rtdbCfg.room) ? rtdbCfg.room : (_discoveredRtdbPublic && _discoveredRtdbPublic.room || DEFAULT_RTDB_CONFIG.room);
+            if (rawRtdbUrl) {
+              try {
+                const u = new URL(rawRtdbUrl);
+                fbPart = `&fb=${encodeURIComponent(u.host)}`;
+                if (rawRoom && rawRoom !== DEFAULT_RTDB_CONFIG.room) {
+                  fbPart += `&rm=${encodeURIComponent(rawRoom)}`;
+                }
+              } catch (e) {}
+            }
+            return `${base}#track=${encodeURIComponent(orderId)}${apiPart}${fbPart}`;
           }
         } catch (e) {}
         return '';
@@ -6304,6 +6559,24 @@
           if (fallbackImg) img.src = fallbackImg.src;
         }
         el.appendChild(img);
+      }
+
+      function generateQrDataUrl(text, size = 180) {
+        if (typeof QRCode === 'undefined') return '';
+        const tmp = document.createElement('div');
+        try {
+          new QRCode(tmp, { text, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+        } catch (e) {
+          try {
+            new QRCode(tmp, { text: String(text || '').slice(0, 140), width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          } catch (_) { return ''; }
+        }
+        const canvas = tmp.querySelector('canvas');
+        if (canvas && canvas.toDataURL) {
+          try { return canvas.toDataURL('image/png'); } catch (e) {}
+        }
+        const fallbackImg = tmp.querySelector('img');
+        return fallbackImg ? (fallbackImg.src || '') : '';
       }
 
       // ============================================================
@@ -6882,6 +7155,115 @@
         };
       }
 
+      let _isPrintJobActive = false;
+      let _activePrintIframe = null;
+
+      function getStandalonePrintBaseCss() {
+        return `
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+          .print-label-60x40 { width: 60mm; height: 40mm; padding: 2.2mm 2.6mm; display: flex; align-items: center; justify-content: space-between; gap: 1.8mm; background: #fff; color: #000; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
+          .print-label-60x40:last-child { page-break-after: auto; break-after: auto; }
+          .print-label-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.1mm; }
+          .print-label-name { font-size: 11pt; font-weight: 800; line-height: 1.12; word-break: break-word; color: #000; }
+          .print-label-item { font-size: 9pt; font-weight: 800; background: #000; color: #fff; border: 1px solid #000; border-radius: 1.4mm; padding: 0.5mm 1.6mm; display: inline-block; width: fit-content; }
+          .print-label-qty { font-size: 8.2pt; font-weight: 700; border: 1px solid #000; border-radius: 1.4mm; padding: 0.4mm 1.4mm; display: inline-block; width: fit-content; }
+          .print-label-due { font-size: 8pt; font-weight: 700; color: #000; }
+          .print-label-qr { width: 25.5mm; height: 25.5mm; flex-shrink: 0; background: #fff; }
+          .print-label-qr img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+          .print-label-full { width: 60mm; height: 40mm; padding: 1.4mm 1.8mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; color: #000; border: 0.3mm solid #000; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
+          .print-label-full:last-child { page-break-after: auto; break-after: auto; }
+          .print-full-header { display: flex; align-items: center; justify-content: space-between; gap: 1mm; border-bottom: 0.35mm solid #000; padding-bottom: 0.7mm; margin-bottom: 0.7mm; }
+          .print-full-tag { font-size: 6.4pt; font-weight: 900; background: #000; color: #fff; border: 0.3mm solid #000; padding: 0.3mm 1.4mm; border-radius: 0.8mm; display: inline-block; white-space: nowrap; }
+          .print-full-id { font-family: monospace; font-size: 6.8pt; font-weight: 800; color: #000; white-space: nowrap; }
+          .print-full-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 1.4mm; }
+          .print-full-left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.55mm; font-size: 6.3pt; line-height: 1.15; color: #000; }
+          .print-full-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .print-full-items { font-weight: 800; font-size: 6.4pt; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.12; }
+          .print-full-name { font-size: 8.2pt; font-weight: 900; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .print-full-footer { font-size: 5.5pt; line-height: 1.12; color: #111; border-top: 0.25mm dashed #555; padding-top: 0.5mm; margin-top: 0.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .print-full-qr-col { width: 20.5mm; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5mm; }
+          .print-full-qr { width: 19.5mm; height: 19.5mm; background: #fff; }
+          .print-full-qr img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+          .print-full-qr-cap { font-size: 5.1pt; font-weight: 800; text-align: center; line-height: 1.05; color: #000; }
+          .print-receipt { width: 76mm; margin: 0 auto; padding: 2mm; font-size: 9.5pt; line-height: 1.35; color: #000; }
+          .print-receipt h2 { font-size: 12pt; font-weight: 800; text-align: center; margin: 0 0 1mm 0; }
+          .print-receipt .divider { border-top: 1px dashed #000; margin: 2mm 0; }
+        `;
+      }
+
+      function invokeSafePrint(printArea, waitRemoteImages = false) {
+        if (_isPrintJobActive) return;
+        _isPrintJobActive = true;
+        setTimeout(() => { _isPrintJobActive = false; }, 1200);
+
+        const bodyHtml = printArea ? printArea.innerHTML : '';
+        const dynCss = (document.getElementById('dynamic-page-style')?.textContent || '').replace(/@media\s+print\s*\{/gi, '@media all {');
+
+        // Clean up any previous print iframe
+        if (_activePrintIframe) {
+          try { _activePrintIframe.remove(); } catch (e) {}
+          _activePrintIframe = null;
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(iframe);
+        _activePrintIframe = iframe;
+
+        const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+        if (!doc) {
+          _isPrintJobActive = false;
+          try { window.print(); } catch (e) {}
+          return;
+        }
+
+        const fullHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8" /><style>${getStandalonePrintBaseCss()}
+${dynCss}</style></head><body><div id="print-area">${bodyHtml}</div></body></html>`;
+        doc.open();
+        doc.write(fullHtml);
+        doc.close();
+
+        const cleanup = () => {
+          _isPrintJobActive = false;
+          setTimeout(() => {
+            try { if (iframe.parentNode) iframe.remove(); } catch (e) {}
+            if (_activePrintIframe === iframe) _activePrintIframe = null;
+          }, 800);
+        };
+
+        const runPrint = () => {
+          try {
+            const win = iframe.contentWindow;
+            if (!win) { cleanup(); return; }
+            win.onafterprint = cleanup;
+            win.focus();
+            win.print();
+            // Safety unlock if browser doesn't fire onafterprint
+            setTimeout(() => { _isPrintJobActive = false; }, 1500);
+          } catch (e) {
+            cleanup();
+            try { window.print(); } catch (_) {}
+          }
+        };
+
+        if (!waitRemoteImages) {
+          runPrint();
+          return;
+        }
+        const remoteImgs = Array.from(doc.querySelectorAll('img')).filter(img => {
+          const s = img.getAttribute('src') || '';
+          return s && !s.startsWith('data:') && !img.complete;
+        });
+        if (!remoteImgs.length) {
+          runPrint();
+          return;
+        }
+        const waitAll = Promise.all(remoteImgs.map(img => new Promise(res => { img.onload = res; img.onerror = res; })));
+        Promise.race([waitAll, new Promise(res => setTimeout(res, 900))]).then(runPrint);
+      }
+
       function executePrint60x40(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
@@ -6912,13 +7294,15 @@
         `;
         const printArea = document.getElementById('print-area');
         printArea.innerHTML = '';
+        const sharedQrDataUrl = generateQrDataUrl(qrPayload, 180);
+        const qrImgHtml = sharedQrDataUrl ? `<img src="${sharedQrDataUrl}" alt="QR" />` : '';
 
-        // 1. N tem dán phân biệt từng món đồ
+        // 1. N tem dán phân biệt từng món đồ (dùng chung 1 ảnh QR PNG siêu nhanh)
+        const frag = document.createDocumentFragment();
         labelEntries.forEach((entry, idx) => {
           const i = idx + 1;
           const label = document.createElement('div');
           label.className = 'print-label-60x40';
-          const qrWrapId = `print-qr-${i}`;
           label.innerHTML = `
             <div class="print-label-info">
               <div class="print-label-name">${escapeHtml(order.customerName)}</div>
@@ -6927,18 +7311,16 @@
               <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
               <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
             </div>
-            <div id="${qrWrapId}" class="print-label-qr"></div>
+            <div class="print-label-qr">${qrImgHtml}</div>
           `;
-          printArea.appendChild(label);
-          renderQRIntoElement(label.querySelector(`#${qrWrapId}`), qrPayload, 180);
+          frag.appendChild(label);
         });
 
         // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — khớp 100% bản xem trước)
         const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
-        extraCopies.forEach((copy, cIdx) => {
+        extraCopies.forEach((copy) => {
           const label = document.createElement('div');
           label.className = 'print-label-full';
-          const qrWrapId = `print-qr-extra-${cIdx}`;
           label.innerHTML = `
             <div class="print-full-header">
               <span class="print-full-tag">${escapeHtml(copy.tag)}</span>
@@ -6953,20 +7335,17 @@
                 <div class="print-full-line"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>
               </div>
               <div class="print-full-qr-col">
-                <div id="${qrWrapId}" class="print-full-qr"></div>
+                <div class="print-full-qr">${qrImgHtml}</div>
                 <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
               </div>
             </div>
             <div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>
           `;
-          printArea.appendChild(label);
-          renderQRIntoElement(label.querySelector(`#${qrWrapId}`), qrPayload, 180);
+          frag.appendChild(label);
         });
+        printArea.appendChild(frag);
 
-        // Wait for all generated QR PNGs to finish decoding before invoking print
-        const imgs = Array.from(printArea.querySelectorAll('img'));
-        Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })))
-          .then(() => setTimeout(() => window.print(), 180));
+        invokeSafePrint(printArea, false);
       }
 
 
@@ -7178,10 +7557,11 @@
           order.totalQty = Math.max(oldTotalQty + itemQty, sumFromTypes);
           order.updatedAt = new Date().toISOString();
           safeSetStorage(STORAGE_KEY_ORDERS, orders);
+          updateActiveBadges();
           renderRecentReceived();
           renderDeliverStats();
-          if (currentTab === 'deliver') renderDeliverList();
-          if (currentTab === 'database') renderDatabaseTable();
+          if (currentTab === 'deliver') { renderDeliverList(); renderDeliverDetail(); }
+          if (currentTab === 'warehouse') switchWarehouseHubTab(currentWarehouseHubTab);
           maybeAutoSyncDrive();
           showToast(`Đã bổ sung +${itemQty} ${extraPrintState.itemType} vào đơn ${order.id} (Tổng SL: ${order.totalQty})!`, 'success');
         }
@@ -7212,8 +7592,11 @@
         `;
         const printArea = document.getElementById('print-area');
         printArea.innerHTML = '';
+        const sharedQrDataUrl = generateQrDataUrl(qrPayload, 180);
+        const qrImgHtml = sharedQrDataUrl ? `<img src="${sharedQrDataUrl}" alt="QR" />` : '';
+        const frag = document.createDocumentFragment();
 
-        // 1. In các tem dán đồ thêm
+        // 1. In các tem dán đồ thêm (dùng chung 1 ảnh QR PNG siêu nhanh)
         for (let idx = 0; idx < itemQty; idx++) {
           const i = idx + 1;
           const seqText = extraPrintState.addToOrder
@@ -7221,7 +7604,6 @@
             : `SL: ${currentTotalQty} (${tagLabel} ${i}/${itemQty})`;
           const label = document.createElement('div');
           label.className = 'print-label-60x40';
-          const qrWrapId = `print-extra-qr-${i}`;
           label.innerHTML = `
             <div class="print-label-info">
               <div class="print-label-name">${escapeHtml(order.customerName)}</div>
@@ -7230,20 +7612,18 @@
               <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
               <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
             </div>
-            <div id="${qrWrapId}" class="print-label-qr"></div>
+            <div class="print-label-qr">${qrImgHtml}</div>
           `;
-          printArea.appendChild(label);
-          renderQRIntoElement(label.querySelector(`#${qrWrapId}`), qrPayload, 180);
+          frag.appendChild(label);
         }
 
         // 2. In thêm phiếu lưu sổ tiệm / phiếu khách giữ nếu được chọn
         if (includeShop || includeCust) {
           const allExtras = getExtraLabelDefinitions(order, currentTotalQty, itemsSummary);
           const chosenExtras = allExtras.filter(c => (c.isCust && includeCust) || (!c.isCust && includeShop));
-          chosenExtras.forEach((copy, cIdx) => {
+          chosenExtras.forEach((copy) => {
             const label = document.createElement('div');
             label.className = 'print-label-full';
-            const qrWrapId = `print-extra-stub-qr-${cIdx}`;
             label.innerHTML = `
               <div class="print-full-header">
                 <span class="print-full-tag">${escapeHtml(copy.tag)} (${tagLabel})</span>
@@ -7258,20 +7638,18 @@
                   <div class="print-full-line"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>
                 </div>
                 <div class="print-full-qr-col">
-                  <div id="${qrWrapId}" class="print-full-qr"></div>
+                  <div class="print-full-qr">${qrImgHtml}</div>
                   <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
                 </div>
               </div>
               <div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>
             `;
-            printArea.appendChild(label);
-            renderQRIntoElement(label.querySelector(`#${qrWrapId}`), qrPayload, 180);
+            frag.appendChild(label);
           });
         }
+        printArea.appendChild(frag);
 
-        const imgs = Array.from(printArea.querySelectorAll('img'));
-        Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })))
-          .then(() => setTimeout(() => window.print(), 180));
+        invokeSafePrint(printArea, false);
       }
 
       // ============================================================
@@ -7856,7 +8234,8 @@
         }
 
         document.getElementById('dt-notified-badge').textContent = order.notifiedAt ? `Đã báo lúc ${formatShortTimeVN(order.notifiedAt)}` : 'Chưa gửi thông báo';
-        document.getElementById('dt-amount-input').value = order.amount > 0 ? order.amount : '';
+        const _dtAmtInp = document.getElementById('dt-amount-input');
+        if (_dtAmtInp && document.activeElement !== _dtAmtInp) _dtAmtInp.value = order.amount > 0 ? order.amount : '';
         document.getElementById('dt-paid-toggle').checked = Boolean(order.paid);
         const paidLabel = document.getElementById('dt-paid-label');
         const paidWrap = document.getElementById('dt-paid-btn-wrap');
@@ -7998,25 +8377,53 @@
         maybeAutoSyncDrive();
       }
 
+      function sanitizePhoneForDial(rawPhone) {
+        return String(rawPhone || '').replace(/[^0-9+]/g, '').replace(/(?!^)\+/g, '');
+      }
+
+      function openNativeLink(href) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { try { a.remove(); } catch (e) {} }, 300);
+      }
+
       function triggerQuickSMS(order) {
+        const phone = sanitizePhoneForDial(order && order.customerPhone);
+        if (!phone) {
+          showToast('Khách hàng chưa có số điện thoại hợp lệ.', 'error');
+          return;
+        }
         const msg = buildNotificationMessage(order);
         markOrderNotified(order);
         const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const sep = isIOS ? '&' : '?';
-        window.location.href = `sms:${order.customerPhone.replace(/\s+/g, '')}${sep}body=${encodeURIComponent(msg)}`;
+        openNativeLink(`sms:${phone}${sep}body=${encodeURIComponent(msg)}`);
         showToast(`Đã mở SMS cho ${order.customerName}`, 'success');
       }
 
       function triggerQuickZalo(order) {
+        const phone = sanitizePhoneForDial(order && order.customerPhone).replace(/^\+84/, '0');
+        if (!phone) {
+          showToast('Khách hàng chưa có số điện thoại hợp lệ.', 'error');
+          return;
+        }
         const msg = buildNotificationMessage(order);
         copyToClipboard(msg);
         markOrderNotified(order);
-        window.open(`https://zalo.me/${order.customerPhone.replace(/\s+/g, '')}`, '_blank', 'noopener');
+        window.open(`https://zalo.me/${phone}`, '_blank', 'noopener');
         showToast(`Đã copy tin nhắn & mở Zalo ${order.customerName}!`, 'success');
       }
 
       function triggerQuickCall(order) {
-        window.location.href = `tel:${order.customerPhone.replace(/\s+/g, '')}`;
+        const phone = sanitizePhoneForDial(order && order.customerPhone);
+        if (!phone) {
+          showToast('Khách hàng chưa có số điện thoại hợp lệ.', 'error');
+          return;
+        }
+        openNativeLink(`tel:${phone}`);
       }
 
       function executePrintDeliveryReceipt(orderId) {
@@ -8058,7 +8465,7 @@
             <div style="text-align:center;font-size:8.5pt;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
           </div>
         `;
-        setTimeout(() => window.print(), 350);
+        invokeSafePrint(document.getElementById('print-area'), showQr);
       }
 
       // ============================================================
@@ -8872,7 +9279,9 @@
             staffAccounts,
             orders,
             wageLogs,
-            deletedOrderIds
+            deletedOrderIds,
+            deletedWageIds,
+            deletedAccountEmails
           };
           zip.file('database.json', JSON.stringify(payload, null, 2));
 
@@ -8944,14 +9353,23 @@
             orders = mergeOrdersList(orders, data.orders, data.deletedOrderIds || {});
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
           }
-          if (Array.isArray(data.wageLogs)) {
-            wageLogs = mergeWageLogsList(wageLogs, data.wageLogs);
+          if (Array.isArray(data.wageLogs) || (data.deletedWageIds && typeof data.deletedWageIds === 'object')) {
+            wageLogs = mergeWageLogsList(wageLogs, data.wageLogs || [], data.deletedWageIds || {});
             safeSetStorage(STORAGE_KEY_WAGES, wageLogs);
+          }
+          if (data.deletedAccountEmails && typeof data.deletedAccountEmails === 'object') {
+            deletedAccountEmails = pruneOldDeletedIds({ ...(deletedAccountEmails || {}), ...data.deletedAccountEmails });
+            safeSetStorage(STORAGE_KEY_DELETED_ACCOUNTS, deletedAccountEmails);
           }
           if (Array.isArray(data.staffAccounts) && data.staffAccounts.length) {
             const accMap = new Map(staffAccounts.map(a => [a.email.toLowerCase(), a]));
             data.staffAccounts.forEach(a => { if (a && a.email) accMap.set(a.email.toLowerCase(), { ...a, role: 'receive_only' }); });
-            staffAccounts = Array.from(accMap.values());
+            staffAccounts = Array.from(accMap.values()).filter(a => {
+              const k = (a.email || '').toLowerCase();
+              const delTs = deletedAccountEmails[k];
+              const accTs = Date.parse(a.updatedAt || a.createdAt || 0) || 0;
+              return !delTs || accTs > delTs;
+            });
             safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts);
           }
           if (data.settings) {
@@ -9407,12 +9825,18 @@
 
       function exportWagesCSV() {
         const header = ['MaBanGhi', 'Ngay', 'Gio', 'EmailNV', 'TenNV', 'LoaiCongViec', 'MaDon', 'KhachHang', 'CoChupHinh', 'SoLuong', 'DonGia', 'ThuongAnh', 'ThanhTien', 'GhiChu'];
-        const rows = wageLogs.map(w => [
-          w.id, w.date, String(w.createdAt || '').slice(11, 16), w.staffEmail, w.staffName,
-          w.taskType === 'fold_clothes' ? 'Xep do' : (w.hasPhoto ? 'Nhan khach (Co chup hinh)' : 'Nhan khach (Khong anh)'),
-          w.orderId || '', w.customerName || '', w.hasPhoto ? 'Co' : 'Khong',
-          w.qty || 1, w.unitWage || 0, w.photoBonus || 0, w.totalWage || 0, (w.note || '').replace(/,/g, ';')
-        ]);
+        const rows = wageLogs.map(w => {
+          const dObj = w.createdAt ? new Date(w.createdAt) : null;
+          const localTime = (dObj && !isNaN(dObj.getTime()))
+            ? `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`
+            : '';
+          return [
+            w.id, w.date || '', localTime, w.staffEmail || '', w.staffName || '',
+            getWageTypeLabelVN(w),
+            w.orderId || '', w.customerName || '', w.hasPhoto ? 'Có' : 'Không',
+            w.qty || 1, w.unitWage || 0, w.photoBonus || 0, w.totalWage || 0, (w.note || '').replace(/,/g, ';')
+          ];
+        });
         const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -9453,39 +9877,100 @@
         document.getElementById('modal-scanner').classList.add('hidden');
       }
 
+      let _qrBarcodeDetector = null;
+      let _qrLastScanAt = 0;
+      let _qrDetectBusy = false;
+      let _cameraStarting = false;
+
       async function startCameraScanner() {
-        if (cameraStream) return;
+        if (cameraStream || _cameraStarting) return;
         const msgEl = document.getElementById('qr-camera-msg');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          msgEl.textContent = 'Trình duyệt không hỗ trợ mở camera trực tiếp. Hãy dùng nút "Quét từ ảnh chụp".';
+          if (msgEl) msgEl.textContent = 'Trình duyệt không hỗ trợ mở camera trực tiếp. Hãy dùng nút "Quét từ ảnh chụp".';
           return;
         }
+        _cameraStarting = true;
         try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+          } catch (firstErr) {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+          // If user closed scanner modal while camera permission was resolving, stop stream immediately to avoid leak
+          const modalEl = document.getElementById('modal-scanner');
+          if (!modalEl || modalEl.classList.contains('hidden')) {
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          cameraStream = stream;
           const video = document.getElementById('qr-video');
           video.srcObject = cameraStream;
           await video.play();
           video.classList.remove('hidden');
           document.getElementById('qr-camera-placeholder').classList.add('hidden');
           document.getElementById('qr-scan-frame').classList.remove('hidden');
+          if (!_qrBarcodeDetector && typeof BarcodeDetector !== 'undefined') {
+            try { _qrBarcodeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { _qrBarcodeDetector = null; }
+          }
+          _qrLastScanAt = 0;
+          _qrDetectBusy = false;
           scanVideoFrame();
         } catch (err) {
-          msgEl.textContent = 'Không thể truy cập camera (cần mở qua Safari HTTPS). Bạn có thể chọn ảnh chụp mã QR bên dưới.';
+          if (msgEl) msgEl.textContent = 'Không thể mở camera tự động (cần cấp quyền Camera trên Safari/Chrome HTTPS). Bấm "Bật Camera" để thử lại hoặc quét từ ảnh.';
+        } finally {
+          _cameraStarting = false;
         }
       }
 
       function scanVideoFrame() {
+        if (!cameraStream) return;
+        const now = performance.now();
         const video = document.getElementById('qr-video');
-        const canvas = document.getElementById('qr-canvas');
-        if (video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR !== 'undefined') {
-          canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
-          if (code && code.data) { handleScannedQRData(code.data); return; }
+        if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 110 && !_qrDetectBusy) {
+          _qrLastScanAt = now;
+          if (_qrBarcodeDetector) {
+            _qrDetectBusy = true;
+            _qrBarcodeDetector.detect(video).then(codes => {
+              _qrDetectBusy = false;
+              if (!cameraStream) return;
+              if (codes && codes.length && codes[0].rawValue) {
+                handleScannedQRData(codes[0].rawValue);
+              }
+            }).catch(() => {
+              _qrDetectBusy = false;
+              _qrBarcodeDetector = null;
+            });
+          } else if (typeof jsQR !== 'undefined') {
+            const canvas = document.getElementById('qr-canvas');
+            const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = Math.max(160, Math.round(video.videoWidth * scale));
+            canvas.height = Math.max(120, Math.round(video.videoHeight * scale));
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+            if (code && code.data) { handleScannedQRData(code.data); return; }
+          }
         }
         scanRafId = requestAnimationFrame(scanVideoFrame);
+      }
+
+      function extractOrderKeyFromQR(rawText) {
+        let text = String(rawText || '').trim();
+        try { text = decodeURIComponent(text); } catch (e) {}
+        const trackMatch = text.match(/#track=([^&\s]+)/i);
+        if (trackMatch && trackMatch[1]) return trackMatch[1].trim();
+        const idParamMatch = text.match(/[?&]id=([^&\s]+)/i);
+        if (idParamMatch && idParamMatch[1]) return idParamMatch[1].trim();
+        const labelIdMatch = text.match(/(?:MA|ID)\s*[:=]\s*([A-Z0-9][A-Z0-9\-_]{3,24})/i);
+        if (labelIdMatch && labelIdMatch[1]) return labelIdMatch[1].trim();
+        const prefixOrderMatch = text.match(/[A-Z0-9]{1,10}-\d{6}-\d{2,4}/i);
+        if (prefixOrderMatch) return prefixOrderMatch[0].trim();
+        return text;
       }
 
       function handleScannedQRData(rawText) {
@@ -9495,44 +9980,40 @@
           decodeAndApplyIphoneSyncCode(text);
           return;
         }
-        try { text = decodeURIComponent(text); } catch (e) {}
-        let extractedId = text;
-        const trackMatch = text.match(/#track=([^&\s]+)/i);
-        if (trackMatch && trackMatch[1]) {
-          extractedId = trackMatch[1].trim();
-        } else {
-          const guMatch = text.match(/GU-\d{6}-\d{3}/i);
-          if (guMatch) extractedId = guMatch[0];
-        }
+        const extractedId = extractOrderKeyFromQR(text);
         const normKey = extractedId.toUpperCase();
-        const normDigits = extractedId.replace(/\s+/g, '');
+        const normDigits = sanitizePhoneForDial(extractedId);
         if (!normKey) {
           showToast('Vui lòng quét mã QR hoặc nhập mã đơn / SĐT cần tìm.', 'error');
           return;
         }
         const found = orders.find(o =>
           String(o.id || '').toUpperCase() === normKey ||
-          (normDigits.length >= 4 && String(o.customerPhone || '').replace(/\s+/g, '') === normDigits)
+          (normDigits.length >= 4 && sanitizePhoneForDial(o.customerPhone).endsWith(normDigits))
         );
         if (found) {
+          try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
           closeScannerModal();
           const shelfLbl = getOrderShelfLabel(found);
+          const locSuffix = shelfLbl ? ` • 📍 Vị trí: ${shelfLbl}` : ' • (Chưa xếp kệ)';
           if (scannerLookupMode === 'warehouse' || !canDeliver()) {
             scannerLookupMode = 'deliver';
             switchTab('warehouse');
             switchWarehouseHubTab('shelves');
             focusWarehouseOrderLookup(found);
+            openOrderQuickInfoModal(found.id);
+            showToast(`Đơn ${found.id} — ${found.customerName}${locSuffix}`, 'success');
             return;
           }
           scannerLookupMode = 'deliver';
           selectedOrderId = found.id;
           deliverFilter = 'all';
           deliverSearchQuery = '';
-          document.getElementById('deliver-search').value = '';
+          const ds = document.getElementById('deliver-search');
+          if (ds) ds.value = '';
           switchTab('deliver');
-          const locSuffix = shelfLbl ? ` • 📍 Vị trí: ${shelfLbl}` : ' • (Chưa xếp kệ)';
           showToast(`Đơn ${found.id} — ${found.customerName}${locSuffix}`, 'success');
-          setTimeout(() => { openMobileDeliverDetail(); }, 80);
+          setTimeout(() => { openMobileDeliverDetail(); }, 60);
         } else {
           showToast(`Không tìm thấy đơn nào khớp mã "${extractedId.slice(0, 24)}"`, 'error');
         }
@@ -9704,8 +10185,12 @@
             closeScannerModal();
             closeConfirm();
             closeLightbox();
-            const pm = document.getElementById('modal-print-labels');
-            if (pm) pm.classList.add('hidden');
+            ['modal-print-labels', 'modal-extra-labels', 'modal-install-app'].forEach(mid => {
+              const m = document.getElementById(mid);
+              if (m) m.classList.add('hidden');
+            });
+            closeOrderQuickInfoModal();
+            closeMobileDeliverDetail();
           } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             if (canDeliver() && isAuthenticated()) {
               e.preventDefault();
@@ -9749,10 +10234,14 @@
           const qty = document.getElementById('fold-qty').value;
           const note = document.getElementById('fold-note').value.trim();
           const entry = recordFoldClothesWage(ordId, qty, note);
+          if (!entry) {
+            showToast('Tài khoản Admin không tự ghi nhận công nhân viên.', 'info');
+            return;
+          }
           document.getElementById('fold-qty').value = '1';
           document.getElementById('fold-note').value = '';
           renderMyWagesTab();
-          showToast(`Đã ghi nhận công Xếp đồ (+${formatVND(entry.totalWage)}) & đồng bộ Sheet!`, 'success');
+          showToast(`Đã ghi nhận công Xếp đồ (+${formatVND(entry.totalWage)})!`, 'success');
         });
         document.getElementById('my-wage-range').addEventListener('change', renderMyWagesTab);
         document.getElementById('my-wage-date-pick').addEventListener('change', renderMyWagesTab);
@@ -10482,8 +10971,6 @@
           btnDtExtraPrint.addEventListener('click', () => {
             if (!selectedOrderId) return;
             openExtraLabelsModal(selectedOrderId, 'reprint');
-            extraPrintState.itemType = 'Quần áo';
-            if (typeof renderExtraLabelsModalUI === 'function') renderExtraLabelsModalUI();
           });
         }
 
@@ -10550,17 +11037,24 @@
         document.getElementById('btn-apply-admin-pricing').addEventListener('click', () => {
           const o = orders.find(x => x.id === selectedOrderId);
           if (!o) return;
-          const prices = settings.prices || DEFAULT_SETTINGS.prices;
-          let calc = 0;
-          ITEM_TYPES.forEach(k => { calc += (Number(o.items && o.items[k]) || 0) * (Number(prices[k]) || 0); });
+          const bd = getEstimatedPriceBreakdown(o);
+          const calc = bd.total;
           o.amount = calc;
           o.updatedAt = new Date().toISOString();
-          document.getElementById('dt-amount-input').value = calc;
+          const amtInp = document.getElementById('dt-amount-input');
+          if (amtInp) amtInp.value = calc > 0 ? calc : '';
+          const dsAmt = document.getElementById('ds-amount');
+          if (dsAmt) dsAmt.textContent = calc > 0 ? formatVND(calc) : 'Chưa nhập tiền';
           safeSetStorage(STORAGE_KEY_ORDERS, orders);
           updatePaymentQRDisplay(o);
+          renderDeliverDetail();
           renderDeliverList();
           maybeAutoSyncDrive();
-          showToast(`Đã áp dụng bảng giá Admin: ${formatVND(calc)}`, 'success');
+          if (bd.missingKg) {
+            showToast(`Đã áp dụng ${formatVND(calc)} (Lưu ý: chưa nhập số kg Quần áo).`, 'info');
+          } else {
+            showToast(`Đã áp dụng bảng giá Admin: ${formatVND(calc)}`, 'success');
+          }
         });
         document.getElementById('btn-clear-amount').addEventListener('click', () => {
           const o = orders.find(x => x.id === selectedOrderId);
@@ -10614,9 +11108,12 @@
             orders = orders.filter(x => x.id !== o.id);
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
             selectedOrderId = orders.length ? orders[0].id : null;
+            closeMobileDeliverDetail();
             updateActiveBadges();
             renderDeliverTab();
             renderRecentReceived();
+            renderAdminWarehouseTab();
+            if (currentTab === 'warehouse' && currentWarehouseHubTab === 'database') renderAdminDatabaseTab();
             maybeAutoSyncDrive();
             showToast(`Đã xóa đơn ${o.id}`, 'info');
           });
@@ -10793,6 +11290,7 @@
         if (btnDtOpenWh) {
           btnDtOpenWh.addEventListener('click', () => {
             const o = orders.find(x => x.id === selectedOrderId);
+            closeMobileDeliverDetail();
             switchTab('warehouse');
             switchWarehouseHubTab('shelves');
             if (o) focusWarehouseOrderLookup(o);
@@ -11106,7 +11604,8 @@
           const roomVal = document.getElementById('rtdb-room-input')?.value || DEFAULT_RTDB_CONFIG.room;
           const authVal = document.getElementById('rtdb-auth-input')?.value || '';
           if (!urlVal.trim()) { showToast('Vui lòng dán Firebase Database URL trước!', 'error'); return; }
-          saveRtdbConfig({ url: urlVal, room: roomVal, auth: authVal, enabled: true });
+          const autoProv = document.getElementById('rtdb-auto-provision-toggle')?.checked !== false;
+          saveRtdbConfig({ url: urlVal, room: roomVal, auth: authVal, enabled: true, autoProvision: autoProv });
           showToast('Đang kiểm tra kết nối Firebase Realtime...', 'info');
           await pullShopSyncFromFirebaseRTDB(true);
           const ok = await pushShopSyncToFirebaseRTDB(false, false);
@@ -11146,7 +11645,7 @@
 
         // Export / Import JSON & Clear all
         document.getElementById('btn-export-json').addEventListener('click', () => {
-          const payload = { app: 'GiatUiPro', version: APP_VERSION, admin: SUPER_ADMIN_EMAIL, exportedAt: new Date().toISOString(), settings, staffAccounts, orders, wageLogs, deletedOrderIds };
+          const payload = { app: 'GiatUiPro', version: APP_VERSION, admin: SUPER_ADMIN_EMAIL, exportedAt: new Date().toISOString(), settings, staffAccounts, orders, wageLogs, deletedOrderIds, deletedWageIds, deletedAccountEmails };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -11168,6 +11667,14 @@
               if (data.deletedOrderIds && typeof data.deletedOrderIds === 'object') {
                 deletedOrderIds = pruneOldDeletedIds(data.deletedOrderIds);
                 safeSetStorage(STORAGE_KEY_DELETED_IDS, deletedOrderIds);
+              }
+              if (data.deletedWageIds && typeof data.deletedWageIds === 'object') {
+                deletedWageIds = pruneOldDeletedIds(data.deletedWageIds);
+                safeSetStorage(STORAGE_KEY_DELETED_WAGES, deletedWageIds);
+              }
+              if (data.deletedAccountEmails && typeof data.deletedAccountEmails === 'object') {
+                deletedAccountEmails = pruneOldDeletedIds(data.deletedAccountEmails);
+                safeSetStorage(STORAGE_KEY_DELETED_ACCOUNTS, deletedAccountEmails);
               }
               if (Array.isArray(data.staffAccounts)) {
                 staffAccounts = data.staffAccounts.map(a => ({ ...a, role: 'receive_only' }));
@@ -11220,9 +11727,13 @@
             selectedOrderId = null;
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
             safeRemoveStorage(STORAGE_KEY_EMERGENCY_BACKUP);
+            closeMobileDeliverDetail();
             updateActiveBadges();
             renderSettingsTab();
             renderRecentReceived();
+            renderDeliverTab();
+            renderAdminWarehouseTab();
+            flushAllDataToVaultIDB().catch(() => {});
             maybeAutoSyncDrive();
             showToast('Đã xóa toàn bộ đơn hàng.', 'info');
           });
@@ -11243,6 +11754,7 @@
       // 16. INIT
       // ============================================================
       function init() {
+        if (window.__GIATUI_OTA_SUPERSEDED__) return;
         applyShopBranding();
         vaultHydrationPromise = hydrateSettingsFromVaultIDB().catch(() => { vaultHydrated = true; });
         document.getElementById('inp-due-date').value = getTodayISO(1);
@@ -11256,7 +11768,9 @@
         applyFeatureFlags();
         wireEvents();
         updateSyncConnectionStatusUI();
-        switchTab('receive');
+        const initHash = (window.location.hash || '').toLowerCase();
+        if (initHash === '#deliver' && canDeliver()) switchTab('deliver');
+        else switchTab('receive');
         checkHashTrackingRoute();
         loadGISScript().catch(() => {});
         // Register PWA Service Worker with no-cache updates + automatic foreground refresh for iPhone Home Screen App
@@ -11284,6 +11798,8 @@
 
         // Auto-check version.json + start Firebase Realtime (<1s) + pull cloud shop-sync.json AFTER Vault hydration finishes
         vaultHydrationPromise.finally(() => {
+          updateAuthGate();
+          applyRolePermissionsUI();
           refreshRtdbStatusUI();
           startFirebaseRealtimeStream();
           pullShopSyncFromFirebaseRTDB(true);
@@ -11291,9 +11807,39 @@
           pullCloudShopSyncIfNewer(true);
         });
         window.addEventListener('online', () => {
+          if (swRegRef) swRegRef.update().catch(() => {});
+          checkRemoteVersionAndAutoUpdate(false);
           startFirebaseRealtimeStream();
           pullShopSyncFromFirebaseRTDB(true);
           if (_hasPendingRtdbPush) pushShopSyncToFirebaseRTDB(true, false).catch(() => {});
+        });
+        // Cross-tab instant version sync on same PC/iPad
+        const handleCrossTabVersionSignal = async (incomingVer) => {
+          if (!incomingVer || compareAppVer(incomingVer, APP_VERSION) <= 0) return;
+          try {
+            saveSettingsSafe(false);
+            await flushAllDataToVaultIDB();
+          } catch (e) {}
+          const baseUrl = window.location.origin + window.location.pathname;
+          window.location.replace(`${baseUrl}?v=${encodeURIComponent(incomingVer)}&t=${Date.now()}${window.location.hash || ''}`);
+        };
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            _versionBroadcastChannel = new BroadcastChannel('giatui_version_sync');
+            _versionBroadcastChannel.onmessage = (ev) => {
+              if (ev && ev.data && ev.data.type === 'version_updated') {
+                handleCrossTabVersionSignal(ev.data.version);
+              }
+            };
+          }
+        } catch (e) {}
+        window.addEventListener('storage', (ev) => {
+          if (ev && ev.key === 'giatui_version_signal_v8' && ev.newValue) {
+            try {
+              const sig = JSON.parse(ev.newValue);
+              if (sig && sig.version) handleCrossTabVersionSignal(sig.version);
+            } catch (e) {}
+          }
         });
         // Live instant background sync polling: 5s when 2-way Token is linked (5,000 req/hr limit), 15s otherwise, plus 30s version auto-check
         let _bgPollTick = 0;
@@ -11454,7 +12000,6 @@
           btnScanPairQr.addEventListener('click', () => {
             if (installModal) installModal.classList.add('hidden');
             openScannerModal('pair');
-            setTimeout(() => { try { startCameraScanner(); } catch (e) {} }, 120);
           });
         }
         const btnCopyCode = document.getElementById('btn-copy-iphone-sync-code');
@@ -11554,6 +12099,8 @@
         // Instant sync across multiple tabs/windows on the same PC or iPad (photo-safe merge + full state reload)
         const reloadFromLocalStorage = () => {
           const latestDel = safeGetStorage(STORAGE_KEY_DELETED_IDS) || {};
+          const latestDelW = safeGetStorage(STORAGE_KEY_DELETED_WAGES) || {};
+          const latestDelA = safeGetStorage(STORAGE_KEY_DELETED_ACCOUNTS) || {};
           const latestO = safeGetStorage(STORAGE_KEY_ORDERS);
           const latestW = safeGetStorage(STORAGE_KEY_WAGES);
           const latestAcc = safeGetStorage(STORAGE_KEY_ACCOUNTS);
@@ -11561,6 +12108,12 @@
 
           if (latestDel && typeof latestDel === 'object') {
             deletedOrderIds = pruneOldDeletedIds({ ...(deletedOrderIds || {}), ...latestDel });
+          }
+          if (latestDelW && typeof latestDelW === 'object') {
+            deletedWageIds = pruneOldDeletedIds({ ...(deletedWageIds || {}), ...latestDelW });
+          }
+          if (latestDelA && typeof latestDelA === 'object') {
+            deletedAccountEmails = pruneOldDeletedIds({ ...(deletedAccountEmails || {}), ...latestDelA });
           }
           if (Array.isArray(latestO)) {
             // Merge instead of raw overwrite so slim localStorage (photo-stripped on iOS 5MB limit) never wipes photos in RAM!
@@ -11608,7 +12161,7 @@
           syncBroadcastChannel.onmessage = () => reloadFromLocalStorage();
         }
         window.addEventListener('storage', (ev) => {
-          if ([STORAGE_KEY_ORDERS, STORAGE_KEY_WAGES, STORAGE_KEY_SETTINGS, STORAGE_KEY_ACCOUNTS, STORAGE_KEY_DELETED_IDS].includes(ev.key)) {
+          if ([STORAGE_KEY_ORDERS, STORAGE_KEY_WAGES, STORAGE_KEY_SETTINGS, STORAGE_KEY_ACCOUNTS, STORAGE_KEY_DELETED_IDS, STORAGE_KEY_DELETED_WAGES, STORAGE_KEY_DELETED_ACCOUNTS].includes(ev.key)) {
             reloadFromLocalStorage();
           }
         });
