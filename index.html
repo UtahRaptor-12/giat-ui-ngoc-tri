@@ -48,7 +48,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.7.9';
+      var BASE_VER = 'v8.8.0';
       try {
         var req = indexedDB.open('GiatUiPro_OTA_DB', 1);
         req.onupgradeneeded = function (ev) {
@@ -882,7 +882,7 @@
 
   <!-- APP SHELL (Hidden until authenticated) -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- TOP HEADER (v8.7.9: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
+    <!-- TOP HEADER (v8.8.0: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-xs ios-header-safe">
       <div class="max-w-[1400px] mx-auto px-3 sm:px-4 py-2 flex flex-col items-center gap-2">
         <!-- Row 1: Khung tên tiệm nổi bật chính giữa -->
@@ -898,7 +898,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.7.9</span>
+            <span id="app-version-badge" class="hidden">v8.8.0</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2656,13 +2656,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.7.9</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.0</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.7.9</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.0</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2844,7 +2844,7 @@
       </footer>
     </main>
 
-    <!-- MOBILE BOTTOM NAV (v8.7.9: Quét QR đặt ở trung tâm như app ngân hàng) -->
+    <!-- MOBILE BOTTOM NAV (v8.8.0: Quét QR đặt ở trung tâm như app ngân hàng) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 mobile-bottom-nav px-1.5 pt-1">
       <div class="flex items-end justify-around gap-0.5 max-w-md mx-auto">
         <button type="button" data-tab="receive" id="nav-mobile-receive" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold transition-all">
@@ -3111,7 +3111,7 @@
           <canvas id="qr-canvas" class="hidden"></canvas>
           <div id="qr-camera-placeholder" class="text-center p-5 text-slate-300 space-y-2">
             <i data-lucide="camera" class="w-10 h-10 mx-auto text-sky-400"></i>
-            <p id="qr-camera-msg" class="text-sm font-medium">Bấm "Bật Camera" để quét trực tiếp trên iPhone/iPad</p>
+            <p id="qr-camera-msg" class="text-sm font-medium">Đang tự động mở camera quét QR...</p>
             <button type="button" id="btn-start-camera" class="mt-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
               <i data-lucide="video" class="w-4 h-4"></i>
               <span>Bật Camera quét QR</span>
@@ -3141,6 +3141,32 @@
             <button type="button" id="btn-manual-lookup" class="px-4 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Tra cứu</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHI TIẾT THÔNG TIN ĐƠN HÀNG (NHẬN ĐỒ & KHO) ==================== -->
+  <div id="modal-order-quick-info" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="qi-order-id" class="font-mono font-extrabold text-sm bg-white/20 px-2 py-0.5 rounded-lg">GU-...</span>
+            <span id="qi-status-wrap"></span>
+          </div>
+          <h3 id="qi-customer-name" class="font-extrabold text-base mt-1 truncate">Tên khách hàng</h3>
+        </div>
+        <button type="button" id="btn-close-quick-info" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="qi-body" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto text-xs sm:text-sm"></div>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button type="button" id="btn-qi-open-deliver" class="hidden py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Mở xử lý giao đồ</span>
+        </button>
+        <button type="button" id="btn-qi-close-footer" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition-all">Đóng</button>
       </div>
     </div>
   </div>
@@ -3252,7 +3278,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.7.9';
+      const APP_VERSION = 'v8.8.0';
       const SUPER_ADMIN_EMAIL = 'ngocduy200199@gmail.com';
       const DEFAULT_CLOUD_API_URL = ''; // Tự động điền khi Admin bấm "Tải index.html gắn sẵn Cloud"
       const DEFAULT_GOOGLE_CLIENT_ID = '857683148680-bsm7slq2a3t9q3ho0e8qhq2kfqfvd555.apps.googleusercontent.com';
@@ -6582,14 +6608,18 @@
         }
         wrap.innerHTML = recent.map(o => `
           <div class="p-3 rounded-xl border border-slate-200/80 hover:border-sky-300 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
-            <div class="min-w-0 ${canDeliver() ? 'cursor-pointer' : ''} flex-1" ${canDeliver() ? `data-open-order="${o.id}"` : ''}>
-              <div class="flex items-center gap-2">
+            <div class="min-w-0 cursor-pointer flex-1" data-view-order-info="${o.id}" title="Bấm xem chi tiết đơn hàng">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(o.customerName)}</span>
                 ${getStatusBadgeHtml(o.status)}
               </div>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">${o.id} • SL: <strong>${o.totalQty}</strong> • Lấy: ${formatDueDateTimeVN(o)}</p>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">${o.id}${o.customerPhone ? ` • ${escapeHtml(o.customerPhone)}` : ''} • SL: <strong>${o.totalQty}</strong> • Lấy: ${formatDueDateTimeVN(o)}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-view-order-info="${o.id}" class="px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center gap-1" title="Xem chi tiết khách & đơn">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Chi tiết</span>
+              </button>
               ${o.status !== 'delivered' ? `<button type="button" data-extra-print="${o.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1" title="In thêm tem">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                 <span>In thêm tem</span>
@@ -6604,6 +6634,97 @@
           ? `<p class="text-[11px] text-slate-400 text-center pt-1">Đang hiện ${limit}/${matched.length} đơn. Nhập tên hoặc SĐT ở ô tìm kiếm phía trên để tìm thêm.</p>`
           : '');
         lucide.createIcons();
+      }
+
+      let quickInfoOrderId = null;
+      function openOrderQuickInfoModal(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        quickInfoOrderId = order.id;
+        const modal = document.getElementById('modal-order-quick-info');
+        const idEl = document.getElementById('qi-order-id');
+        const stEl = document.getElementById('qi-status-wrap');
+        const nameEl = document.getElementById('qi-customer-name');
+        const bodyEl = document.getElementById('qi-body');
+        const btnDeliv = document.getElementById('btn-qi-open-deliver');
+        if (!modal || !bodyEl) return;
+
+        if (idEl) idEl.textContent = order.id;
+        if (stEl) stEl.innerHTML = getStatusBadgeHtml(order.status);
+        if (nameEl) nameEl.textContent = order.customerName || 'Khách hàng';
+        if (btnDeliv) btnDeliv.classList.toggle('hidden', !canDeliver());
+
+        const shelfLbl = getOrderShelfLabel(order);
+        const ovDays = getOrderOverdueDays(order, getTodayISO(0));
+        const itemsChips = ITEM_TYPES
+          .filter(k => (order.items && order.items[k] || 0) > 0)
+          .map(k => `<span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold">${escapeHtml(formatOrderItemText(order, k))}</span>`)
+          .join('');
+        const recvPhotos = Array.isArray(order.photos) ? order.photos : [];
+        const afterPhotos = Array.isArray(order.afterPhotos) ? order.afterPhotos : [];
+
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Số điện thoại</p>
+              <p class="font-bold text-slate-900 font-mono mt-0.5">${order.customerPhone ? `<a href="tel:${escapeHtml(order.customerPhone)}" class="text-sky-700 hover:underline">${escapeHtml(order.customerPhone)}</a>` : 'Không có'}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Vị trí kệ</p>
+              <p class="font-bold ${shelfLbl ? 'text-indigo-700' : 'text-slate-500'} mt-0.5">${shelfLbl ? '📍 ' + escapeHtml(shelfLbl) : (order.status === 'delivered' ? 'Đã giao khách' : 'Chưa xếp kệ')}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Thời gian nhận</p>
+              <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(formatDateTimeVN(order.receivedAt))}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Hẹn lấy đồ</p>
+              <p class="font-bold ${ovDays > 0 ? 'text-rose-600' : 'text-sky-700'} mt-0.5">${escapeHtml(formatDueDateTimeVN(order))}${ovDays > 0 ? ` (Quá ${ovDays} ngày)` : ''}</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Tổng số tem / món</p>
+              <p class="font-extrabold text-slate-900 mt-0.5">${order.totalQty || 0} tem</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400 font-semibold">Tiền &amp; Thanh toán</p>
+              <p class="font-extrabold mt-0.5 ${order.paid ? 'text-emerald-600' : 'text-amber-700'}">${order.amount > 0 ? formatVND(order.amount) : 'Chưa nhập tiền'} • ${order.paid ? 'Đã TT' : 'Chưa TT'}</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Chi tiết đồ giặt</p>
+            <div class="flex flex-wrap gap-1.5">${itemsChips || '<span class="text-slate-400">Không có thông tin món</span>'}</div>
+          </div>
+
+          ${order.note ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs"><strong>Ghi chú:</strong> ${escapeHtml(order.note)}</div>` : ''}
+
+          ${recvPhotos.length ? `
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Ảnh nhận đồ (${recvPhotos.length})</p>
+              <div class="flex flex-wrap gap-2">
+                ${recvPhotos.map((src, i) => `<img src="${escapeHtml(src)}" data-qi-zoom="${escapeHtml(src)}" alt="Ảnh nhận ${i + 1}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90" />`).join('')}
+              </div>
+            </div>` : ''}
+
+          ${afterPhotos.length ? `
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Ảnh sau khi giặt (${afterPhotos.length})</p>
+              <div class="flex flex-wrap gap-2">
+                ${afterPhotos.map((src, i) => `<img src="${escapeHtml(src)}" data-qi-zoom="${escapeHtml(src)}" alt="Ảnh sau giặt ${i + 1}" class="w-16 h-16 rounded-xl object-cover border-2 border-sky-300 cursor-pointer hover:opacity-90" />`).join('')}
+              </div>
+            </div>` : ''}
+
+          <p class="text-[11px] text-slate-400">Người tiếp nhận: <span class="font-mono font-semibold text-slate-600">${escapeHtml(order.createdBy || SUPER_ADMIN_EMAIL)}</span></p>
+        `;
+
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function closeOrderQuickInfoModal() {
+        const modal = document.getElementById('modal-order-quick-info');
+        if (modal) modal.classList.add('hidden');
+        quickInfoOrderId = null;
       }
 
       // ============================================================
@@ -7609,9 +7730,8 @@
       function buildVietQRUrl(order) {
         const amt = Math.max(0, Number(order.amount) || 0);
         if (!settings.bankId || !settings.bankAcc) return '';
-        const memo = removeVietnameseTones(`Giat ui ${order.id} ${order.customerName}`).slice(0, 48);
         const owner = encodeURIComponent(removeVietnameseTones(settings.bankOwner || settings.shopName).toUpperCase());
-        return `https://img.vietqr.io/image/${settings.bankId}-${settings.bankAcc}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(memo)}&accountName=${owner}`;
+        return `https://img.vietqr.io/image/${settings.bankId}-${settings.bankAcc}-compact2.png?amount=${amt}&accountName=${owner}`;
       }
 
       function updatePaymentQRDisplay(order) {
@@ -7620,7 +7740,7 @@
         document.getElementById('dt-bank-name').textContent = BANK_NAMES[settings.bankId] || settings.bankId;
         document.getElementById('dt-bank-acc').textContent = settings.bankAcc || 'Chưa cài đặt';
         document.getElementById('dt-bank-owner').textContent = settings.bankOwner || 'Chưa cài đặt';
-        document.getElementById('dt-bank-memo').textContent = removeVietnameseTones(`Giat ui ${order.id} ${order.customerName}`).slice(0, 48);
+        document.getElementById('dt-bank-memo').textContent = 'Mặc định theo ngân hàng';
 
         const qrImg = document.getElementById('dt-vietqr-img');
         const fallback = document.getElementById('dt-vietqr-fallback');
@@ -8375,6 +8495,9 @@
                   <p class="text-xs font-extrabold text-slate-900 truncate max-w-[140px]">${escapeHtml(o.customerName)}</p>
                   <p class="text-[10px] font-mono text-slate-500">${escapeHtml(o.id)} • ${o.totalQty} món</p>
                 </div>
+                <button type="button" data-wh-info="${o.id}" title="Xem chi tiết đơn" class="p-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-indigo-700 shrink-0">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
                 ${isSuperAdmin() ? `<button type="button" data-wh-add-after-photo="${o.id}" title="Thêm ảnh" class="p-1.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 text-sky-700 shrink-0">
                   <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                 </button>` : ''}
@@ -8411,9 +8534,9 @@
                       ${isSuperAdmin() ? `<button type="button" data-wh-add-after-photo="${o.id}" title="Thêm ảnh" class="p-0.5 rounded hover:bg-sky-100 text-sky-600 shrink-0">
                         <i data-lucide="camera" class="w-3 h-3"></i>
                       </button>` : ''}
-                      ${canDeliver() ? `<button type="button" data-wh-inspect="${o.id}" title="Xem đơn" class="p-0.5 rounded hover:bg-indigo-100 text-indigo-600 shrink-0">
-                        <i data-lucide="external-link" class="w-3 h-3"></i>
-                      </button>` : ''}
+                      <button type="button" data-wh-info="${o.id}" title="Xem chi tiết đơn" class="p-0.5 rounded hover:bg-indigo-100 text-indigo-600 shrink-0">
+                        <i data-lucide="eye" class="w-3 h-3"></i>
+                      </button>
                       ${isSuperAdmin() ? `<button type="button" data-wh-remove="${o.id}" title="Gỡ khỏi kệ" class="p-0.5 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 shrink-0">
                         <i data-lucide="x" class="w-3 h-3"></i>
                       </button>` : ''}
@@ -9310,6 +9433,9 @@
         scannerLookupMode = mode;
         document.getElementById('modal-scanner').classList.remove('hidden');
         document.getElementById('inp-manual-code').value = '';
+        const msgEl = document.getElementById('qr-camera-msg');
+        if (msgEl) msgEl.textContent = 'Đang tự động mở camera quét QR...';
+        startCameraScanner();
       }
 
       function stopCamera() {
@@ -9328,6 +9454,7 @@
       }
 
       async function startCameraScanner() {
+        if (cameraStream) return;
         const msgEl = document.getElementById('qr-camera-msg');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           msgEl.textContent = 'Trình duyệt không hỗ trợ mở camera trực tiếp. Hãy dùng nút "Quét từ ảnh chụp".';
@@ -10123,8 +10250,8 @@
           if (extraBtn) { openExtraLabelsModal(extraBtn.dataset.extraPrint, 'reprint'); return; }
           const printBtn = e.target.closest('[data-quick-print]');
           if (printBtn) { openPrintLabelsModal(printBtn.dataset.quickPrint); return; }
-          const openBtn = e.target.closest('[data-open-order]');
-          if (openBtn && canDeliver()) { selectedOrderId = openBtn.dataset.openOrder; switchTab('deliver'); }
+          const viewBtn = e.target.closest('[data-view-order-info]');
+          if (viewBtn) { openOrderQuickInfoModal(viewBtn.dataset.viewOrderInfo); return; }
         });
         const recentSearchInp = document.getElementById('recent-received-search');
         if (recentSearchInp) {
@@ -10354,11 +10481,28 @@
         if (btnDtExtraPrint) {
           btnDtExtraPrint.addEventListener('click', () => {
             if (!selectedOrderId) return;
-            openExtraPrintModal(selectedOrderId);
+            openExtraLabelsModal(selectedOrderId, 'reprint');
             extraPrintState.itemType = 'Quần áo';
-            if (typeof renderExtraPrintModalUI === 'function') renderExtraPrintModalUI();
+            if (typeof renderExtraLabelsModalUI === 'function') renderExtraLabelsModalUI();
           });
         }
+
+        document.getElementById('btn-close-quick-info')?.addEventListener('click', closeOrderQuickInfoModal);
+        document.getElementById('btn-qi-close-footer')?.addEventListener('click', closeOrderQuickInfoModal);
+        document.getElementById('modal-order-quick-info')?.addEventListener('click', e => {
+          if (e.target.id === 'modal-order-quick-info') closeOrderQuickInfoModal();
+          const zImg = e.target.closest('[data-qi-zoom]');
+          if (zImg) openLightbox(zImg.dataset.qiZoom);
+        });
+        document.getElementById('btn-qi-open-deliver')?.addEventListener('click', () => {
+          if (!quickInfoOrderId || !canDeliver()) return;
+          const oid = quickInfoOrderId;
+          closeOrderQuickInfoModal();
+          selectedOrderId = oid;
+          deliverFilter = 'all';
+          switchTab('deliver');
+          setTimeout(() => { openMobileDeliverDetail(); }, 80);
+        });
 
         const dtClothesKgInp = document.getElementById('dt-clothes-kg-input');
         if (dtClothesKgInp) {
@@ -10861,10 +11005,20 @@
               return;
             }
 
+            const btnInfo = e.target.closest('[data-wh-info]');
+            if (btnInfo) {
+              e.stopPropagation();
+              openOrderQuickInfoModal(btnInfo.dataset.whInfo);
+              return;
+            }
+
             const chip = e.target.closest('[data-wh-order-id]');
             if (chip) {
-              if (!isSuperAdmin()) return;
               const oid = chip.dataset.whOrderId;
+              if (!isSuperAdmin()) {
+                openOrderQuickInfoModal(oid);
+                return;
+              }
               whSelectedOrderId = (whSelectedOrderId === oid) ? null : oid;
               renderAdminWarehouseTab();
               return;
