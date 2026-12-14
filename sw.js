@@ -1,5 +1,5 @@
-/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.10 (iPhone, iPad & Windows PWA — Bulletproof Auto-Update) */
-const CACHE_NAME = 'ngoctri-pwa-v8.8.10';
+/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.12 (iPhone, iPad & Windows PWA — Bulletproof Safe Update) */
+const CACHE_NAME = 'ngoctri-pwa-v8.8.12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept live APIs, version check, or cloud sync JSON
+  // Never intercept live APIs, Service Worker script, version check, or cloud sync JSON
   if (
     url.hostname.includes('api.github.com') ||
     url.hostname.includes('raw.githubusercontent.com') ||
@@ -52,13 +52,15 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('vietqr.io') ||
     url.hostname.includes('firebaseio.com') ||
     url.hostname.includes('firebasedatabase.app') ||
+    url.pathname.endsWith('/sw.js') ||
+    url.pathname === '/sw.js' ||
     url.pathname.endsWith('version.json') ||
     url.pathname.endsWith('shop-sync.json')
   ) {
     return;
   }
 
-  // Strict no-store network-first for HTML & same-origin files so iPhone/iPad Home Screen App ALWAYS gets newest version
+  // Strict no-store network-first for HTML & same-origin files
   if (req.mode === 'navigate' || url.origin === self.location.origin) {
     event.respondWith(
       fetch(new Request(req.url, { cache: 'no-store' }))
@@ -68,12 +70,14 @@ self.addEventListener('fetch', (event) => {
             const isRootNav = req.mode === 'navigate' && (url.pathname === '/' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'));
             const cloneRoot = isRootNav ? res.clone() : null;
             const cloneIdx = isRootNav ? res.clone() : null;
-            caches.open(CACHE_NAME).then((c) => {
-              const tasks = [c.put(req, clone)];
-              if (cloneRoot) tasks.push(c.put('./', cloneRoot));
-              if (cloneIdx) tasks.push(c.put('./index.html', cloneIdx));
-              return Promise.all(tasks);
-            }).catch(() => {});
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((c) => {
+                const tasks = [c.put(req, clone)];
+                if (cloneRoot) tasks.push(c.put('./', cloneRoot));
+                if (cloneIdx) tasks.push(c.put('./index.html', cloneIdx));
+                return Promise.all(tasks);
+              }).catch(() => {})
+            );
           }
           return res;
         })
@@ -82,14 +86,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for CDN scripts/fonts
+  // Stale-while-revalidate for CDN scripts/fonts with event.waitUntil safety
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {})
+            );
           }
           return res;
         })
