@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.14';
+      var BASE_VER = 'v8.8.15';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -596,7 +596,7 @@
   <!-- PRINT AREA -->
   <div id="print-area"></div>
 
-  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.14: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
+  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.15: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
   <div id="ios-print-sheet-screen" class="hidden min-h-screen bg-slate-100 pb-10">
     <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
@@ -611,7 +611,7 @@
     <div id="ios-print-sheet-preview" class="no-print p-4 flex flex-col items-center gap-3"></div>
   </div>
 
-  <!-- SAFE UPDATE BANNER (v8.8.14: Không tự reload khi nhân viên đang nhập đơn dở) -->
+  <!-- SAFE UPDATE BANNER (v8.8.15: Không tự reload khi nhân viên đang nhập đơn dở) -->
   <div id="safe-update-banner" class="hidden no-print fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/50 px-4 py-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
@@ -849,7 +849,7 @@
               <label for="gate-user-email" class="block text-xs font-bold text-slate-700 mb-1">Email Nhân viên</label>
               <div class="relative">
                 <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="gate-user-email" type="email" required placeholder="vd: nv.nhando@gmail.com"
+                <input id="gate-user-email" type="email" required placeholder="Nhập email nhân viên được Admin cấp"
                   class="w-full h-12 pl-10 pr-4 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm font-mono" />
               </div>
             </div>
@@ -944,7 +944,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.14</span>
+            <span id="app-version-badge" class="hidden">v8.8.15</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -1365,13 +1365,13 @@
               <i data-lucide="sparkles" class="w-4 h-4"></i>
             </div>
           </button>
-          <button type="button" data-filter="delivered" class="deliver-stat-card bg-white rounded-xl sm:rounded-2xl border border-emerald-200/80 p-2 sm:p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between text-center sm:text-left hover:border-emerald-400 transition-all">
+          <button type="button" id="btn-deliver-open-archive" data-filter="archive" title="Mở Kho lưu trữ đơn đã giao (Chỉ Admin)" class="deliver-stat-card bg-white rounded-xl sm:rounded-2xl border border-emerald-200/80 p-2 sm:p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between text-center sm:text-left hover:border-emerald-400 transition-all">
             <div>
-              <p class="text-[10px] sm:text-[11px] text-emerald-700 font-bold uppercase truncate">Đã giao</p>
+              <p class="text-[10px] sm:text-[11px] text-emerald-700 font-bold uppercase truncate">Kho lưu trữ</p>
               <p id="stat-delivered" class="text-base sm:text-xl font-extrabold text-emerald-600">0</p>
             </div>
             <div class="hidden md:flex w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 items-center justify-center">
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <i data-lucide="archive" class="w-4 h-4"></i>
             </div>
           </button>
         </div>
@@ -1392,7 +1392,6 @@
                   <button type="button" data-filter="pending" class="deliver-filter-btn px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Chưa giặt</button>
                   <button type="button" data-filter="washing" class="deliver-filter-btn px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Đang giặt</button>
                   <button type="button" data-filter="ready" class="deliver-filter-btn px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Giặt xong</button>
-                  <button type="button" data-filter="delivered" class="deliver-filter-btn px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all">Đã giao</button>
                 </div>
                 <div class="inline-flex items-center bg-slate-200/70 p-0.5 rounded-lg text-[11px] font-bold">
                   <button type="button" data-group-mode="dueDate" class="group-mode-btn px-2.5 py-1.5 rounded-md transition-all">Ngày lấy</button>
@@ -1888,7 +1887,7 @@
                     <option value="pending">Chưa giặt</option>
                     <option value="washing">Đang giặt</option>
                     <option value="ready">Đã giặt xong</option>
-                    <option value="delivered">Đã giao khách</option>
+                    <option value="delivered">Kho lưu trữ (Đã giao)</option>
                     <option value="has_photo">Chỉ đơn có ảnh chụp</option>
                   </select>
                   <div class="relative flex-1 sm:w-64">
@@ -2702,13 +2701,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.14</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.15</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.14</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.15</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2980,7 +2979,7 @@
           <p class="text-[11px] font-bold text-slate-500 uppercase">Hoặc chuyển sang Nhân viên (Chỉ nhận đồ)</p>
           <div>
             <label for="login-admin-email" class="block text-xs font-bold text-slate-700 mb-1">Email Nhân viên</label>
-            <input id="login-admin-email" type="email" required placeholder="nv.nhando@gmail.com"
+            <input id="login-admin-email" type="email" required placeholder="Email nhân viên được Admin cấp"
               class="w-full h-11 px-3.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-sm font-mono" />
           </div>
           <div>
@@ -2993,11 +2992,9 @@
           </button>
         </form>
 
-        <div class="pt-2 border-t border-slate-100">
-          <button type="button" id="btn-quick-demo-receive-only" class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition-all">
-            Thử nhanh Nhân viên (Chỉ nhận đồ)
-          </button>
-        </div>
+        <p class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 text-center">
+          Chỉ tài khoản nhân viên do Admin tạo mới được phép đăng nhập nhận đồ.
+        </p>
       </div>
     </div>
   </div>
@@ -3353,7 +3350,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.14';
+      const APP_VERSION = 'v8.8.15';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3437,17 +3434,12 @@
         ]
       };
 
-      const DEFAULT_STAFF_ACCOUNTS = [
-        {
-          id: 'acc_1',
-          email: 'nv.nhando@gmail.com',
-          name: 'Nhân viên Nhận đồ',
-          role: 'receive_only',
-          pin: '1111',
-          active: true,
-          createdAt: new Date().toISOString()
-        }
-      ];
+      // Không tạo nhân viên mặc định — chỉ những tài khoản do Admin cấp mới được đăng nhập nhận đồ
+      const DEFAULT_STAFF_ACCOUNTS = [];
+      const LEGACY_DEFAULT_STAFF_EMAIL = 'nv.nhando@gmail.com';
+      function stripLegacyDefaultStaff(list) {
+        return (list || []).filter(a => !(a && a.id === 'acc_1' && String(a.email || '').toLowerCase() === LEGACY_DEFAULT_STAFF_EMAIL));
+      }
 
       // ============================================================
       // 2. SAFE STORAGE HELPERS
@@ -3821,8 +3813,8 @@
           putVaultKeyIDB(STORAGE_KEY_ORDERS, orders);
         }
 
-        // 3. Restore/merge Staff Accounts (if localStorage was wiped, prefer full IDB list over default placeholder; always honor deletedAccountEmails tombstones)
-        const filterDeletedAccounts = (list) => (list || []).filter(a => {
+        // 3. Restore/merge Staff Accounts (only Admin-created accounts; strip legacy default & honor deletedAccountEmails tombstones)
+        const filterDeletedAccounts = (list) => stripLegacyDefaultStaff(list).filter(a => {
           if (!a || !a.email) return false;
           const k = a.email.toLowerCase();
           const delTs = deletedAccountEmails && deletedAccountEmails[k];
@@ -3896,11 +3888,16 @@
       let staffAccounts = safeGetStorage(STORAGE_KEY_ACCOUNTS);
       const hadStoredAccountsInLS = Array.isArray(staffAccounts);
       if (!hadStoredAccountsInLS) {
-        staffAccounts = DEFAULT_STAFF_ACCOUNTS.slice();
-        // Do NOT overwrite IndexedDB Vault with defaults before hydrateSettingsFromVaultIDB() finishes!
+        staffAccounts = [];
+        // Do NOT overwrite IndexedDB Vault before hydrateSettingsFromVaultIDB() finishes!
         safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts, { skipVault: true });
       } else {
-        staffAccounts = staffAccounts.map(a => ({ ...a, role: 'receive_only' }));
+        const cleaned = stripLegacyDefaultStaff(staffAccounts).map(a => ({ ...a, role: 'receive_only' }));
+        if (cleaned.length !== staffAccounts.length) {
+          deletedAccountEmails[LEGACY_DEFAULT_STAFF_EMAIL] = Date.now();
+          safeSetStorage(STORAGE_KEY_DELETED_ACCOUNTS, deletedAccountEmails, { skipVault: true });
+        }
+        staffAccounts = cleaned;
         safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts, { skipVault: true });
       }
 
@@ -5827,7 +5824,7 @@
               accMap.set(k, normalized);
             }
           });
-          const filteredAccs = Array.from(accMap.values()).filter(a => {
+          const filteredAccs = stripLegacyDefaultStaff(Array.from(accMap.values())).filter(a => {
             const k = (a.email || '').toLowerCase();
             const delTs = deletedAccountEmails[k];
             const accTs = Date.parse(a.updatedAt || a.createdAt || 0) || 0;
@@ -8279,16 +8276,19 @@
         const readyOrders = orders.filter(o => o.status === 'ready');
         const deliveredOrders = orders.filter(o => o.status === 'delivered');
 
+        const activeCount = pendingOrders.length + washingOrders.length + readyOrders.length;
         const elTot = document.getElementById('stat-total');
         const elPen = document.getElementById('stat-pending');
         const elWas = document.getElementById('stat-washing');
         const elRdy = document.getElementById('stat-ready');
         const elDel = document.getElementById('stat-delivered');
-        if (elTot) elTot.textContent = orders.length;
+        const archiveCard = document.getElementById('btn-deliver-open-archive');
+        if (elTot) elTot.textContent = activeCount;
         if (elPen) elPen.textContent = pendingOrders.length;
         if (elWas) elWas.textContent = washingOrders.length;
         if (elRdy) elRdy.textContent = readyOrders.length;
         if (elDel) elDel.textContent = deliveredOrders.length;
+        if (archiveCard) archiveCard.classList.toggle('hidden', !isSuperAdmin());
 
         // Cập nhật thông báo ưu tiên đơn lấy trong hôm nay
         const urgPending = pendingOrders.filter(o => isOrderSameDayUrgent(o, todayISO));
@@ -8369,6 +8369,13 @@
           o.lastShelfLocation = { ...o.shelfLocation, releasedAt: nowIso };
           delete o.shelfLocation;
         }
+        if (o.status === 'delivered') {
+          if (selectedOrderId === o.id) {
+            const nextActive = orders.find(x => x.id !== o.id && x.status !== 'delivered');
+            selectedOrderId = nextActive ? nextActive.id : null;
+          }
+          closeMobileDeliverDetail();
+        }
         safeSetStorage(STORAGE_KEY_ORDERS, orders);
         updateActiveBadges();
         renderDeliverTab();
@@ -8380,7 +8387,7 @@
           const est = calcEstimatedOrderPrice(o);
           showToast(est > 0 ? `Đã chuyển "Giặt xong" • Đề xuất: ${formatVND(est)}` : 'Đã chuyển sang "Giặt xong"', 'info');
         } else if (o.status === 'delivered') {
-          showToast(releasedLabel ? `Đã giao & thu tiền • Giải phóng ${releasedLabel}` : `Đã giao & đánh dấu Đã thanh toán (${o.customerName})`, 'success');
+          showToast(releasedLabel ? `Đã giao & chuyển vào Kho lưu trữ (Admin) • Giải phóng ${releasedLabel}` : `Đã giao "${o.customerName}" & chuyển vào Kho lưu trữ (chỉ Admin xem)`, 'success');
         } else if (o.status === 'pending') {
           showToast(`Đã chuyển "${o.customerName}" sang Chưa giặt`, 'info');
         } else {
@@ -8583,8 +8590,11 @@
             : 'group-mode-btn px-2.5 py-1.5 rounded-md transition-all text-slate-600 hover:text-slate-900';
         });
 
+        if (deliverFilter === 'delivered') deliverFilter = 'all';
         const q = removeVietnameseTones(deliverSearchQuery).toLowerCase();
+        // Đơn Đã giao tự động chuyển sang Kho lưu trữ (chỉ Admin xem), không hiển thị trong mục Giao đồ
         const filtered = orders.filter(o => {
+          if (o.status === 'delivered') return false;
           if (deliverFilter !== 'all' && o.status !== deliverFilter) return false;
           if (!q) return true;
           const shelfTxt = getOrderShelfLabel(o);
@@ -8618,14 +8628,13 @@
         const todayISO = getTodayISO(0);
 
         if (deliverFilter === 'all') {
-          // Bảng trạng thái 4 cột: Chưa giặt | Đang giặt | Giặt xong | Đã giao
+          // Bảng trạng thái 3 cột đang xử lý: Chưa giặt | Đang giặt | Giặt xong (Đã giao tự chuyển vào Kho lưu trữ Admin)
           const cols = [
             { key: 'pending', title: 'Chưa giặt', hdr: 'bg-slate-700 text-white', border: 'border-slate-300', bg: 'bg-slate-100/70' },
             { key: 'washing', title: 'Đang giặt', hdr: 'bg-amber-500 text-white', border: 'border-amber-200', bg: 'bg-amber-50/40' },
-            { key: 'ready', title: 'Giặt xong', hdr: 'bg-sky-600 text-white', border: 'border-sky-200', bg: 'bg-sky-50/40' },
-            { key: 'delivered', title: 'Đã giao', hdr: 'bg-emerald-600 text-white', border: 'border-emerald-200', bg: 'bg-emerald-50/40' }
+            { key: 'ready', title: 'Giặt xong', hdr: 'bg-sky-600 text-white', border: 'border-sky-200', bg: 'bg-sky-50/40' }
           ];
-          listEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start">` + cols.map(col => {
+          listEl.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">` + cols.map(col => {
             const colOrders = sortOrders(filtered.filter(o => o.status === col.key));
             return `
               <div data-deliver-drop-status="${col.key}" class="rounded-2xl border-2 ${col.border} ${col.bg} overflow-hidden transition-all">
@@ -8684,7 +8693,7 @@
       }
 
       function renderDeliverDetail() {
-        const order = orders.find(o => o.id === selectedOrderId);
+        const order = orders.find(o => o.id === selectedOrderId && o.status !== 'delivered');
         const emptyEl = document.getElementById('deliver-empty-state');
         const cardEl = document.getElementById('deliver-detail-card');
 
@@ -9648,7 +9657,7 @@
                       : '<span class="text-slate-400 text-[11px]">—</span>';
                     return `
                     <tr class="hover:bg-slate-50/80">
-                      <td class="py-2.5 px-3 font-mono font-bold text-sky-700 whitespace-nowrap">${escapeHtml(o.id)}</td>
+                      <td class="py-2.5 px-3 font-mono font-bold text-sky-700 whitespace-nowrap"><button type="button" data-db-view-order="${escapeHtml(o.id)}" class="hover:underline text-left">${escapeHtml(o.id)}</button></td>
                       <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(o.customerName)}</td>
                       <td class="py-2.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(o.customerPhone)}</td>
                       <td class="py-2.5 px-3 whitespace-nowrap">${photoHtml}</td>
@@ -10573,6 +10582,23 @@
           _qrLastMissAt = 0;
           try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
           closeScannerModal();
+          if (found.status === 'delivered') {
+            if (isSuperAdmin()) {
+              scannerLookupMode = 'deliver';
+              currentDbView = 'orders';
+              const dbFilter = document.getElementById('db-status-filter');
+              if (dbFilter) dbFilter.value = 'delivered';
+              const dbSearch = document.getElementById('db-search-input');
+              if (dbSearch) dbSearch.value = found.id;
+              switchTab('warehouse');
+              switchWarehouseHubTab('database');
+              openOrderQuickInfoModal(found.id);
+              showToast(`Đơn ${found.id} (${found.customerName}) đã giao — đang mở trong Kho lưu trữ Admin.`, 'info');
+            } else {
+              showToast(`Đơn ${found.id} đã giao và chuyển vào Kho lưu trữ (chỉ Admin có quyền xem).`, 'info');
+            }
+            return true;
+          }
           const shelfLbl = getOrderShelfLabel(found);
           const locSuffix = shelfLbl ? ` • 📍 Vị trí: ${shelfLbl}` : ' • (Chưa xếp kệ)';
           if (scannerLookupMode === 'warehouse' || !canDeliver()) {
@@ -10796,11 +10822,7 @@
           );
         });
 
-        // Quick 1-tap demo staff login (receive_only)
-        document.getElementById('btn-quick-demo-receive-only').addEventListener('click', () => {
-          const acc = staffAccounts.find(a => a.active) || DEFAULT_STAFF_ACCOUNTS[0];
-          completeAccountLogin(acc.email, acc.name, 'receive_only', 'quick_demo');
-        });
+        // Đã xóa bỏ nút đăng nhập nhân viên mặc định — chỉ tài khoản do Admin cấp mới được đăng nhập.
 
         document.getElementById('btn-admin-export-csv').addEventListener('click', exportOrdersCSV);
 
@@ -11057,7 +11079,9 @@
         if (dbTableWrap) {
           dbTableWrap.addEventListener('click', e => {
             const img = e.target.closest('[data-db-zoom-photo]');
-            if (img) openLightbox(img.dataset.dbZoomPhoto);
+            if (img) { openLightbox(img.dataset.dbZoomPhoto); return; }
+            const viewOrdBtn = e.target.closest('[data-db-view-order]');
+            if (viewOrdBtn) { openOrderQuickInfoModal(viewOrdBtn.dataset.dbViewOrder); return; }
           });
         }
 
@@ -11066,7 +11090,20 @@
         document.getElementById('admin-orders-tbody').addEventListener('click', e => {
           const row = e.target.closest('[data-admin-open-order]');
           if (!row) return;
-          selectedOrderId = row.dataset.adminOpenOrder;
+          const oid = row.dataset.adminOpenOrder;
+          const ord = orders.find(x => x.id === oid);
+          if (ord && ord.status === 'delivered') {
+            currentDbView = 'orders';
+            const dbFilter = document.getElementById('db-status-filter');
+            if (dbFilter) dbFilter.value = 'delivered';
+            const dbSearch = document.getElementById('db-search-input');
+            if (dbSearch) dbSearch.value = oid;
+            switchTab('warehouse');
+            switchWarehouseHubTab('database');
+            openOrderQuickInfoModal(oid);
+            return;
+          }
+          selectedOrderId = oid;
           switchTab('deliver');
         });
 
@@ -11132,7 +11169,20 @@
         });
         document.querySelectorAll('.deliver-stat-card').forEach(btn => {
           btn.addEventListener('click', () => {
-            deliverFilter = btn.dataset.filter || 'all';
+            const f = btn.dataset.filter || 'all';
+            if (f === 'archive' || f === 'delivered') {
+              if (!isSuperAdmin()) {
+                showToast('Kho lưu trữ đơn đã giao chỉ dành cho Admin.', 'error');
+                return;
+              }
+              currentDbView = 'orders';
+              const dbFilter = document.getElementById('db-status-filter');
+              if (dbFilter) dbFilter.value = 'delivered';
+              switchTab('warehouse');
+              switchWarehouseHubTab('database');
+              return;
+            }
+            deliverFilter = f;
             renderDeliverList();
           });
         });
@@ -11264,7 +11314,7 @@
 
         document.getElementById('btn-reset-form').addEventListener('click', resetReceiveForm);
 
-        // Submit Receive Form (v8.8.14: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
+        // Submit Receive Form (v8.8.15: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
         let _isSubmittingOrder = false;
         let _lastOrderSubmitSig = '';
         let _lastOrderSubmitAt = 0;
@@ -12354,6 +12404,15 @@
       function init() {
         // Fast-path: #print-sheet= route on iOS Safari AirPrint opens immediately with zero background hydration overhead
         if (checkHashPrintSheetRoute()) return;
+        // Thu hồi phiên cũ nếu từng đăng nhập bằng tài khoản nhân viên mặc định hoặc nút thử nhanh
+        if (currentSession && currentSession.role !== 'admin') {
+          const curEm = String(currentSession.email || '').toLowerCase();
+          const hasValidStaff = staffAccounts.some(a => String(a.email || '').toLowerCase() === curEm && a.active !== false);
+          if (currentSession.method === 'quick_demo' || (curEm === LEGACY_DEFAULT_STAFF_EMAIL && !hasValidStaff)) {
+            currentSession = null;
+            safeRemoveStorage(STORAGE_KEY_SESSION);
+          }
+        }
         applyShopBranding();
         vaultHydrationPromise = hydrateSettingsFromVaultIDB().catch(() => { vaultHydrated = true; });
         document.getElementById('inp-due-date').value = getTodayISO(1);
