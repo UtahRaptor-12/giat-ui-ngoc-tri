@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.10';
+      var BASE_VER = 'v8.8.12';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -447,7 +447,8 @@
         height: 19.5mm;
         background: #ffffff;
       }
-      .print-full-qr img {
+      .print-full-qr img,
+      .print-full-qr svg {
         display: block !important;
         width: 19.5mm !important;
         height: 19.5mm !important;
@@ -470,7 +471,8 @@
       .print-full-qr canvas {
         display: none !important;
       }
-      .print-label-qr img {
+      .print-label-qr img,
+      .print-label-qr svg {
         display: block !important;
         width: 25.5mm !important;
         height: 25.5mm !important;
@@ -593,6 +595,21 @@
 <body class="min-h-screen antialiased">
   <!-- PRINT AREA -->
   <div id="print-area"></div>
+
+  <!-- SAFE UPDATE BANNER (v8.8.12: Không tự reload khi nhân viên đang nhập đơn dở) -->
+  <div id="safe-update-banner" class="hidden no-print fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/50 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+        <span>🚀</span>
+        <span id="safe-update-banner-title">Đã có phiên bản mới</span>
+      </div>
+      <p id="safe-update-banner-desc" class="text-[11px] text-slate-300 mt-0.5 leading-snug">Bạn đang nhập dở đơn hàng — lưu xong rồi bấm cập nhật nhé.</p>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-safe-update-now" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">Cập nhật</button>
+      <button type="button" id="btn-safe-update-later" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Để sau</button>
+    </div>
+  </div>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -912,7 +929,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.10</span>
+            <span id="app-version-badge" class="hidden">v8.8.12</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2670,13 +2687,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.10</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.12</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.10</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.12</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2715,6 +2732,13 @@
                   </button>
                 </div>
                 <button type="button" id="btn-ota-reset" class="hidden"></button>
+                <div class="pt-1 border-t border-emerald-200/70 space-y-2">
+                  <button type="button" id="btn-run-self-test" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Tự kiểm tra hệ thống (Self-Test)</span>
+                  </button>
+                  <div id="self-test-result-box" class="hidden p-2.5 rounded-xl bg-slate-950 text-slate-100 text-[11px] font-mono space-y-1 max-h-56 overflow-y-auto"></div>
+                </div>
 
                 <!-- Cấu hình Realtime (thu gọn vì đã tự động) -->
                 <details id="rtdb-config-details" class="hidden">
@@ -2979,6 +3003,17 @@
 
       <div id="modal-labels-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 justify-items-center"></div>
 
+      <div id="print-fallback-bar" class="hidden px-4 py-2.5 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+        <div class="flex-1 min-w-[200px]">
+          <strong class="font-extrabold">Thiết bị/App đang chặn lệnh in trực tiếp</strong>
+          <span class="block text-[11px] text-amber-800">Thường gặp khi mở từ Màn hình chính iPhone/iPad hoặc trong Zalo. Bấm nút bên phải để in qua trình duyệt.</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-fallback-open-print-tab" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-2xs">Mở trang in ngay</button>
+          <button type="button" id="btn-fallback-retry-print" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold text-xs">Thử lại</button>
+        </div>
+      </div>
+
       <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2.5">
         <button type="button" id="btn-trigger-print-60x40" class="flex-1 py-3 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
           <i data-lucide="printer" class="w-4 h-4"></i>
@@ -3087,6 +3122,17 @@
             <span id="extra-preview-count-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">1 tem</span>
           </div>
           <div id="extra-labels-preview-grid" class="p-3 rounded-2xl bg-slate-100/80 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 justify-items-center max-h-[260px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div id="extra-print-fallback-bar" class="hidden px-4 py-2.5 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+        <div class="flex-1 min-w-[200px]">
+          <strong class="font-extrabold">Thiết bị/App đang chặn lệnh in trực tiếp</strong>
+          <span class="block text-[11px] text-amber-800">Bấm nút bên phải để mở trang in sạch qua Safari / trình duyệt.</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-extra-fallback-open-print-tab" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-2xs">Mở trang in ngay</button>
+          <button type="button" id="btn-extra-fallback-retry-print" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold text-xs">Thử lại</button>
         </div>
       </div>
 
@@ -3292,7 +3338,14 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.10';
+      const APP_VERSION = 'v8.8.12';
+      function safeLucideIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (e) {}
+      }
       const SUPER_ADMIN_EMAIL = 'ngocduy200199@gmail.com';
       const DEFAULT_CLOUD_API_URL = ''; // Tự động điền khi Admin bấm "Tải index.html gắn sẵn Cloud"
       const DEFAULT_GOOGLE_CLIENT_ID = '857683148680-bsm7slq2a3t9q3ho0e8qhq2kfqfvd555.apps.googleusercontent.com';
@@ -3531,8 +3584,11 @@
               return true;
             } catch (e2) {}
           }
+          if (!window.__giatUiQuotaWarned) {
+            window.__giatUiQuotaWarned = true;
+            showToast('Bộ nhớ nhanh (5MB) đã đầy — dữ liệu vẫn được bảo vệ trong IndexedDB. Nên xuất gói .ZIP sao lưu định kỳ.', 'info');
+          }
           if (VAULT_MIRROR_KEYS.has(key)) return true;
-          showToast('Bộ nhớ nhanh đầy — dữ liệu vẫn đang được lưu an toàn trong IndexedDB. Hãy xuất gói .ZIP sao lưu định kỳ.', 'info');
           return false;
         }
       }
@@ -3840,6 +3896,61 @@
         safeSetStorage(STORAGE_KEY_SESSION, currentSession);
       }
       // Pure local + GitHub architecture (zero Google Drive / Google Sheets)
+
+      const CURRENT_SCHEMA_VERSION = 2;
+      const STORAGE_KEY_SCHEMA = 'giatui_pro_schema_v1';
+      const STORAGE_KEY_PRE_MIGRATION_BACKUP = 'giatui_pro_pre_migration_backup_v1';
+      const STORAGE_KEY_PENDING_SYNC = 'giatui_pro_pending_sync_v1';
+
+      function normalizeOrderRecordSchema(o) {
+        if (!o || typeof o !== 'object' || !o.id) return null;
+        const safeItems = (o.items && typeof o.items === 'object' && !Array.isArray(o.items)) ? o.items : {};
+        const totalQtyNum = Number(o.totalQty);
+        const computedQty = Object.values(safeItems).reduce((s, v) => s + (Math.max(0, Number(v) || 0)), 0);
+        const amountNum = Number(o.amount);
+        const kgNum = Number(o.clothesKg);
+        const validStatuses = ['pending', 'washing', 'ready', 'delivered'];
+        return {
+          ...o,
+          customerName: String(o.customerName || '').trim(),
+          customerPhone: String(o.customerPhone || '').trim(),
+          items: safeItems,
+          totalQty: Number.isFinite(totalQtyNum) && totalQtyNum >= 0 ? totalQtyNum : computedQty,
+          amount: Number.isFinite(amountNum) && amountNum >= 0 ? Math.round(amountNum) : 0,
+          clothesKg: Number.isFinite(kgNum) && kgNum > 0 ? Math.round(kgNum * 100) / 100 : 0,
+          duePeriod: (o.duePeriod === 'morning' || o.duePeriod === 'afternoon' || o.duePeriod === 'evening') ? o.duePeriod : 'afternoon',
+          status: validStatuses.includes(o.status) ? o.status : 'pending',
+          paid: Boolean(o.paid),
+          updatedAt: o.updatedAt || o.deliveredAt || o.receivedAt || new Date().toISOString()
+        };
+      }
+
+      function runSchemaMigrationIfNeeded() {
+        try {
+          const prevSchema = Number(safeGetStorage(STORAGE_KEY_SCHEMA) || 0) || 0;
+          if (prevSchema >= CURRENT_SCHEMA_VERSION) return false;
+          // Auto-backup snapshot before migrating schema
+          try {
+            const snap = {
+              fromSchema: prevSchema,
+              toSchema: CURRENT_SCHEMA_VERSION,
+              backedUpAt: new Date().toISOString(),
+              orderCount: Array.isArray(orders) ? orders.length : 0,
+              settings: settings || {}
+            };
+            localStorage.setItem(STORAGE_KEY_PRE_MIGRATION_BACKUP, JSON.stringify(snap));
+          } catch (_) {}
+          if (Array.isArray(orders)) {
+            orders = orders.map(normalizeOrderRecordSchema).filter(Boolean);
+            safeSetStorage(STORAGE_KEY_ORDERS, orders);
+          }
+          try { localStorage.setItem(STORAGE_KEY_SCHEMA, String(CURRENT_SCHEMA_VERSION)); } catch (_) {}
+          return true;
+        } catch (e) {
+          console.warn('Schema migration warning:', e);
+          return false;
+        }
+      }
 
       let orders = safeGetStorage(STORAGE_KEY_ORDERS);
       let wageLogs = safeGetStorage(STORAGE_KEY_WAGES);
@@ -4185,7 +4296,7 @@
             } catch (e) {}
           })();
           if (!order) {
-            lucide.createIcons();
+            safeLucideIcons();
             return;
           }
         }
@@ -4197,7 +4308,7 @@
           const nfP = notFoundEl.querySelector('p');
           if (nfH2) nfH2.textContent = 'Không tìm thấy mã đơn này';
           if (nfP) nfP.textContent = 'Vui lòng kiểm tra lại mã QR hoặc liên hệ trực tiếp cửa tiệm.';
-          lucide.createIcons();
+          safeLucideIcons();
           return;
         }
 
@@ -4272,7 +4383,7 @@
         if (qrBox) qrBox.classList.add('hidden');
 
         document.getElementById('track-call-shop').href = `tel:${(settings.shopPhone || '').replace(/\s+/g, '')}`;
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function closeCustomerTrackingView() {
@@ -4328,7 +4439,7 @@
         if (pSel) pSel.classList.toggle('hidden', page !== 'select');
         if (pUsr) pUsr.classList.toggle('hidden', page !== 'user');
         if (pAdm) pAdm.classList.toggle('hidden', page !== 'admin');
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide) safeLucideIcons();
       }
 
       function showGateAuthAlert(title, message, requestDriveScope = true) {
@@ -4339,7 +4450,7 @@
         if (tEl) tEl.textContent = title || 'Email chưa được cấp quyền';
         if (mEl) mEl.textContent = message || 'Vui lòng đăng nhập bằng email khác đã được cấp quyền.';
         if (box) box.classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
+        if (window.lucide) safeLucideIcons();
       }
 
       function hideGateAuthAlert() {
@@ -4587,16 +4698,17 @@
       // ============================================================
       // 6. GOOGLE OAUTH2 & GOOGLE DRIVE API V3 (ADMIN STORAGE)
       // ============================================================
+      let _gisLoadPromise = null;
       function loadGISScript() {
-        return new Promise((resolve, reject) => {
-          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-            resolve();
-            return;
-          }
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          return Promise.resolve();
+        }
+        if (_gisLoadPromise) return _gisLoadPromise;
+        _gisLoadPromise = new Promise((resolve, reject) => {
           const existing = document.getElementById('gis-script-tag');
           if (existing) {
-            existing.addEventListener('load', () => resolve());
-            existing.addEventListener('error', reject);
+            existing.addEventListener('load', () => resolve(), { once: true });
+            existing.addEventListener('error', (err) => { _gisLoadPromise = null; reject(err); }, { once: true });
             return;
           }
           const sc = document.createElement('script');
@@ -4604,9 +4716,10 @@
           sc.src = 'https://accounts.google.com/gsi/client';
           sc.async = true;
           sc.onload = () => resolve();
-          sc.onerror = reject;
+          sc.onerror = (err) => { _gisLoadPromise = null; reject(err); };
           document.head.appendChild(sc);
         });
+        return _gisLoadPromise;
       }
 
       async function triggerRealGoogleOAuth(isAdminLogin = true) {
@@ -4815,8 +4928,18 @@
       const CLIENT_INSTANCE_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
       let _autoCloudPushTimer = null;
       let _autoRtdbPushTimer = null;
-      let _hasPendingCloudPush = false;
-      let _hasPendingRtdbPush = false;
+      const _savedPendingSync = safeGetStorage(STORAGE_KEY_PENDING_SYNC) || {};
+      let _hasPendingCloudPush = Boolean(_savedPendingSync.cloud);
+      let _hasPendingRtdbPush = Boolean(_savedPendingSync.rtdb);
+      function persistPendingSyncState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_PENDING_SYNC, JSON.stringify({
+            cloud: Boolean(_hasPendingCloudPush),
+            rtdb: Boolean(_hasPendingRtdbPush),
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
       let _lastCloudSyncAt = '';
       let _lastCloudSyncSource = '';
       let _lastCloudSyncError = '';
@@ -5001,7 +5124,7 @@
         if (!endpoint || !navigator.onLine) return false;
         if (_rtdbPushInFlight) {
           _rtdbPushQueued = true;
-          _hasPendingRtdbPush = true;
+          _hasPendingRtdbPush = true; persistPendingSyncState();
           return false;
         }
         clearTimeout(_autoRtdbPushTimer);
@@ -5041,7 +5164,7 @@
                 : `Firebase PUT HTTP ${res.status}${errBody ? ': ' + errBody.slice(0, 100) : ''}`);
             throw new Error(msg);
           }
-          if (!_rtdbPushQueued) _hasPendingRtdbPush = false;
+          if (!_rtdbPushQueued) { _hasPendingRtdbPush = false; persistPendingSyncState(); }
           _lastCloudSyncAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           _lastCloudSyncSource = 'Firebase Realtime (<1s)';
           _lastCloudSyncError = '';
@@ -5205,7 +5328,7 @@
         try {
           const cfg = loadRtdbConfig();
           if (!cfg.url || !cfg.enabled || !navigator.onLine) return;
-          _hasPendingRtdbPush = true;
+          _hasPendingRtdbPush = true; persistPendingSyncState();
           clearTimeout(_autoRtdbPushTimer);
           _autoRtdbPushTimer = setTimeout(() => {
             pushShopSyncToFirebaseRTDB(true, false).catch(() => {});
@@ -5215,7 +5338,7 @@
 
       function scheduleAutoCloudSync(delayMs = 800) {
         try {
-          _hasPendingCloudPush = true;
+          _hasPendingCloudPush = true; persistPendingSyncState();
           const cfg = loadGitHubConfig();
           if (!cfg.token || !cfg.repo || !cfg.autoPush || !navigator.onLine) return;
           clearTimeout(_autoCloudPushTimer);
@@ -5612,8 +5735,7 @@
           const inTs = Date.parse(data.settings._updatedAt || data.syncedAt || 0) || 0;
           const shouldApplySettings = (!isCustomizedShopSettings(settings) && isCustomizedShopSettings(data.settings))
             || (inRev > localRev)
-            || (inRev === localRev && inTs > localTs)
-            || (!silent && inRev >= localRev && inTs >= localTs);
+            || (inRev === localRev && inTs > localTs);
           if (shouldApplySettings) {
             const nextSettings = {
               ...DEFAULT_SETTINGS,
@@ -5759,7 +5881,7 @@
       async function pushShopSyncToGitHub(silent = false) {
         if (shopSyncPushInFlight) {
           _ghPushQueued = true;
-          _hasPendingCloudPush = true;
+          _hasPendingCloudPush = true; persistPendingSyncState();
           return false;
         }
         const cfg = loadGitHubConfig();
@@ -5792,7 +5914,7 @@
               throw err;
             }
           }
-          if (!_ghPushQueued) _hasPendingCloudPush = false;
+          if (!_ghPushQueued) { _hasPendingCloudPush = false; persistPendingSyncState(); }
           _lastCloudSyncAt = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           _lastCloudSyncSource = 'Đẩy 2 chiều GitHub';
           _lastCloudSyncError = '';
@@ -5833,6 +5955,67 @@
           if (da !== db) return da > db ? 1 : -1;
         }
         return 0;
+      }
+
+      let _pendingSafeUpdateAction = null;
+      const RELOAD_CB_KEY = 'giatui_reload_cb_v8';
+
+      function isUserActivelyEditingForm() {
+        try {
+          const inpName = (document.getElementById('inp-name')?.value || '').trim();
+          const inpPhone = (document.getElementById('inp-phone')?.value || '').trim();
+          const inpNote = (document.getElementById('inp-note')?.value || '').trim();
+          if (inpName || inpPhone || inpNote || (Array.isArray(pendingPhotos) && pendingPhotos.length > 0)) return true;
+          const busyModals = ['modal-print-labels', 'modal-extra-labels', 'modal-order-quick-info', 'modal-scanner', 'modal-admin-login', 'modal-confirm'];
+          for (const mid of busyModals) {
+            const el = document.getElementById(mid);
+            if (el && !el.classList.contains('hidden')) return true;
+          }
+          const activeEl = document.activeElement;
+          if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT') && activeEl.id !== 'recent-received-search') {
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function canAutoReloadSafely() {
+        try {
+          const raw = sessionStorage.getItem(RELOAD_CB_KEY);
+          const rec = raw ? JSON.parse(raw) : { count: 0, firstAt: 0 };
+          const now = Date.now();
+          if (!rec.firstAt || (now - rec.firstAt) > 90000) {
+            sessionStorage.setItem(RELOAD_CB_KEY, JSON.stringify({ count: 1, firstAt: now }));
+            return true;
+          }
+          if ((rec.count || 0) >= 2) return false; // Circuit breaker tripped -> avoid infinite reload loop
+          sessionStorage.setItem(RELOAD_CB_KEY, JSON.stringify({ count: (rec.count || 0) + 1, firstAt: rec.firstAt }));
+          return true;
+        } catch (_) {
+          return true;
+        }
+      }
+
+      function showSafeUpdateBanner(newVer, actionFn, reasonText) {
+        _pendingSafeUpdateAction = actionFn;
+        const banner = document.getElementById('safe-update-banner');
+        const titleEl = document.getElementById('safe-update-banner-title');
+        const descEl = document.getElementById('safe-update-banner-desc');
+        if (titleEl) titleEl.textContent = newVer ? `Đã có phiên bản mới ${newVer}` : 'Đã có phiên bản phần mềm mới';
+        if (descEl) descEl.textContent = reasonText || 'Hoàn tất thao tác hiện tại rồi bấm Cập nhật để nạp bản mới an toàn.';
+        if (banner) banner.classList.remove('hidden');
+      }
+
+      function requestSafeAppReload(newVer, doReloadFn, forceImmediate = false) {
+        if (!forceImmediate && (isUserActivelyEditingForm() || !canAutoReloadSafely())) {
+          const reason = isUserActivelyEditingForm()
+            ? 'Bạn đang thao tác nhập đơn/mở hộp thoại — lưu xong rồi bấm Cập nhật nhé.'
+            : 'Bấm Cập nhật để tải lại bản mới (đã tạm dừng tự tải lại để tránh lặp trang).';
+          showSafeUpdateBanner(newVer, doReloadFn, reason);
+          return false;
+        }
+        doReloadFn();
+        return true;
       }
 
       function notifyOtherTabsVersionUpdated(newVer) {
@@ -6055,7 +6238,8 @@
             await clearSwCachesAndUpdate();
             notifyOtherTabsVersionUpdated(finalVer);
             const baseUrl = window.location.origin + window.location.pathname;
-            window.location.replace(`${baseUrl}?v=${encodeURIComponent(finalVer)}&t=${Date.now()}${window.location.hash || ''}`);
+            const targetUrl = `${baseUrl}?v=${encodeURIComponent(finalVer)}&t=${Date.now()}${window.location.hash || ''}`;
+            requestSafeAppReload(finalVer, () => window.location.replace(targetUrl), Boolean(manual));
             return true;
           }
           if (manual) {
@@ -6661,6 +6845,48 @@
         return fallbackImg ? (fallbackImg.src || '') : '';
       }
 
+      // Vector inline SVG QR for printing: 0ms decode delay, never prints blank in display:none #print-area, razor-sharp at 203/300dpi
+      function generateQrMarkupForPrint(text, size = 180) {
+        if (typeof QRCode === 'undefined') return '';
+        const tmp = document.createElement('div');
+        let qrInst = null;
+        try {
+          qrInst = new QRCode(tmp, { text, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+        } catch (e) {
+          try {
+            qrInst = new QRCode(tmp, { text: String(text || '').slice(0, 140), width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          } catch (_) { qrInst = null; }
+        }
+        try {
+          const qrModel = qrInst && qrInst._oQRCode;
+          if (qrModel && typeof qrModel.getModuleCount === 'function' && typeof qrModel.isDark === 'function') {
+            const count = qrModel.getModuleCount();
+            if (count > 0) {
+              const pad = 1;
+              const vb = count + pad * 2;
+              let d = '';
+              for (let r = 0; r < count; r++) {
+                for (let c = 0; c < count; c++) {
+                  if (qrModel.isDark(r, c)) {
+                    d += `M${c + pad},${r + pad}h1v1h-1z`;
+                  }
+                }
+              }
+              return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges" aria-label="QR"><rect width="${vb}" height="${vb}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+            }
+          }
+        } catch (_) {}
+        const canvas = tmp.querySelector('canvas');
+        if (canvas && canvas.toDataURL) {
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            if (dataUrl) return `<img src="${dataUrl}" alt="QR" />`;
+          } catch (_) {}
+        }
+        const fallbackImg = tmp.querySelector('img');
+        return (fallbackImg && fallbackImg.src) ? `<img src="${fallbackImg.src}" alt="QR" />` : '';
+      }
+
       // ============================================================
       // 9. FEATURE FLAGS & TAB NAVIGATION
       // ============================================================
@@ -6797,15 +7023,7 @@
             card.classList.add('border-slate-200', 'bg-white', 'border');
           }
         });
-        const qaBtn = document.getElementById('btn-toggle-quanao');
-        const qaLbl = document.getElementById('lbl-toggle-quanao');
-        if (qaBtn && qaLbl) {
-          const hasQa = (items['Quần áo'] || 0) > 0;
-          qaLbl.textContent = hasQa ? '✓ Có quần áo' : '+ Chọn quần áo';
-          qaBtn.className = hasQa
-            ? 'w-full h-9 sm:h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.98] transition-all'
-            : 'w-full h-9 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all';
-        }
+
         document.getElementById('form-total-qty').textContent = total;
         document.getElementById('form-total-labels').textContent = total > 0 ? total + 2 : 0;
         const estEl = document.getElementById('form-estimated-amt');
@@ -6988,7 +7206,7 @@
         `).join('') + (matched.length > limit
           ? `<p class="text-[11px] text-slate-400 text-center pt-1">Đang hiện ${limit}/${matched.length} đơn. Nhập tên hoặc SĐT ở ô tìm kiếm phía trên để tìm thêm.</p>`
           : '');
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       let quickInfoOrderId = null;
@@ -7073,7 +7291,7 @@
         `;
 
         modal.classList.remove('hidden');
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function closeOrderQuickInfoModal() {
@@ -7112,7 +7330,9 @@
         const totalPrintCount = itemCount + 2;
         const dueVN = formatDateVN(order.dueDate);
         const recvVN = formatShortTimeVN(order.receivedAt);
-        const itemsSummary = ITEM_TYPES.filter(k => (order.items[k] || 0) > 0).map(k => `${k}×${order.items[k]}`).join(', ');
+        const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
+        const itemsSummary = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0).map(k => `${k}×${safeItems[k]}`).join(', ');
+        document.getElementById('print-fallback-bar')?.classList.add('hidden');
 
         document.getElementById('modal-print-subtitle').textContent =
           `${order.customerName} (${order.id}) • Tổng ${totalPrintCount} tem (${itemCount} dán đồ + 2 lưu sổ & khách)`;
@@ -7238,111 +7458,232 @@
       }
 
       let _isPrintJobActive = false;
+      let _lastPrintJobPayload = { html: '', css: '', title: 'In tem - Tiệm giặt ủi Ngọc Trí', fallbackBarId: '' };
 
-      function invokeSafePrint(printArea) {
-        if (_isPrintJobActive) return;
-        _isPrintJobActive = true;
-        const unlock = () => { _isPrintJobActive = false; };
-        setTimeout(unlock, 800);
-
-        // Đảm bảo #dynamic-page-style nằm cuối <head> để thắng CSS Tailwind CDN khi in
-        const dynStyle = document.getElementById('dynamic-page-style');
-        if (dynStyle && dynStyle.parentNode === document.head && document.head.lastElementChild !== dynStyle) {
-          document.head.appendChild(dynStyle);
-        }
-        if (printArea) { void printArea.offsetHeight; }
-
-        window.addEventListener('afterprint', unlock, { once: true });
-        try {
-          window.print();
-        } catch (e) {
-          unlock();
-          showToast('Không thể mở hộp thoại in: ' + (e && e.message ? e.message : 'Trình duyệt từ chối'), 'error');
-        }
-      }
-
-      function executePrint60x40(orderId) {
-        const order = orders.find(o => o.id === orderId);
-        if (!order) return;
-        const labelEntries = expandOrderToPerItemLabels(order);
-        const itemCount = labelEntries.length;
-        const itemsSummary = ITEM_TYPES.filter(k => (order.items[k] || 0) > 0).map(k => `${k}×${order.items[k]}`).join(', ');
-        const qrPayload = buildOrderQRText(order);
-        const cfg = getLabelTemplateConfig();
+      function buildLabelPrintStyleSheet(cfg) {
         const qrItemMm = Math.max(14, Math.min(30, Math.round(cfg.heightMm * 0.62)));
         const qrFullMm = Math.max(13, Math.min(26, Math.round(cfg.heightMm * 0.48)));
         const borderCss = cfg.showBorder ? (cfg.theme === 'framed' ? '0.6mm solid #000' : '0.3mm solid #000') : 'none';
         const nameSizePt = (cfg.theme === 'compact' ? 12.2 : 11) * cfg.fontScale;
         const fullNamePt = (cfg.theme === 'compact' ? 9 : 8.2) * cfg.fontScale;
         const fullBodyPt = (cfg.theme === 'compact' ? 6.6 : 6.3) * cfg.fontScale;
-
-        document.getElementById('dynamic-page-style').textContent = `
+        const safeHeightMm = Math.max(20, Number((cfg.heightMm - 0.5).toFixed(1)));
+        return `
           @page { size: ${cfg.widthMm}mm ${cfg.heightMm}mm; margin: 0; }
           @media print {
-            #print-area { width: ${cfg.widthMm}mm !important; }
-            .print-label-60x40, .print-label-full { width: ${cfg.widthMm}mm !important; height: ${cfg.heightMm}mm !important; border: ${borderCss} !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; }
+            html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important; max-width: none !important; overflow: visible !important; overflow-x: visible !important; }
+            body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, .no-print { display: none !important; visibility: hidden !important; }
+            #print-area { display: block !important; visibility: visible !important; position: static !important; opacity: 1 !important; width: ${cfg.widthMm}mm !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+            .print-label-60x40, .print-label-full { width: ${cfg.widthMm}mm !important; height: ${safeHeightMm}mm !important; max-height: ${cfg.heightMm}mm !important; border: ${borderCss} !important; }
             .print-label-name { font-size: ${nameSizePt.toFixed(1)}pt !important; }
-            .print-label-qr, .print-label-qr img { width: ${qrItemMm}mm !important; height: ${qrItemMm}mm !important; }
+            .print-label-qr, .print-label-qr img, .print-label-qr svg { width: ${qrItemMm}mm !important; height: ${qrItemMm}mm !important; }
             .print-full-left { font-size: ${fullBodyPt.toFixed(1)}pt !important; }
             .print-full-name { font-size: ${fullNamePt.toFixed(1)}pt !important; }
             .print-full-qr-col { width: ${qrFullMm + 1}mm !important; }
-            .print-full-qr, .print-full-qr img { width: ${qrFullMm}mm !important; height: ${qrFullMm}mm !important; }
+            .print-full-qr, .print-full-qr img, .print-full-qr svg { width: ${qrFullMm}mm !important; height: ${qrFullMm}mm !important; }
           }
         `;
-        const printArea = document.getElementById('print-area');
-        printArea.innerHTML = '';
-        const sharedQrDataUrl = generateQrDataUrl(qrPayload, 180);
-        const qrImgHtml = sharedQrDataUrl ? `<img src="${sharedQrDataUrl}" alt="QR" />` : '';
+      }
 
-        // 1. N tem dán phân biệt từng món đồ (dùng chung 1 ảnh QR PNG siêu nhanh)
-        const frag = document.createDocumentFragment();
-        labelEntries.forEach((entry, idx) => {
-          const i = idx + 1;
-          const label = document.createElement('div');
-          label.className = 'print-label-60x40';
-          label.innerHTML = `
-            <div class="print-label-info">
-              <div class="print-label-name">${escapeHtml(order.customerName)}</div>
-              <div class="print-label-item">${escapeHtml(entry.typeName)} (${entry.typeIndex}/${entry.typeTotal})</div>
-              <div class="print-label-qty">SL: ${itemCount} (Tem ${i}/${itemCount})</div>
-              <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
-              <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
-            </div>
-            <div class="print-label-qr">${qrImgHtml}</div>
-          `;
-          frag.appendChild(label);
-        });
+      function buildStandalonePrintDocHtml(bodyHtml, dynamicCss, docTitle) {
+        const basePrintCss = Array.from(document.querySelectorAll('head style'))
+          .filter(s => s.id !== 'dynamic-page-style')
+          .map(s => s.textContent || '')
+          .join('\n');
+        return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>${escapeHtml(docTitle || 'In tem')}</title><style>${basePrintCss}</style><style>${dynamicCss || ''}</style><style>
+          @media screen {
+            body { margin: 0; padding: 14px; background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
+            .fb-toolbar { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+            .fb-toolbar button { background: #0284c7; color: #fff; border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+            .print-sheet-root { display: flex !important; flex-direction: column; align-items: center; gap: 10px; background: transparent !important; width: auto !important; }
+            .print-label-60x40, .print-label-full { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.12); page-break-after: auto; break-after: auto; }
+          }
+        </style></head><body><div class="fb-toolbar no-print"><span><strong>${escapeHtml(docTitle || 'Bản in tem')}</strong></span><button type="button" onclick="window.print()">🖨️ In ngay</button></div><div id="print-area" class="print-sheet-root">${bodyHtml}</div></body></html>`;
+      }
 
-        // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — khớp 100% bản xem trước)
-        const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
-        extraCopies.forEach((copy) => {
-          const label = document.createElement('div');
-          label.className = 'print-label-full';
-          label.innerHTML = `
-            <div class="print-full-header">
-              <span class="print-full-tag">${escapeHtml(copy.tag)}</span>
-              <span class="print-full-id">${escapeHtml(order.id)}</span>
-            </div>
-            <div class="print-full-body">
-              <div class="print-full-left">
-                <div class="print-full-name">${escapeHtml(order.customerName)}</div>
-                <div class="print-full-line">SĐT: <strong>${escapeHtml(order.customerPhone)}</strong></div>
-                <div class="print-full-items">${escapeHtml(copy.itemsLine)}</div>
-                <div class="print-full-line">Nhận: ${escapeHtml(copy.createdShort)}</div>
-                <div class="print-full-line"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>
+      function openFallbackPrintWindow() {
+        const payload = _lastPrintJobPayload;
+        if (!payload || !payload.html) {
+          showToast('Chưa có dữ liệu tem để in.', 'warning');
+          return;
+        }
+        const docHtml = buildStandalonePrintDocHtml(payload.html, payload.css, payload.title);
+        try {
+          const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+          const blobUrl = URL.createObjectURL(blob);
+          const win = window.open(blobUrl, '_blank', 'noopener');
+          if (win) {
+            setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 120000);
+            return;
+          }
+          showToast('Trình duyệt đang chặn mở cửa sổ mới. Hãy mở web bằng Safari/Chrome để in.', 'warning');
+        } catch (e) {
+          showToast('Không thể mở trang in dự phòng: ' + (e && e.message ? e.message : ''), 'error');
+        }
+      }
+
+      function waitForPrintImagesReady(printArea, timeoutMs = 1800) {
+        if (!printArea) return null;
+        const pendingImgs = Array.from(printArea.querySelectorAll('img')).filter(img => !img.complete || img.naturalWidth === 0);
+        if (!pendingImgs.length) return null; // Synchronous fast-path for labels (SVG/data-URI QR)
+        const waitImgs = Promise.all(pendingImgs.map(img => new Promise(res => {
+          const done = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().catch(() => {}).finally(res);
+            } else {
+              res();
+            }
+          };
+          if (img.complete) { done(); return; }
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', res, { once: true });
+        })));
+        const waitFonts = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+        const cap = new Promise(res => setTimeout(res, timeoutMs));
+        return Promise.race([Promise.all([waitImgs, waitFonts]), cap]);
+      }
+
+      function invokeSafePrint(printArea, options = {}) {
+        if (_isPrintJobActive) return;
+        _isPrintJobActive = true;
+
+        const fallbackBarId = options.fallbackBarId || '';
+        const fallbackBar = fallbackBarId ? document.getElementById(fallbackBarId) : null;
+        if (fallbackBar) fallbackBar.classList.add('hidden');
+
+        // Đảm bảo #dynamic-page-style nằm cuối <head> để thắng CSS Tailwind CDN khi in
+        let dynStyle = document.getElementById('dynamic-page-style');
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'dynamic-page-style';
+          document.head.appendChild(dynStyle);
+        } else if (dynStyle.parentNode === document.head && document.head.lastElementChild !== dynStyle) {
+          document.head.appendChild(dynStyle);
+        }
+
+        _lastPrintJobPayload = {
+          html: printArea ? printArea.innerHTML : '',
+          css: dynStyle ? dynStyle.textContent : '',
+          title: options.title || document.title,
+          fallbackBarId
+        };
+
+        const unlock = () => {
+          _isPrintJobActive = false;
+          window.removeEventListener('afterprint', unlock);
+        };
+        window.addEventListener('afterprint', unlock, { once: true });
+        setTimeout(unlock, 1200);
+
+        const triggerNativePrint = () => {
+          if (printArea) { void printArea.offsetHeight; }
+          try {
+            // Single-shot clean native window.print() — NEVER double-fires execCommand/iframe so Safari/Chrome never triggers "chặn tự động in"
+            window.print();
+          } catch (e) {
+            unlock();
+            if (fallbackBar) fallbackBar.classList.remove('hidden');
+            showToast('Không thể mở hộp thoại in: ' + (e && e.message ? e.message : 'Trình duyệt từ chối'), 'error');
+          }
+        };
+
+        // Nếu phiếu có ảnh ngoài chưa tải xong (VD: VietQR), chờ img.decode() tối đa 1.8s rồi mới gọi in;
+        // Nếu là tem dán SVG/data-URI đã sẵn sàng -> gọi thẳng đồng bộ trong cú bấm chuột!
+        const waitPromise = waitForPrintImagesReady(printArea, 1800);
+        if (waitPromise) {
+          waitPromise.finally(triggerNativePrint);
+        } else {
+          triggerNativePrint();
+        }
+      }
+
+      function executePrint60x40(orderId) {
+        try {
+          const order = orders.find(o => o.id === orderId);
+          if (!order) {
+            showToast('Không tìm thấy đơn hàng để in tem.', 'error');
+            return;
+          }
+          const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
+          const labelEntries = expandOrderToPerItemLabels(order);
+          const itemCount = labelEntries.length;
+          const itemsSummary = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0).map(k => `${k}×${safeItems[k]}`).join(', ');
+          const qrPayload = buildOrderQRText(order);
+          const cfg = getLabelTemplateConfig();
+
+          let dynStyle = document.getElementById('dynamic-page-style');
+          if (!dynStyle) {
+            dynStyle = document.createElement('style');
+            dynStyle.id = 'dynamic-page-style';
+            document.head.appendChild(dynStyle);
+          }
+          dynStyle.textContent = buildLabelPrintStyleSheet(cfg);
+
+          const printArea = document.getElementById('print-area');
+          if (!printArea) {
+            showToast('Không tìm thấy vùng in trên trang.', 'error');
+            return;
+          }
+          printArea.innerHTML = '';
+          const qrMarkup = generateQrMarkupForPrint(qrPayload, 180);
+
+          // 1. N tem dán phân biệt từng món đồ (QR vector SVG không cần chờ giải mã ảnh)
+          const frag = document.createDocumentFragment();
+          labelEntries.forEach((entry, idx) => {
+            const i = idx + 1;
+            const label = document.createElement('div');
+            label.className = 'print-label-60x40';
+            label.innerHTML = `
+              <div class="print-label-info">
+                <div class="print-label-name">${escapeHtml(order.customerName || 'Khách lẻ')}</div>
+                <div class="print-label-item">${escapeHtml(entry.typeName)} (${entry.typeIndex}/${entry.typeTotal})</div>
+                <div class="print-label-qty">SL: ${itemCount} (Tem ${i}/${itemCount})</div>
+                <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
+                <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
               </div>
-              <div class="print-full-qr-col">
-                <div class="print-full-qr">${qrImgHtml}</div>
-                <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
-              </div>
-            </div>
-            <div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>
-          `;
-          frag.appendChild(label);
-        });
-        printArea.appendChild(frag);
+              <div class="print-label-qr">${qrMarkup}</div>
+            `;
+            frag.appendChild(label);
+          });
 
-        invokeSafePrint(printArea);
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — khớp 100% bản xem trước)
+          const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
+          extraCopies.forEach((copy) => {
+            const label = document.createElement('div');
+            label.className = 'print-label-full';
+            label.innerHTML = `
+              <div class="print-full-header">
+                <span class="print-full-tag">${escapeHtml(copy.tag)}</span>
+                <span class="print-full-id">${escapeHtml(order.id)}</span>
+              </div>
+              <div class="print-full-body">
+                <div class="print-full-left">
+                  <div class="print-full-name">${escapeHtml(order.customerName || 'Khách lẻ')}</div>
+                  <div class="print-full-line">SĐT: <strong>${escapeHtml(order.customerPhone || '')}</strong></div>
+                  <div class="print-full-items">${escapeHtml(copy.itemsLine)}</div>
+                  <div class="print-full-line">Nhận: ${escapeHtml(copy.createdShort)}</div>
+                  <div class="print-full-line"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>
+                </div>
+                <div class="print-full-qr-col">
+                  <div class="print-full-qr">${qrMarkup}</div>
+                  <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
+                </div>
+              </div>
+              <div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>
+            `;
+            frag.appendChild(label);
+          });
+          printArea.appendChild(frag);
+
+          invokeSafePrint(printArea, {
+            title: `In tem ${order.customerName || order.id} (${order.id})`,
+            fallbackBarId: 'print-fallback-bar'
+          });
+        } catch (err) {
+          console.error('executePrint60x40 error:', err);
+          showToast('Lỗi tạo bản in tem: ' + (err && err.message ? err.message : 'Không xác định'), 'error');
+        }
       }
 
 
@@ -7383,9 +7724,10 @@
         if (chkCust) chkCust.checked = false;
 
         renderExtraLabelsControlsAndPreview();
+        document.getElementById('extra-print-fallback-bar')?.classList.add('hidden');
         const modal = document.getElementById('modal-extra-labels');
         if (modal) modal.classList.remove('hidden');
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function renderExtraLabelsControlsAndPreview() {
@@ -7567,30 +7909,20 @@
         const itemsSummary = ITEM_TYPES.filter(k => (order.items && order.items[k] || 0) > 0).map(k => `${k}×${order.items[k]}`).join(', ');
         const qrPayload = buildOrderQRText(order);
         const cfg = getLabelTemplateConfig();
-        const qrItemMm = Math.max(14, Math.min(30, Math.round(cfg.heightMm * 0.62)));
-        const qrFullMm = Math.max(13, Math.min(26, Math.round(cfg.heightMm * 0.48)));
-        const borderCss = cfg.showBorder ? (cfg.theme === 'framed' ? '0.6mm solid #000' : '0.3mm solid #000') : 'none';
-        const nameSizePt = (cfg.theme === 'compact' ? 12.2 : 11) * cfg.fontScale;
-        const fullNamePt = (cfg.theme === 'compact' ? 9 : 8.2) * cfg.fontScale;
-        const fullBodyPt = (cfg.theme === 'compact' ? 6.6 : 6.3) * cfg.fontScale;
-
-        document.getElementById('dynamic-page-style').textContent = `
-          @page { size: ${cfg.widthMm}mm ${cfg.heightMm}mm; margin: 0; }
-          @media print {
-            #print-area { width: ${cfg.widthMm}mm !important; }
-            .print-label-60x40, .print-label-full { width: ${cfg.widthMm}mm !important; height: ${cfg.heightMm}mm !important; border: ${borderCss} !important; }
-            .print-label-name { font-size: ${nameSizePt.toFixed(1)}pt !important; }
-            .print-label-qr, .print-label-qr img { width: ${qrItemMm}mm !important; height: ${qrItemMm}mm !important; }
-            .print-full-left { font-size: ${fullBodyPt.toFixed(1)}pt !important; }
-            .print-full-name { font-size: ${fullNamePt.toFixed(1)}pt !important; }
-            .print-full-qr-col { width: ${qrFullMm + 1}mm !important; }
-            .print-full-qr, .print-full-qr img { width: ${qrFullMm}mm !important; height: ${qrFullMm}mm !important; }
-          }
-        `;
+        let dynStyle = document.getElementById('dynamic-page-style');
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'dynamic-page-style';
+          document.head.appendChild(dynStyle);
+        }
+        dynStyle.textContent = buildLabelPrintStyleSheet(cfg);
         const printArea = document.getElementById('print-area');
+        if (!printArea) {
+          showToast('Không tìm thấy vùng in trên trang.', 'error');
+          return;
+        }
         printArea.innerHTML = '';
-        const sharedQrDataUrl = generateQrDataUrl(qrPayload, 180);
-        const qrImgHtml = sharedQrDataUrl ? `<img src="${sharedQrDataUrl}" alt="QR" />` : '';
+        const qrImgHtml = generateQrMarkupForPrint(qrPayload, 180);
         const frag = document.createDocumentFragment();
 
         // 1. In các tem dán đồ thêm (dùng chung 1 ảnh QR PNG siêu nhanh)
@@ -7646,7 +7978,10 @@
         }
         printArea.appendChild(frag);
 
-        invokeSafePrint(printArea);
+        invokeSafePrint(printArea, {
+          title: `In thêm tem ${order.customerName || order.id} (${order.id})`,
+          fallbackBarId: 'extra-print-fallback-bar'
+        });
       }
 
       // ============================================================
@@ -8099,7 +8434,7 @@
           const sorted = sortOrders(filtered);
           listEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">${sorted.map((o, idx) => renderDeliverOrderCardHtml(o, idx, todayISO, showQuickContact)).join('')}</div>`;
         }
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function buildVietQRUrl(order) {
@@ -8133,7 +8468,7 @@
           qrImg.classList.add('hidden');
           fallback.classList.remove('hidden');
           fallback.innerHTML = `<i data-lucide="qr-code" class="w-10 h-10 text-slate-300 mx-auto mb-1.5"></i><p class="text-xs text-slate-500">${!settings.bankAcc ? 'Admin chưa cài số tài khoản ngân hàng' : 'Nhập số tiền để tự động tạo QR thanh toán'}</p>`;
-          lucide.createIcons();
+          safeLucideIcons();
         }
       }
 
@@ -8334,7 +8669,7 @@
         if (dsQr) renderQRIntoElement(dsQr, qrPayload, 140);
 
         updatePaymentQRDisplay(order);
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function renderDeliverTab() {
@@ -8424,13 +8759,23 @@
       }
 
       function executePrintDeliveryReceipt(orderId) {
+        try {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
 
-        document.getElementById('dynamic-page-style').textContent = `@page { size: 80mm auto; margin: 2mm; } @media print { #print-area { width: 80mm !important; } }`;
+        let dynStyle = document.getElementById('dynamic-page-style');
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'dynamic-page-style';
+          document.head.appendChild(dynStyle);
+        }
+        const receiptW = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
+        const innerW = receiptW === 58 ? 54 : 76;
+        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
+        const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
         const itemsHtml = ITEM_TYPES
-          .filter(k => (order.items[k] || 0) > 0)
-          .map(k => `<div style="display:flex;justify-content:space-between;margin:1mm 0;"><span>${escapeHtml(k)}</span><strong>x ${order.items[k]}</strong></div>`)
+          .filter(k => (safeItems[k] || 0) > 0)
+          .map(k => `<div style="display:flex;justify-content:space-between;margin:1mm 0;"><span>${escapeHtml(k)}</span><strong>x ${safeItems[k]}</strong></div>`)
           .join('');
         const qrUrl = buildVietQRUrl(order);
         const showQr = Boolean(qrUrl && order.amount > 0);
@@ -8462,7 +8807,11 @@
             <div style="text-align:center;font-size:8.5pt;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
           </div>
         `;
-        invokeSafePrint(document.getElementById('print-area'));
+        invokeSafePrint(document.getElementById('print-area'), { title: `Phiếu giao đồ ${order.id}` });
+        } catch (err) {
+          console.error('executePrintDeliveryReceipt error:', err);
+          showToast('Lỗi tạo phiếu in: ' + (err && err.message ? err.message : 'Không xác định'), 'error');
+        }
       }
 
       // ============================================================
@@ -8652,7 +9001,7 @@
             </div>
           `;
         }).join('');
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function getOrderStatusLabelVN(st) {
@@ -8998,7 +9347,7 @@
           `;
         }).join('');
 
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function renderAdminDatabaseTab() {
@@ -9341,7 +9690,13 @@
           } else {
             jsonText = await file.text();
           }
-          const data = JSON.parse(jsonText);
+          let data = null;
+          try {
+            data = JSON.parse(jsonText);
+          } catch (parseErr) {
+            showToast('File sao lưu bị lỗi cú pháp JSON (hỏng dữ liệu): ' + (parseErr.message || ''), 'error');
+            return;
+          }
           if (!data || (!Array.isArray(data.orders) && !data.settings)) {
             showToast('File đồng bộ không đúng định dạng!', 'error');
             return;
@@ -9503,7 +9858,7 @@
 
         refreshOtaStatusUI();
         switchAdminSubTab(currentAdminSubTab);
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function applyShopBranding() {
@@ -9709,7 +10064,7 @@
               </div>`).join('')
           : ``;
         }
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       let adminSelectedWageStaffEmail = null;
@@ -9817,7 +10172,7 @@
             detailPanel.classList.add('hidden');
           }
         }
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       function exportWagesCSV() {
@@ -10052,8 +10407,6 @@
         });
 
         // Sync & Bottom Account Bar triggers
-        const btnBannerSwitch = document.getElementById('btn-banner-switch-account');
-        if (btnBannerSwitch) btnBannerSwitch.addEventListener('click', openLoginModal);
         document.getElementById('btn-lock-open-login').addEventListener('click', () => triggerRealGoogleOAuth(true));
         document.getElementById('btn-close-login-modal').addEventListener('click', closeLoginModal);
         document.getElementById('btn-real-google-oauth').addEventListener('click', () => triggerRealGoogleOAuth(true));
@@ -10199,11 +10552,6 @@
             }
           }
         });
-        const btnGateQuickRecv = document.getElementById('btn-gate-quick-receive');
-        if (btnGateQuickRecv) btnGateQuickRecv.addEventListener('click', () => {
-          const acc = staffAccounts.find(a => a.active) || DEFAULT_STAFF_ACCOUNTS[0];
-          completeAccountLogin(acc.email, acc.name, 'receive_only', 'quick_demo');
-        });
 
         // Modal Staff Login form submit (Admin is strictly Google-only)
         document.getElementById('admin-login-form').addEventListener('submit', e => {
@@ -10220,8 +10568,6 @@
           completeAccountLogin(acc.email, acc.name, 'receive_only', 'quick_demo');
         });
 
-        const btnAdminLogoutTop = document.getElementById('btn-admin-logout');
-        if (btnAdminLogoutTop) btnAdminLogoutTop.addEventListener('click', logoutCurrentAccount);
         document.getElementById('btn-admin-export-csv').addEventListener('click', exportOrdersCSV);
 
         // Staff My-Wages events
@@ -10684,9 +11030,13 @@
 
         document.getElementById('btn-reset-form').addEventListener('click', resetReceiveForm);
 
-        // Submit Receive Form
+        // Submit Receive Form (v8.8.12: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
+        let _isSubmittingOrder = false;
+        let _lastOrderSubmitSig = '';
+        let _lastOrderSubmitAt = 0;
         document.getElementById('receive-form').addEventListener('submit', e => {
           e.preventDefault();
+          if (_isSubmittingOrder) return;
           const name = document.getElementById('inp-name').value.trim();
           const phone = document.getElementById('inp-phone').value.trim();
           const dueDate = document.getElementById('inp-due-date').value;
@@ -10695,6 +11045,17 @@
 
           if (!name || !phone) { showToast('Vui lòng nhập đầy đủ Họ tên và Số điện thoại.', 'error'); return; }
           if (total <= 0) { showToast('Vui lòng chọn ít nhất 1 món đồ giặt.', 'error'); return; }
+
+          const submitSig = `${phone}|${total}|${JSON.stringify(items)}`;
+          const nowMs = Date.now();
+          if (submitSig === _lastOrderSubmitSig && (nowMs - _lastOrderSubmitAt) < 6000) {
+            showToast('Đơn hàng này vừa được lưu — đã tự động chặn tạo trùng!', 'info');
+            return;
+          }
+          _isSubmittingOrder = true;
+          _lastOrderSubmitSig = submitSig;
+          _lastOrderSubmitAt = nowMs;
+          setTimeout(() => { _isSubmittingOrder = false; }, 1200);
 
           const useAutoPrice = settings.features ? settings.features.autoPrice !== false : true;
           const newOrder = {
@@ -10759,6 +11120,10 @@
         // Print 60x40 Modal
         document.getElementById('btn-close-print-modal').addEventListener('click', () => document.getElementById('modal-print-labels').classList.add('hidden'));
         document.getElementById('btn-trigger-print-60x40').addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId); });
+        document.getElementById('btn-fallback-open-print-tab')?.addEventListener('click', openFallbackPrintWindow);
+        document.getElementById('btn-fallback-retry-print')?.addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId); });
+        document.getElementById('btn-extra-fallback-open-print-tab')?.addEventListener('click', openFallbackPrintWindow);
+        document.getElementById('btn-extra-fallback-retry-print')?.addEventListener('click', executePrintExtraLabels);
         const openExtraFromPrintModalBtn = document.getElementById('btn-modal-open-extra-labels');
         if (openExtraFromPrintModalBtn) {
           openExtraFromPrintModalBtn.addEventListener('click', () => {
@@ -11788,16 +12153,116 @@
               saveSettingsSafe(false);
               await flushAllDataToVaultIDB();
             } catch (e) {}
-            window.location.reload();
+            requestSafeAppReload('', () => window.location.reload(), false);
           });
         }
 
+        // Safe Update Banner buttons
+        document.getElementById('btn-safe-update-now')?.addEventListener('click', () => {
+          document.getElementById('safe-update-banner')?.classList.add('hidden');
+          if (typeof _pendingSafeUpdateAction === 'function') {
+            _pendingSafeUpdateAction();
+          } else {
+            window.location.reload();
+          }
+        });
+        document.getElementById('btn-safe-update-later')?.addEventListener('click', () => {
+          document.getElementById('safe-update-banner')?.classList.add('hidden');
+        });
+
+        // Built-in Self-Test Diagnostics (Console: window.runGiatUiSelfTest() & Admin button)
+        window.runGiatUiSelfTest = async function runGiatUiSelfTest() {
+          const checks = [];
+          const pushChk = (name, ok, detail) => checks.push({ name, status: ok ? 'PASS' : 'WARN', detail });
+
+          // 1. Version consistency
+          let remoteVerTxt = 'offline/local';
+          let verMatch = true;
+          try {
+            if (/^https?:$/i.test(window.location.protocol)) {
+              const r = await fetchWithTimeout(`./version.json?t=${Date.now()}`, { cache: 'no-store' }, 5000);
+              if (r && r.ok) {
+                const j = await r.json();
+                remoteVerTxt = j && j.version ? j.version : 'unknown';
+                verMatch = remoteVerTxt === APP_VERSION;
+              }
+            }
+          } catch (_) {}
+          pushChk('Phiên bản (APP vs version.json)', verMatch, `App=${APP_VERSION} | Server=${remoteVerTxt}`);
+
+          // 2. Service Worker
+          let swDetail = 'Không hỗ trợ/chạy file://';
+          let swOk = true;
+          if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+            const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+            swOk = regs.length > 0;
+            swDetail = swOk ? `Đã đăng ký (${regs.length}) | Controller=${Boolean(navigator.serviceWorker.controller)}` : 'Chưa đăng ký SW';
+          }
+          pushChk('Service Worker PWA', swOk, swDetail);
+
+          // 3. Storage & Schema Migration
+          let lsBytes = 0;
+          try {
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+            }
+          } catch (_) {}
+          const lsPct = Math.round((lsBytes / (5 * 1024 * 1024)) * 100);
+          const schemaVer = Number(safeGetStorage(STORAGE_KEY_SCHEMA) || 0);
+          pushChk('Bộ nhớ & Schema', lsPct < 85 && schemaVer >= CURRENT_SCHEMA_VERSION, `localStorage=${(lsBytes / 1024).toFixed(0)}KB (~${lsPct}%) | Schema=v${schemaVer}`);
+
+          // 4. Data integrity
+          const badOrders = (orders || []).filter(o => !o || !o.id || typeof o.items !== 'object' || Number.isNaN(Number(o.amount || 0)));
+          pushChk('Toàn vẹn dữ liệu đơn', badOrders.length === 0, `${orders.length} đơn hợp lệ | Lỗi=${badOrders.length}`);
+
+          // 5. Sync status
+          const rtdb = loadRtdbConfig();
+          const gh = loadGitHubConfig();
+          pushChk('Đồng bộ & Hàng đợi Offline', navigator.onLine, `Online=${navigator.onLine} | RTDB=${Boolean(rtdb.url && rtdb.enabled)} | GH_Token=${Boolean(gh.token)} | Pending(RTDB=${_hasPendingRtdbPush}, GH=${_hasPendingCloudPush})`);
+
+          // 6. Print module & DOM sanity
+          const printAreaOk = Boolean(document.getElementById('print-area')) && typeof QRCode !== 'undefined';
+          const dupIdCount = (() => {
+            const seen = new Set(); let d = 0;
+            document.querySelectorAll('[id]').forEach(el => { if (seen.has(el.id)) d++; else seen.add(el.id); });
+            return d;
+          })();
+          pushChk('Module In & DOM', printAreaOk && dupIdCount === 0, `printArea=${Boolean(document.getElementById('print-area'))} | QR=${typeof QRCode !== 'undefined'} | Trùng ID=${dupIdCount}`);
+
+          console.table(checks);
+          return checks;
+        };
+
+        document.getElementById('btn-run-self-test')?.addEventListener('click', async () => {
+          const box = document.getElementById('self-test-result-box');
+          if (box) {
+            box.classList.remove('hidden');
+            box.innerHTML = '<div class="text-sky-300">⏳ Đang chạy kiểm tra 6 hạng mục hệ thống...</div>';
+          }
+          const results = await window.runGiatUiSelfTest();
+          if (box) {
+            box.innerHTML = results.map(r => {
+              const badge = r.status === 'PASS' ? '<span class="text-emerald-400 font-bold">[OK]</span>' : '<span class="text-amber-400 font-bold">[CẢNH BÁO]</span>';
+              return `<div>${badge} <span class="text-white font-semibold">${escapeHtml(r.name)}:</span> <span class="text-slate-300">${escapeHtml(r.detail)}</span></div>`;
+            }).join('');
+          }
+          const failCnt = results.filter(r => r.status !== 'PASS').length;
+          showToast(failCnt === 0 ? 'Self-Test: 6/6 hạng mục ĐẠT CHUẨN!' : `Self-Test hoàn tất: có ${failCnt} mục cần lưu ý.`, failCnt === 0 ? 'success' : 'info');
+        });
+
+        // Run Schema Migration & Auto-Backup on boot + flush any persisted offline queue
+        runSchemaMigrationIfNeeded();
+
         // Auto-check version.json + start Firebase Realtime (<1s) + pull cloud shop-sync.json AFTER Vault hydration finishes
         vaultHydrationPromise.finally(() => {
+          runSchemaMigrationIfNeeded();
           updateAuthGate();
           applyRolePermissionsUI();
           refreshRtdbStatusUI();
           startFirebaseRealtimeStream();
+          if (_hasPendingRtdbPush && navigator.onLine) pushShopSyncToFirebaseRTDB(true, false).catch(() => {});
+          if (_hasPendingCloudPush && navigator.onLine && loadGitHubConfig().token) pushShopSyncToGitHub(true).catch(() => {});
           pullShopSyncFromFirebaseRTDB(true);
           checkRemoteVersionAndAutoUpdate(false);
           pullCloudShopSyncIfNewer(true);
@@ -11808,6 +12273,7 @@
           startFirebaseRealtimeStream();
           pullShopSyncFromFirebaseRTDB(true);
           if (_hasPendingRtdbPush) pushShopSyncToFirebaseRTDB(true, false).catch(() => {});
+          if (_hasPendingCloudPush && loadGitHubConfig().token) pushShopSyncToGitHub(true).catch(() => {});
         });
         // Cross-tab instant version sync on same PC/iPad
         const handleCrossTabVersionSignal = async (incomingVer) => {
@@ -11817,7 +12283,8 @@
             await flushAllDataToVaultIDB();
           } catch (e) {}
           const baseUrl = window.location.origin + window.location.pathname;
-          window.location.replace(`${baseUrl}?v=${encodeURIComponent(incomingVer)}&t=${Date.now()}${window.location.hash || ''}`);
+          const targetUrl = `${baseUrl}?v=${encodeURIComponent(incomingVer)}&t=${Date.now()}${window.location.hash || ''}`;
+          requestSafeAppReload(incomingVer, () => window.location.replace(targetUrl), false);
         };
         try {
           if (typeof BroadcastChannel !== 'undefined') {
@@ -11903,7 +12370,7 @@
           btnInstallHeader.addEventListener('click', () => {
             updateSyncConnectionStatusUI();
             if (installModal) installModal.classList.remove('hidden');
-            lucide.createIcons();
+            safeLucideIcons();
           });
         }
         const btnCloseInstall = document.getElementById('btn-close-install-modal');
@@ -12162,7 +12629,7 @@
           }
         });
 
-        lucide.createIcons();
+        safeLucideIcons();
       }
 
       let _giatUiInitCalled = false;
