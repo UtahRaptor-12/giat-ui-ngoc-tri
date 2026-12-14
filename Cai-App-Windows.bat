@@ -23,10 +23,11 @@ if "%BROWSER%"=="" (
 )
 
 set "ICON_PATH=%~dp0icons\favicon.ico"
-set "DESKTOP=%USERPROFILE%\Desktop"
-set "SHORTCUT=%DESKTOP%\Giat Ui Ngoc Tri.lnk"
+set "WORK_DIR=%~dp0"
+set "BROWSER_PATH=%BROWSER%"
 
-powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('%SHORTCUT%'); $s.TargetPath = '%BROWSER%'; $s.Arguments = '--app=%APP_URL%'; $s.WorkingDirectory = '%~dp0'; if (Test-Path '%ICON_PATH%') { $s.IconLocation = '%ICON_PATH%' }; $s.Save()"
+REM Su dung Environment::GetFolderPath('Desktop') de ho tro ca Windows bat OneDrive Desktop Backup & ten user co dau nhay
+powershell -NoProfile -Command "$desktop=[Environment]::GetFolderPath('Desktop'); $shortcut=Join-Path $desktop 'Giat Ui Ngoc Tri.lnk'; $ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut($shortcut); $s.TargetPath=$env:BROWSER_PATH; $s.Arguments='--app=' + $env:APP_URL; $s.WorkingDirectory=$env:WORK_DIR; if (Test-Path $env:ICON_PATH) { $s.IconLocation=$env:ICON_PATH }; $s.Save(); Write-Host ('Da tao shortcut tai: ' + $shortcut)"
 
 echo.
 echo [THANH CONG] Da tao bieu tuong "Giat Ui Ngoc Tri" ngoai Desktop!

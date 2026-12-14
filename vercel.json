@@ -1,11 +1,11 @@
 {
   "headers": [
     {
-      "source": "/(index.html|sw.js|manifest.json|version.json|shop-sync.json)",
+      "source": "/(|index.html|sw.js|manifest.json|version.json|shop-sync.json)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
+          "value": "no-cache, no-store, must-revalidate, max-age=0"
         }
       ]
     }
