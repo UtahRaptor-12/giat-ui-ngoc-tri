@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.9';
+      var BASE_VER = 'v8.8.10';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -70,7 +70,8 @@
             getReq.onsuccess = function () {
               var rec = getReq.result;
               if (!rec || !rec.html || !rec.version) return;
-              if (compareVer(rec.version, BASE_VER) <= 0) {
+              var cmpBoot = compareVer(rec.version, BASE_VER);
+              if (cmpBoot < 0 || (cmpBoot === 0 && !rec.forceOverride)) {
                 try {
                   var wtx = db.transaction('bundles', 'readwrite');
                   wtx.objectStore('bundles').delete('active_update');
@@ -84,6 +85,7 @@
               var injected = /<head\b[^>]*>/i.test(rec.html)
                 ? rec.html.replace(/<head\b[^>]*>/i, function (m) { return m + bootFlag; })
                 : (bootFlag + rec.html);
+              try { if (typeof window.stop === 'function') window.stop(); } catch (e) {}
               document.open();
               document.write(injected);
               document.close();
@@ -894,7 +896,7 @@
 
   <!-- APP SHELL (Hidden until authenticated) -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- TOP HEADER (v8.8.9: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
+    <!-- TOP HEADER (v8.8.10: Khung tên tiệm nổi bật ở giữa, gọn gàng không nút thừa) -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-xs ios-header-safe">
       <div class="max-w-[1400px] mx-auto px-3 sm:px-4 py-2 flex flex-col items-center gap-2">
         <!-- Row 1: Khung tên tiệm nổi bật chính giữa -->
@@ -910,7 +912,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.9</span>
+            <span id="app-version-badge" class="hidden">v8.8.10</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -1613,13 +1615,9 @@
                 </div>
 
                 <div class="pt-3 ticket-divider flex flex-wrap gap-2">
-                  <button type="button" id="btn-print-delivery-ticket" class="flex-1 min-w-[150px] py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
+                  <button type="button" id="btn-print-delivery-ticket" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>In Phiếu Giao Đồ</span>
-                  </button>
-                  <button type="button" id="btn-print-delivery-ticket-pdf" title="Mở file PDF chuẩn 80mm để in không bị trình duyệt chặn" class="py-3 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center justify-center gap-1.5 transition-all">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span>In PDF</span>
                   </button>
                   <button type="button" id="btn-reprint-60x40" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center justify-center gap-1.5 transition-all">
                     <i data-lucide="tags" class="w-4 h-4"></i>
@@ -2672,13 +2670,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.9</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.10</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.9</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.10</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2703,7 +2701,7 @@
                 <label for="inp-ota-file" class="cursor-pointer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
                   <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                   <span>Chọn tệp .ZIP / .HTML cập nhật</span>
-                  <input id="inp-ota-file" type="file" accept=".zip,.html,application/zip,text/html" class="hidden" />
+                  <input id="inp-ota-file" type="file" accept=".zip,.html,.htm,application/zip,application/x-zip-compressed,text/html" class="sr-only" />
                 </label>
 
                 <div class="grid grid-cols-2 gap-2">
@@ -2860,7 +2858,7 @@
       </footer>
     </main>
 
-    <!-- MOBILE BOTTOM NAV (v8.8.9: Quét QR đặt ở trung tâm như app ngân hàng) -->
+    <!-- MOBILE BOTTOM NAV (v8.8.10: Quét QR đặt ở trung tâm như app ngân hàng) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 mobile-bottom-nav px-1.5 pt-1">
       <div class="flex items-end justify-around gap-0.5 max-w-md mx-auto">
         <button type="button" data-tab="receive" id="nav-mobile-receive" class="mobile-nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold transition-all">
@@ -2986,10 +2984,6 @@
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span id="btn-trigger-print-text">In tất cả tem ngay</span>
         </button>
-        <button type="button" id="btn-trigger-print-60x40-tab" title="Xuất PDF chuẩn từng mm — không bao giờ bị Safari/Chrome chặn tự động in" class="py-3 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center justify-center gap-1.5">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-          <span>In PDF</span>
-        </button>
         <button type="button" id="btn-modal-open-extra-labels" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center gap-1.5">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>In thêm tem</span>
@@ -3100,10 +3094,6 @@
         <button type="button" id="btn-execute-extra-print" class="flex-1 py-3 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span id="btn-execute-extra-print-text">In thêm 1 tem ngay</span>
-        </button>
-        <button type="button" id="btn-execute-extra-print-pdf" title="Xuất PDF chuẩn từng mm — không bị trình duyệt chặn in" class="py-3 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center justify-center gap-1.5">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-          <span>In PDF</span>
         </button>
         <button type="button" id="btn-extra-open-full-modal" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5">
           <span>Xem đủ bộ tem</span>
@@ -3302,7 +3292,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.9';
+      const APP_VERSION = 'v8.8.10';
       const SUPER_ADMIN_EMAIL = 'ngocduy200199@gmail.com';
       const DEFAULT_CLOUD_API_URL = ''; // Tự động điền khi Admin bấm "Tải index.html gắn sẵn Cloud"
       const DEFAULT_GOOGLE_CLIENT_ID = '857683148680-bsm7slq2a3t9q3ho0e8qhq2kfqfvd555.apps.googleusercontent.com';
@@ -5271,7 +5261,7 @@
         });
       }
 
-      async function saveOtaBundleLocal(version, htmlText, filename) {
+      async function saveOtaBundleLocal(version, htmlText, filename, forceOverride = false) {
         const db = await openOtaDb();
         return new Promise((resolve, reject) => {
           const tx = db.transaction('bundles', 'readwrite');
@@ -5280,6 +5270,7 @@
             version,
             html: htmlText,
             filename: filename || 'index.html',
+            forceOverride: Boolean(forceOverride),
             updatedAt: new Date().toISOString()
           });
           tx.oncomplete = () => resolve();
@@ -5443,44 +5434,66 @@
         return btoa(binary);
       }
 
-      async function pushSingleFileToGitHub(cfg, filePath, contentText, commitMessage) {
+      async function pushSingleFileToGitHub(cfg, filePath, contentText, commitMessage, maxRetries = 2) {
         const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/${filePath}`;
         const headers = {
           'Authorization': `Bearer ${cfg.token}`,
           'Accept': 'application/vnd.github+json',
           'Content-Type': 'application/json'
         };
-        let sha = null;
-        try {
-          const getRes = await fetchWithTimeout(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`, { headers }, 12000);
-          if (getRes.ok) {
-            const getData = await getRes.json();
-            if (getData && getData.sha) sha = getData.sha;
+        let lastErr = null;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          let sha = null;
+          try {
+            const getRes = await fetchWithTimeout(
+              `${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`,
+              { cache: 'no-store', headers },
+              15000
+            );
+            if (getRes.ok) {
+              const getData = await getRes.json();
+              if (getData && getData.sha) sha = getData.sha;
+            }
+          } catch (e) {}
+
+          const payload = {
+            message: commitMessage,
+            content: utf8ToBase64(contentText),
+            branch: cfg.branch
+          };
+          if (sha) payload.sha = sha;
+
+          const serializedBody = JSON.stringify(payload);
+          const putOpts = {
+            method: 'PUT',
+            cache: 'no-store',
+            headers,
+            body: serializedBody
+          };
+          if (getUtf8ByteLength(serializedBody) < 58000) putOpts.keepalive = true;
+          try {
+            const putRes = await fetchWithTimeout(apiUrl, putOpts, 45000);
+            const putData = await putRes.json().catch(() => ({}));
+            if (putRes.ok) return putData;
+            const err = new Error((putData && putData.message) || `GitHub HTTP ${putRes.status}`);
+            err.status = putRes.status;
+            lastErr = err;
+            // Retry on 409/422 SHA mismatch or 5xx transient errors
+            if ((putRes.status === 409 || putRes.status === 422 || putRes.status >= 500) && attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
+              continue;
+            }
+            throw err;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < maxRetries && (!err.status || err.status === 409 || err.status === 422 || err.status >= 500)) {
+              await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
+              continue;
+            }
+            throw err;
           }
-        } catch (e) {}
-
-        const payload = {
-          message: commitMessage,
-          content: utf8ToBase64(contentText),
-          branch: cfg.branch
-        };
-        if (sha) payload.sha = sha;
-
-        const serializedBody = JSON.stringify(payload);
-        const putOpts = {
-          method: 'PUT',
-          headers,
-          body: serializedBody
-        };
-        if (getUtf8ByteLength(serializedBody) < 58000) putOpts.keepalive = true;
-        const putRes = await fetchWithTimeout(apiUrl, putOpts, 25000);
-        const putData = await putRes.json().catch(() => ({}));
-        if (!putRes.ok) {
-          const err = new Error((putData && putData.message) || `GitHub HTTP ${putRes.status}`);
-          err.status = putRes.status;
-          throw err;
         }
-        return putData;
+        throw lastErr || new Error('Lỗi đẩy file lên GitHub');
       }
 
       async function pushBundleToGitHub(filesMap, versionLabel) {
@@ -5489,13 +5502,24 @@
         const entries = Object.entries(filesMap).sort(([a], [b]) => {
           if (a === 'version.json') return 1;
           if (b === 'version.json') return -1;
+          if (a === 'index.html') return -1;
+          if (b === 'index.html') return 1;
           return 0;
         });
         const pushed = [];
         for (const [filePath, textContent] of entries) {
           if (!textContent) continue;
-          await pushSingleFileToGitHub(cfg, filePath, textContent, `Auto-update ${versionLabel} (${filePath}) from Admin`);
-          pushed.push(filePath);
+          try {
+            await pushSingleFileToGitHub(cfg, filePath, textContent, `Auto-update ${versionLabel} (${filePath}) from Admin`);
+            pushed.push(filePath);
+          } catch (err) {
+            // Non-critical files (like shop-sync.json racing with background sync) must NOT block index.html / version.json release
+            if (filePath === 'shop-sync.json' || filePath === 'manifest.json') {
+              console.warn(`Non-fatal GitHub push skip for ${filePath}:`, err);
+              continue;
+            }
+            throw err;
+          }
         }
         return { ok: true, pushed };
       }
@@ -6266,7 +6290,7 @@
         try {
           let htmlContent = '';
           const rec = await getOtaBundleLocal();
-          if (rec && rec.html) htmlContent = rec.html;
+          if (rec && rec.html && compareAppVer(rec.version, APP_VERSION) >= 0) htmlContent = rec.html;
           else if (/^https?:$/i.test(window.location.protocol)) {
             const cleanBase = window.location.origin + window.location.pathname;
             const resp = await fetchWithTimeout(`${cleanBase}?_t=${Date.now()}`, { cache: 'no-store' }, 12000);
@@ -6346,9 +6370,23 @@
           const lower = file.name.toLowerCase();
           if (lower.endsWith('.zip')) {
             if (typeof JSZip === 'undefined') {
-              showToast('Chưa tải được thư viện giải nén ZIP.', 'error');
-              setOtaProgress(false);
-              return;
+              const loadScript = (src) => new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+              });
+              try {
+                await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+              } catch (_) {
+                try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'); } catch (__) {}
+              }
+              if (typeof JSZip === 'undefined') {
+                showToast('Không tải được thư viện giải nén ZIP (kiểm tra mạng hoặc chọn trực tiếp file index.html).', 'error');
+                setOtaProgress(false);
+                return;
+              }
             }
             const zip = await JSZip.loadAsync(file);
             let targetEntry = null, swEntry = null, manifestEntry = null;
@@ -6392,7 +6430,7 @@
 
           const verMatch = htmlContent.match(/const APP_VERSION\s*=\s*'([^']+)'/);
           const detectedVer = verMatch ? verMatch[1] : ('ota-' + getTodayISO(0));
-          await saveOtaBundleLocal(detectedVer, htmlContent, file.name);
+          await saveOtaBundleLocal(detectedVer, htmlContent, file.name, true);
 
           const ghCfg = loadGitHubConfig();
           let pushedToGitHub = false;
@@ -6603,19 +6641,6 @@
           if (fallbackImg) img.src = fallbackImg.src;
         }
         el.appendChild(img);
-      }
-
-      function generateQrCanvas(text, size = 240) {
-        if (typeof QRCode === 'undefined') return null;
-        const tmp = document.createElement('div');
-        try {
-          new QRCode(tmp, { text, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
-        } catch (e) {
-          try {
-            new QRCode(tmp, { text: String(text || '').slice(0, 140), width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
-          } catch (_) { return null; }
-        }
-        return tmp.querySelector('canvas') || null;
       }
 
       function generateQrDataUrl(text, size = 180) {
@@ -7214,553 +7239,13 @@
 
       let _isPrintJobActive = false;
 
-      // Detect Safari / iPhone / iPad / iOS Home Screen PWA (where WebKit blocks repeated window.print() with "chặn tính năng tự động in")
-      function isSafariOrIosDevice() {
-        const ua = navigator.userAgent || '';
-        const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isStandalone = window.navigator.standalone === true;
-        const isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|FxiOS|Edg|OPR|Android/i.test(ua);
-        return isIOS || isStandalone || isSafari;
-      }
-
-      // ============================================================
-      // ZERO-DEPENDENCY PURE-JS MULTI-PAGE EXACT-MM PDF BUILDER (v8.8.9)
-      // Eliminates Safari/Chrome "Blocked from automatically printing" 100%
-      // ============================================================
-      function dataUrlToUint8Array(dataUrl) {
-        const base64 = String(dataUrl || '').split(',')[1] || '';
-        const bin = atob(base64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
-      }
-
-      function buildMultiPagePdfFromCanvases(pages) {
-        if (!Array.isArray(pages) || pages.length === 0) return null;
-        const enc = new TextEncoder();
-        const chunks = [];
-        let offset = 0;
-        const offsets = [0]; // obj 0
-
-        const pushBytes = (u8) => { chunks.push(u8); offset += u8.length; };
-        const pushStr = (s) => { pushBytes(enc.encode(s)); };
-
-        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-
-        const pageCount = pages.length;
-        // Object layout:
-        // 1: Catalog, 2: Pages
-        // For page i (0..N-1):
-        //   pageObj = 3 + i*3
-        //   contentObj = 4 + i*3
-        //   imgObj = 5 + i*3
-        const kidsRefs = [];
-        for (let i = 0; i < pageCount; i++) kidsRefs.push(`${3 + i * 3} 0 R`);
-
-        // Obj 1: Catalog
-        offsets.push(offset);
-        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-        // Obj 2: Pages
-        offsets.push(offset);
-        pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidsRefs.join(' ')}] /Count ${pageCount} >>\nendobj\n`);
-
-        for (let i = 0; i < pageCount; i++) {
-          const p = pages[i];
-          const wPt = (Number(p.widthMm || 60) * 72 / 25.4).toFixed(2);
-          const hPt = (Number(p.heightMm || 40) * 72 / 25.4).toFixed(2);
-          const jpgBytes = p.jpegBytes || dataUrlToUint8Array(p.canvas.toDataURL('image/jpeg', 0.94));
-          const pxW = p.pxW || p.canvas.width;
-          const pxH = p.pxH || p.canvas.height;
-
-          const pageObjId = 3 + i * 3;
-          const contentObjId = 4 + i * 3;
-          const imgObjId = 5 + i * 3;
-
-          // Page object
-          offsets.push(offset);
-          pushStr(
-            `${pageObjId} 0 obj\n` +
-            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] ` +
-            `/Resources << /XObject << /Im0 ${imgObjId} 0 R >> >> /Contents ${contentObjId} 0 R >>\n` +
-            `endobj\n`
-          );
-
-          // Content stream
-          const contentStr = `q\n${wPt} 0 0 ${hPt} 0 0 cm\n/Im0 Do\nQ\n`;
-          offsets.push(offset);
-          pushStr(
-            `${contentObjId} 0 obj\n<< /Length ${contentStr.length} >>\nstream\n${contentStr}endstream\nendobj\n`
-          );
-
-          // Image XObject
-          offsets.push(offset);
-          pushStr(
-            `${imgObjId} 0 obj\n` +
-            `<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} ` +
-            `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`
-          );
-          pushBytes(jpgBytes);
-          pushStr('\nendstream\nendobj\n');
-        }
-
-        const xrefPos = offset;
-        pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
-        for (let i = 1; i < offsets.length; i++) {
-          pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
-        }
-        pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-        return new Blob(chunks, { type: 'application/pdf' });
-      }
-
-      function drawRoundedRectPath(ctx, x, y, w, h, r) {
-        const rr = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + rr, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rr);
-        ctx.arcTo(x + w, y + h, x, y + h, rr);
-        ctx.arcTo(x, y + h, x, y, rr);
-        ctx.arcTo(x, y, x + w, y, rr);
-        ctx.closePath();
-      }
-
-      function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
-        const words = String(text || '').split(/\s+/).filter(Boolean);
-        if (!words.length) return [''];
-        const lines = [];
-        let curr = '';
-        for (let i = 0; i < words.length; i++) {
-          const test = curr ? (curr + ' ' + words[i]) : words[i];
-          if (ctx.measureText(test).width <= maxWidth || !curr) {
-            curr = test;
-          } else {
-            lines.push(curr);
-            curr = words[i];
-            if (lines.length >= maxLines - 1) {
-              const rest = [curr].concat(words.slice(i + 1)).join(' ');
-              let clipped = rest;
-              while (clipped.length > 1 && ctx.measureText(clipped + '…').width > maxWidth) {
-                clipped = clipped.slice(0, -1);
-              }
-              lines.push(clipped !== rest ? clipped + '…' : clipped);
-              return lines;
-            }
-          }
-        }
-        if (curr) lines.push(curr);
-        return lines.slice(0, maxLines);
-      }
-
-      function truncateCanvasText(ctx, text, maxWidth) {
-        const str = String(text || '');
-        if (ctx.measureText(str).width <= maxWidth) return str;
-        let s = str;
-        while (s.length > 1 && ctx.measureText(s + '…').width > maxWidth) s = s.slice(0, -1);
-        return s + '…';
-      }
-
-      function renderPerItemLabelCanvas(cfg, data, qrCanvas) {
-        const PX_PER_MM = 10; // ~254 DPI — fast & razor-sharp for thermal printers
-        const w = Math.round(cfg.widthMm * PX_PER_MM);
-        const h = Math.round(cfg.heightMm * PX_PER_MM);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-
-        if (cfg.showBorder) {
-          const bw = (cfg.theme === 'framed' ? 0.6 : 0.3) * PX_PER_MM;
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(2, bw);
-          ctx.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
-        }
-
-        const padX = 2.6 * PX_PER_MM;
-        const padY = 2.2 * PX_PER_MM;
-        const gap = 1.8 * PX_PER_MM;
-        const qrMm = Math.max(14, Math.min(30, Math.round(cfg.heightMm * 0.62)));
-        const qrPx = qrMm * PX_PER_MM;
-        const qrX = w - padX - qrPx;
-        const qrY = Math.round((h - qrPx) / 2);
-
-        if (qrCanvas) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(qrCanvas, qrX, qrY, qrPx, qrPx);
-          ctx.imageSmoothingEnabled = true;
-        }
-
-        const leftW = Math.max(60, qrX - padX - gap);
-        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif';
-        const ptToPx = (pt) => pt * 1.3333 * (PX_PER_MM / 3.7795);
-        const namePx = Math.round(ptToPx((cfg.theme === 'compact' ? 12.2 : 11) * cfg.fontScale));
-        const badgePx = Math.round(ptToPx(8.8 * cfg.fontScale));
-        const qtyPx = Math.round(ptToPx(8.0 * cfg.fontScale));
-        const duePx = Math.round(ptToPx(7.8 * cfg.fontScale));
-        const recPx = Math.round(ptToPx(6.2 * cfg.fontScale));
-
-        ctx.textBaseline = 'top';
-        ctx.fillStyle = '#000000';
-
-        // Name (up to 2 lines)
-        ctx.font = `800 ${namePx}px ${fontFamily}`;
-        const nameLines = wrapCanvasLines(ctx, data.customerName, leftW, 2);
-        const nameLineH = Math.round(namePx * 1.12);
-        const badgeH = Math.round(badgePx + 12);
-        const qtyH = Math.round(qtyPx + 10);
-        const dueH = Math.round(duePx * 1.2);
-        const recH = Math.round(recPx * 1.2);
-        const blockGap = Math.round(1.0 * PX_PER_MM);
-        const totalBlockH = nameLines.length * nameLineH + badgeH + qtyH + dueH + recH + blockGap * 4;
-        let y = Math.max(padY, Math.round((h - totalBlockH) / 2));
-
-        nameLines.forEach(ln => {
-          ctx.fillText(ln, padX, y);
-          y += nameLineH;
-        });
-        y += blockGap;
-
-        // Black pill item badge
-        ctx.font = `800 ${badgePx}px ${fontFamily}`;
-        const itemText = truncateCanvasText(ctx, data.itemBadge, leftW - 14);
-        const itemW = Math.min(leftW, Math.ceil(ctx.measureText(itemText).width) + 16);
-        drawRoundedRectPath(ctx, padX, y, itemW, badgeH, 6);
-        ctx.fillStyle = '#000000';
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(itemText, padX + 8, y + 6);
-        y += badgeH + blockGap;
-
-        // Outlined qty badge
-        ctx.font = `700 ${qtyPx}px ${fontFamily}`;
-        const qtyText = truncateCanvasText(ctx, data.qtyLine, leftW - 14);
-        const qtyW = Math.min(leftW, Math.ceil(ctx.measureText(qtyText).width) + 14);
-        drawRoundedRectPath(ctx, padX, y, qtyW, qtyH, 6);
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#000000';
-        ctx.fillText(qtyText, padX + 7, y + 5);
-        y += qtyH + blockGap;
-
-        // Due & Received
-        ctx.font = `700 ${duePx}px ${fontFamily}`;
-        ctx.fillStyle = '#000000';
-        ctx.fillText(truncateCanvasText(ctx, data.dueLine, leftW), padX, y);
-        y += dueH + Math.round(blockGap * 0.6);
-
-        ctx.font = `600 ${recPx}px ${fontFamily}`;
-        ctx.fillStyle = '#222222';
-        ctx.fillText(truncateCanvasText(ctx, data.receivedLine, leftW), padX, y);
-
-        return { canvas, widthMm: cfg.widthMm, heightMm: cfg.heightMm };
-      }
-
-      function renderFullSummaryLabelCanvas(cfg, data, qrCanvas) {
-        const PX_PER_MM = 10;
-        const w = Math.round(cfg.widthMm * PX_PER_MM);
-        const h = Math.round(cfg.heightMm * PX_PER_MM);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-
-        if (cfg.showBorder) {
-          const bw = (cfg.theme === 'framed' ? 0.6 : 0.3) * PX_PER_MM;
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(2, bw);
-          ctx.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
-        }
-
-        const padX = 1.8 * PX_PER_MM;
-        const padY = 1.4 * PX_PER_MM;
-        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif';
-        const ptToPx = (pt) => pt * 1.3333 * (PX_PER_MM / 3.7795);
-
-        const tagPx = Math.round(ptToPx(6.4 * cfg.fontScale));
-        const idPx = Math.round(ptToPx(6.8 * cfg.fontScale));
-        const namePx = Math.round(ptToPx((cfg.theme === 'compact' ? 9.0 : 8.2) * cfg.fontScale));
-        const bodyPx = Math.round(ptToPx((cfg.theme === 'compact' ? 6.6 : 6.3) * cfg.fontScale));
-        const capPx = Math.round(ptToPx(5.1 * cfg.fontScale));
-        const footPx = Math.round(ptToPx(5.5 * cfg.fontScale));
-
-        ctx.textBaseline = 'top';
-
-        // Header bar
-        ctx.font = `900 ${tagPx}px ${fontFamily}`;
-        const tagH = tagPx + 8;
-        const tagW = Math.ceil(ctx.measureText(data.tag).width) + 12;
-        drawRoundedRectPath(ctx, padX, padY, tagW, tagH, 4);
-        ctx.fillStyle = '#000000';
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(data.tag, padX + 6, padY + 4);
-
-        ctx.font = `800 ${idPx}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-        ctx.fillStyle = '#000000';
-        const idW = ctx.measureText(data.orderId).width;
-        ctx.fillText(data.orderId, w - padX - idW, padY + 3);
-
-        const headerBottom = padY + Math.max(tagH, idPx + 6) + 5;
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(padX, headerBottom);
-        ctx.lineTo(w - padX, headerBottom);
-        ctx.stroke();
-
-        // Footer bar
-        const footerY = h - padY - footPx - 2;
-        const footerLineY = footerY - 5;
-        ctx.save();
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = '#555555';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(padX, footerLineY);
-        ctx.lineTo(w - padX, footerLineY);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.font = `600 ${footPx}px ${fontFamily}`;
-        ctx.fillStyle = '#111111';
-        ctx.fillText(truncateCanvasText(ctx, data.footerLine, w - padX * 2), padX, footerY);
-
-        // Body area
-        const bodyTop = headerBottom + 5;
-        const bodyH = footerLineY - bodyTop - 4;
-        const qrMm = Math.max(13, Math.min(26, Math.round(cfg.heightMm * 0.48)));
-        const qrPx = Math.min(qrMm * PX_PER_MM, Math.max(80, bodyH - capPx - 8));
-        const qrColW = qrPx + 8;
-        const qrX = w - padX - qrPx - 2;
-        const qrY = bodyTop + Math.max(0, Math.round((bodyH - qrPx - capPx - 4) / 2));
-
-        if (qrCanvas) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(qrCanvas, qrX, qrY, qrPx, qrPx);
-          ctx.imageSmoothingEnabled = true;
-        }
-        ctx.font = `800 ${capPx}px ${fontFamily}`;
-        ctx.fillStyle = '#000000';
-        const capW = ctx.measureText(data.caption).width;
-        ctx.fillText(data.caption, qrX + Math.round((qrPx - capW) / 2), qrY + qrPx + 3);
-
-        // Left info column
-        const leftW = Math.max(80, w - padX * 2 - qrColW - 10);
-        let y = bodyTop + 2;
-        ctx.font = `900 ${namePx}px ${fontFamily}`;
-        ctx.fillStyle = '#000000';
-        ctx.fillText(truncateCanvasText(ctx, data.customerName, leftW), padX, y);
-        y += Math.round(namePx * 1.15);
-
-        ctx.font = `700 ${bodyPx}px ${fontFamily}`;
-        ctx.fillText(truncateCanvasText(ctx, `SĐT: ${data.customerPhone}`, leftW), padX, y);
-        y += Math.round(bodyPx * 1.22);
-
-        ctx.font = `800 ${bodyPx}px ${fontFamily}`;
-        const itemLines = wrapCanvasLines(ctx, data.itemsLine, leftW, 2);
-        itemLines.forEach(ln => {
-          ctx.fillText(ln, padX, y);
-          y += Math.round(bodyPx * 1.18);
-        });
-
-        ctx.font = `600 ${bodyPx}px ${fontFamily}`;
-        ctx.fillText(truncateCanvasText(ctx, `Nhận: ${data.createdShort}`, leftW), padX, y);
-        y += Math.round(bodyPx * 1.22);
-
-        ctx.font = `800 ${bodyPx}px ${fontFamily}`;
-        ctx.fillText(truncateCanvasText(ctx, `Giao: ${data.dueFull}`, leftW), padX, y);
-
-        return { canvas, widthMm: cfg.widthMm, heightMm: cfg.heightMm };
-      }
-
-      function renderDeliveryReceiptCanvas(order) {
-        const PX_PER_MM = 10;
-        const wMm = 80;
-        const w = wMm * PX_PER_MM;
-        const pad = 30;
-        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif';
-        const itemKeys = ITEM_TYPES.filter(k => (order.items[k] || 0) > 0);
-
-        // Estimate height dynamically
-        const baseH = 740 + itemKeys.length * 42 + (order.note ? 60 : 0);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = baseH;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, baseH);
-        ctx.fillStyle = '#000000';
-        ctx.textBaseline = 'top';
-
-        let y = pad;
-        const drawCenter = (txt, font) => {
-          ctx.font = font;
-          const lines = wrapCanvasLines(ctx, txt, w - pad * 2, 3);
-          lines.forEach(ln => {
-            const tw = ctx.measureText(ln).width;
-            ctx.fillText(ln, Math.round((w - tw) / 2), y);
-            y += parseInt(font.match(/(\d+)px/)?.[1] || '28', 10) + 10;
-          });
-        };
-        const drawDivider = () => {
-          y += 8;
-          ctx.save();
-          ctx.setLineDash([8, 6]);
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(pad, y);
-          ctx.lineTo(w - pad, y);
-          ctx.stroke();
-          ctx.restore();
-          y += 18;
-        };
-
-        drawCenter(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ', `800 36px ${fontFamily}`);
-        drawCenter(settings.shopAddress || '', `500 24px ${fontFamily}`);
-        drawCenter(`Hotline: ${settings.shopPhone || ''}`, `700 25px ${fontFamily}`);
-        drawDivider();
-        drawCenter('PHIẾU GIAO ĐỒ GIẶT', `800 32px ${fontFamily}`);
-        y += 6;
-
-        const infoRows = [
-          ['Mã đơn:', order.id],
-          ['Khách hàng:', order.customerName],
-          ['SĐT:', order.customerPhone],
-          ['Ngày giặt:', formatDateTimeVN(order.receivedAt)],
-          ['Ngày lấy:', formatDueDateTimeVN(order)]
-        ];
-        infoRows.forEach(([k, v]) => {
-          ctx.font = `700 26px ${fontFamily}`;
-          const kw = ctx.measureText(k + ' ').width;
-          ctx.fillText(k, pad, y);
-          ctx.font = `500 26px ${fontFamily}`;
-          ctx.fillText(truncateCanvasText(ctx, v, w - pad * 2 - kw), pad + kw, y);
-          y += 38;
-        });
-
-        drawDivider();
-        ctx.font = `700 26px ${fontFamily}`;
-        ctx.fillText(`CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món):`, pad, y);
-        y += 40;
-
-        itemKeys.forEach(k => {
-          ctx.font = `500 26px ${fontFamily}`;
-          ctx.fillText(k, pad, y);
-          ctx.font = `800 26px ${fontFamily}`;
-          const qtyStr = `x ${order.items[k]}`;
-          const qw = ctx.measureText(qtyStr).width;
-          ctx.fillText(qtyStr, w - pad - qw, y);
-          y += 38;
-        });
-
-        if (order.note) {
-          y += 6;
-          ctx.font = `italic 24px ${fontFamily}`;
-          wrapCanvasLines(ctx, `Ghi chú: ${order.note}`, w - pad * 2, 2).forEach(ln => {
-            ctx.fillText(ln, pad, y);
-            y += 32;
-          });
-        }
-
-        drawDivider();
-        ctx.font = `800 34px ${fontFamily}`;
-        ctx.fillText('TỔNG CỘNG:', pad, y);
-        const totalStr = order.amount > 0 ? formatVND(order.amount) : '0 đ';
-        ctx.fillText(totalStr, w - pad - ctx.measureText(totalStr).width, y);
-        y += 46;
-
-        ctx.font = `700 25px ${fontFamily}`;
-        ctx.fillText(`Trạng thái TT: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}`, pad, y);
-        y += 40;
-
-        drawDivider();
-        drawCenter('Cảm ơn quý khách đã sử dụng dịch vụ!', `600 24px ${fontFamily}`);
-        y += pad;
-
-        // Crop canvas cleanly to exact final height
-        const cropped = document.createElement('canvas');
-        cropped.width = w;
-        cropped.height = Math.max(400, y);
-        const cctx = cropped.getContext('2d');
-        cctx.fillStyle = '#ffffff';
-        cctx.fillRect(0, 0, cropped.width, cropped.height);
-        cctx.drawImage(canvas, 0, 0);
-
-        return { canvas: cropped, widthMm: wMm, heightMm: Number((cropped.height / PX_PER_MM).toFixed(1)) };
-      }
-
-      function openPdfBlobSafely(pdfBlob, filename) {
-        if (!pdfBlob) {
-          showToast('Không tạo được file PDF để in.', 'error');
-          return false;
-        }
-        const safeName = filename || 'in-tem-giat-ui.pdf';
-        // On iOS Home Screen Standalone PWA, native Share Sheet opens AirPrint directly without popup blockers
-        if (window.navigator.standalone === true && navigator.share && navigator.canShare) {
-          try {
-            const pdfFile = new File([pdfBlob], safeName, { type: 'application/pdf' });
-            if (navigator.canShare({ files: [pdfFile] })) {
-              navigator.share({ files: [pdfFile], title: safeName }).catch(() => {
-                const url = URL.createObjectURL(pdfBlob);
-                window.open(url, '_blank', 'noopener');
-                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 300000);
-              });
-              return true;
-            }
-          } catch (_) {}
-        }
-
-        const blobUrl = URL.createObjectURL(pdfBlob);
-        setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 300000);
-
-        // Open in an isolated noopener tab so Safari/Chrome NEVER links opener or triggers auto-print blocking
-        let opened = null;
-        try {
-          opened = window.open(blobUrl, '_blank', 'noopener,noreferrer');
-        } catch (_) {}
-        if (!opened) {
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        }
-        return true;
-      }
-
-      function invokeSafePrint(printArea, pdfBuilderFn, forcePdf = false) {
+      function invokeSafePrint(printArea) {
         if (_isPrintJobActive) return;
         _isPrintJobActive = true;
         const unlock = () => { _isPrintJobActive = false; };
-        setTimeout(unlock, 700);
+        setTimeout(unlock, 800);
 
-        // On iPhone / iPad / Mac Safari / iOS PWA (or when user clicks "In PDF"):
-        // Use the zero-block Native PDF Engine — NEVER calls window.print(), 100% eliminates "chặn tính năng tự động in"!
-        if (forcePdf || isSafariOrIosDevice()) {
-          try {
-            if (typeof pdfBuilderFn === 'function') {
-              const res = pdfBuilderFn();
-              if (res && res.blob) {
-                openPdfBlobSafely(res.blob, res.filename);
-                unlock();
-                return;
-              }
-            }
-          } catch (e) {
-            console.warn('PDF print fallback error:', e);
-          }
-        }
-
-        // On Desktop Chrome/Edge/Firefox & Android Chrome:
-        // Ensure #dynamic-page-style wins CSS cascade over Tailwind CDN runtime styles
+        // Đảm bảo #dynamic-page-style nằm cuối <head> để thắng CSS Tailwind CDN khi in
         const dynStyle = document.getElementById('dynamic-page-style');
         if (dynStyle && dynStyle.parentNode === document.head && document.head.lastElementChild !== dynStyle) {
           document.head.appendChild(dynStyle);
@@ -7769,18 +7254,14 @@
 
         window.addEventListener('afterprint', unlock, { once: true });
         try {
-          // Single-shot synchronous native print inside user click gesture (NO window.focus(), NO broken elapsed<120 popup)
           window.print();
         } catch (e) {
-          if (typeof pdfBuilderFn === 'function') {
-            const res = pdfBuilderFn();
-            if (res && res.blob) openPdfBlobSafely(res.blob, res.filename);
-          }
           unlock();
+          showToast('Không thể mở hộp thoại in: ' + (e && e.message ? e.message : 'Trình duyệt từ chối'), 'error');
         }
       }
 
-      function executePrint60x40(orderId, forceStandalone = false) {
+      function executePrint60x40(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
         const labelEntries = expandOrderToPerItemLabels(order);
@@ -7861,36 +7342,7 @@
         });
         printArea.appendChild(frag);
 
-        const buildPdf60x40 = () => {
-          const qrCanvas = generateQrCanvas(qrPayload, 240);
-          const pages = [];
-          labelEntries.forEach((entry, idx) => {
-            const i = idx + 1;
-            pages.push(renderPerItemLabelCanvas(cfg, {
-              customerName: order.customerName,
-              itemBadge: `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`,
-              qtyLine: `SL: ${itemCount} (Tem ${i}/${itemCount})`,
-              dueLine: `Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`,
-              receivedLine: `Nhận: ${formatCompactCreatedVN(order.receivedAt)}`
-            }, qrCanvas));
-          });
-          extraCopies.forEach((copy) => {
-            pages.push(renderFullSummaryLabelCanvas(cfg, {
-              tag: copy.tag,
-              orderId: order.id,
-              customerName: order.customerName,
-              customerPhone: order.customerPhone,
-              itemsLine: copy.itemsLine,
-              createdShort: copy.createdShort,
-              dueFull: copy.dueFull,
-              caption: copy.caption,
-              footerLine: copy.footerLine
-            }, qrCanvas));
-          });
-          return { blob: buildMultiPagePdfFromCanvases(pages), filename: `Tem-${order.id}.pdf` };
-        };
-
-        invokeSafePrint(printArea, buildPdf60x40, forceStandalone);
+        invokeSafePrint(printArea);
       }
 
 
@@ -8074,7 +7526,7 @@
         }
       }
 
-      function executePrintExtraLabels(forcePdf = false) {
+      function executePrintExtraLabels() {
         const order = orders.find(o => o.id === extraPrintState.orderId);
         if (!order) return;
         const itemQty = Math.max(0, Math.min(30, parseInt(extraPrintState.itemQty, 10) || 0));
@@ -8194,43 +7646,7 @@
         }
         printArea.appendChild(frag);
 
-        const buildPdfExtra = () => {
-          const qrCanvas = generateQrCanvas(qrPayload, 240);
-          const pages = [];
-          for (let idx = 0; idx < itemQty; idx++) {
-            const i = idx + 1;
-            const seqText = extraPrintState.addToOrder
-              ? `SL: ${currentTotalQty} (Tem ${oldTotalQty + i}/${currentTotalQty})`
-              : `SL: ${currentTotalQty} (${tagLabel} ${i}/${itemQty})`;
-            pages.push(renderPerItemLabelCanvas(cfg, {
-              customerName: order.customerName,
-              itemBadge: `${extraPrintState.itemType} • ${tagLabel}`,
-              qtyLine: seqText,
-              dueLine: `Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`,
-              receivedLine: `Nhận: ${formatCompactCreatedVN(order.receivedAt)}`
-            }, qrCanvas));
-          }
-          if (includeShop || includeCust) {
-            const allExtras = getExtraLabelDefinitions(order, currentTotalQty, itemsSummary);
-            const chosenExtras = allExtras.filter(c => (c.isCust && includeCust) || (!c.isCust && includeShop));
-            chosenExtras.forEach((copy) => {
-              pages.push(renderFullSummaryLabelCanvas(cfg, {
-                tag: `${copy.tag} (${tagLabel})`,
-                orderId: order.id,
-                customerName: order.customerName,
-                customerPhone: order.customerPhone,
-                itemsLine: copy.itemsLine,
-                createdShort: copy.createdShort,
-                dueFull: copy.dueFull,
-                caption: copy.caption,
-                footerLine: copy.footerLine
-              }, qrCanvas));
-            });
-          }
-          return { blob: buildMultiPagePdfFromCanvases(pages), filename: `TemThem-${order.id}.pdf` };
-        };
-
-        invokeSafePrint(printArea, buildPdfExtra, forcePdf);
+        invokeSafePrint(printArea);
       }
 
       // ============================================================
@@ -9007,7 +8423,7 @@
         openNativeLink(`tel:${phone}`);
       }
 
-      function executePrintDeliveryReceipt(orderId, forcePdf = false) {
+      function executePrintDeliveryReceipt(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
 
@@ -9046,11 +8462,7 @@
             <div style="text-align:center;font-size:8.5pt;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
           </div>
         `;
-        const buildPdfReceipt = () => {
-          const page = renderDeliveryReceiptCanvas(order);
-          return { blob: buildMultiPagePdfFromCanvases([page]), filename: `PhieuGiao-${order.id}.pdf` };
-        };
-        invokeSafePrint(document.getElementById('print-area'), buildPdfReceipt, forcePdf);
+        invokeSafePrint(document.getElementById('print-area'));
       }
 
       // ============================================================
@@ -11346,8 +10758,7 @@
 
         // Print 60x40 Modal
         document.getElementById('btn-close-print-modal').addEventListener('click', () => document.getElementById('modal-print-labels').classList.add('hidden'));
-        document.getElementById('btn-trigger-print-60x40').addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId, false); });
-        document.getElementById('btn-trigger-print-60x40-tab')?.addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId, true); });
+        document.getElementById('btn-trigger-print-60x40').addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId); });
         const openExtraFromPrintModalBtn = document.getElementById('btn-modal-open-extra-labels');
         if (openExtraFromPrintModalBtn) {
           openExtraFromPrintModalBtn.addEventListener('click', () => {
@@ -11406,8 +10817,7 @@
           extraPrintState.includeCustStub = Boolean(e.target.checked);
           renderExtraLabelsControlsAndPreview();
         });
-        document.getElementById('btn-execute-extra-print')?.addEventListener('click', () => executePrintExtraLabels(false));
-        document.getElementById('btn-execute-extra-print-pdf')?.addEventListener('click', () => executePrintExtraLabels(true));
+        document.getElementById('btn-execute-extra-print')?.addEventListener('click', executePrintExtraLabels);
         document.getElementById('btn-extra-open-full-modal')?.addEventListener('click', () => {
           document.getElementById('modal-extra-labels').classList.add('hidden');
           if (extraPrintState.orderId) openPrintLabelsModal(extraPrintState.orderId);
@@ -11666,8 +11076,7 @@
           showToast(o.paid ? 'Đã đánh dấu ĐÃ THANH TOÁN' : 'Đã chuyển sang Chưa thanh toán', 'info');
         });
 
-        document.getElementById('btn-print-delivery-ticket').addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId, false); });
-        document.getElementById('btn-print-delivery-ticket-pdf')?.addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId, true); });
+        document.getElementById('btn-print-delivery-ticket').addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId); });
         document.getElementById('btn-reprint-60x40').addEventListener('click', () => { if (selectedOrderId) openPrintLabelsModal(selectedOrderId); });
         document.getElementById('btn-sticky-print-label').addEventListener('click', () => { if (selectedOrderId) openPrintLabelsModal(selectedOrderId); else showToast('Hãy chọn 1 khách hàng trước.', 'info'); });
         document.getElementById('btn-sticky-print-receipt').addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId); else showToast('Hãy chọn 1 khách hàng trước.', 'info'); });

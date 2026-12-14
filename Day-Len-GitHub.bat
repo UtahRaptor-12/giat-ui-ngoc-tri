@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Day ma nguon v8.8.9 len GitHub (giat-ui-ngoc-tri)
+title Day ma nguon v8.8.10 len GitHub (giat-ui-ngoc-tri)
 cd /d "%~dp0"
 where git >nul 2>nul
 if errorlevel 1 (
@@ -9,7 +9,7 @@ if errorlevel 1 (
   pause
   exit /b 0
 )
-echo Dang day Web & App v8.8.9 len https://github.com/ngocduy200199-max/giat-ui-ngoc-tri ...
+echo Dang day Web & App v8.8.10 len https://github.com/ngocduy200199-max/giat-ui-ngoc-tri ...
 git init
 git branch -M main
 git remote remove origin 2>nul
@@ -21,7 +21,7 @@ if not exist shop-sync.json (
 )
 git add index.html manifest.json sw.js version.json .nojekyll _headers vercel.json icons/
 if exist shop-sync.json git add shop-sync.json
-git commit -m "Deploy Tiem Giat Ui Ngoc Tri PWA v8.8.9"
+git commit -m "Deploy Tiem Giat Ui Ngoc Tri PWA v8.8.10"
 git push -u origin main --force
 echo.
 echo [HOAN TAT] Web & App cua ban se tu cap nhat sau ~30 giay tai:
