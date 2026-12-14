@@ -1,5 +1,5 @@
-/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.12 (iPhone, iPad & Windows PWA — Bulletproof Safe Update) */
-const CACHE_NAME = 'ngoctri-pwa-v8.8.12';
+/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.14 (iPhone, iPad & Windows PWA — Bulletproof Safe Update) */
+const CACHE_NAME = 'ngoctri-pwa-v8.8.14';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -86,7 +86,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for CDN scripts/fonts with event.waitUntil safety
+  // Stale-while-revalidate for CDN scripts/fonts with event.waitUntil & offline Response safety
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
@@ -99,8 +99,12 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || fetchPromise;
+        .catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
+      if (cached) {
+        event.waitUntil(fetchPromise.catch(() => {}));
+        return cached;
+      }
+      return fetchPromise;
     })
   );
 });

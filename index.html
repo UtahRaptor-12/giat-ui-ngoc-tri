@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.12';
+      var BASE_VER = 'v8.8.14';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -596,7 +596,22 @@
   <!-- PRINT AREA -->
   <div id="print-area"></div>
 
-  <!-- SAFE UPDATE BANNER (v8.8.12: Không tự reload khi nhân viên đang nhập đơn dở) -->
+  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.14: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
+  <div id="ios-print-sheet-screen" class="hidden min-h-screen bg-slate-100 pb-10">
+    <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="ios-print-sheet-title" class="text-sm font-extrabold truncate">Bản in tem / phiếu</div>
+        <div class="text-[11px] text-slate-300">Bấm nút bên phải để mở hộp thoại AirPrint trên iPhone / iPad</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-ios-sheet-print-now" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-sm shadow-sm">🖨️ Bấm để In ngay</button>
+        <button type="button" id="btn-ios-sheet-close" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs">Đóng</button>
+      </div>
+    </div>
+    <div id="ios-print-sheet-preview" class="no-print p-4 flex flex-col items-center gap-3"></div>
+  </div>
+
+  <!-- SAFE UPDATE BANNER (v8.8.14: Không tự reload khi nhân viên đang nhập đơn dở) -->
   <div id="safe-update-banner" class="hidden no-print fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/50 px-4 py-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
@@ -929,7 +944,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.12</span>
+            <span id="app-version-badge" class="hidden">v8.8.14</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2687,13 +2702,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.12</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.14</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.12</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.14</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3338,7 +3353,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.12';
+      const APP_VERSION = 'v8.8.14';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3806,15 +3821,22 @@
           putVaultKeyIDB(STORAGE_KEY_ORDERS, orders);
         }
 
-        // 3. Restore/merge Staff Accounts (if localStorage was wiped, prefer full IDB list over default placeholder)
+        // 3. Restore/merge Staff Accounts (if localStorage was wiped, prefer full IDB list over default placeholder; always honor deletedAccountEmails tombstones)
+        const filterDeletedAccounts = (list) => (list || []).filter(a => {
+          if (!a || !a.email) return false;
+          const k = a.email.toLowerCase();
+          const delTs = deletedAccountEmails && deletedAccountEmails[k];
+          const accTs = Date.parse(a.updatedAt || a.createdAt || 0) || 0;
+          return !delTs || accTs > delTs;
+        });
         if (Array.isArray(idbAccounts) && idbAccounts.length) {
           if (!hadStoredAccountsInLS) {
-            staffAccounts = idbAccounts.map(a => ({ ...a, role: 'receive_only' }));
+            staffAccounts = filterDeletedAccounts(idbAccounts.map(a => ({ ...a, role: 'receive_only' })));
             safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts);
             anyRestored = true;
           } else {
+            const prevAccJson = JSON.stringify(staffAccounts);
             const accMap = new Map(staffAccounts.map(a => [a.email.toLowerCase(), a]));
-            let changedAcc = false;
             idbAccounts.forEach(a => {
               if (!a || !a.email) return;
               const k = a.email.toLowerCase();
@@ -3823,16 +3845,17 @@
               const locTs = existing ? (Date.parse(existing.updatedAt || existing.createdAt || 0) || 0) : -1;
               if (!existing || inTs > locTs) {
                 accMap.set(k, { ...a, role: 'receive_only' });
-                changedAcc = true;
               }
             });
-            if (changedAcc) {
-              staffAccounts = Array.from(accMap.values());
+            const nextAccs = filterDeletedAccounts(Array.from(accMap.values()));
+            if (JSON.stringify(nextAccs) !== prevAccJson) {
+              staffAccounts = nextAccs;
               safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts);
               anyRestored = true;
             }
           }
         } else if (staffAccounts.length) {
+          staffAccounts = filterDeletedAccounts(staffAccounts);
           safeSetStorage(STORAGE_KEY_ACCOUNTS, staffAccounts);
         }
 
@@ -4903,10 +4926,10 @@
             const loTs = getTs(lo);
             const coIsNewer = coTs > loTs;
             const loIsNewer = loTs > coTs;
-            const mergedPhotos = loIsNewer && Array.isArray(lo.photos)
+            const mergedPhotos = (loIsNewer && Array.isArray(lo.photos) && lo.photos.length > 0)
               ? lo.photos.slice()
               : mergePhotoArrays(lo.photos, co.photos, coIsNewer);
-            const mergedAfterPhotos = loIsNewer && Array.isArray(lo.afterPhotos)
+            const mergedAfterPhotos = (loIsNewer && Array.isArray(lo.afterPhotos) && lo.afterPhotos.length > 0)
               ? lo.afterPhotos.slice()
               : mergePhotoArrays(lo.afterPhotos, co.afterPhotos, coIsNewer);
             // Never spread older record into newer record, otherwise deleted keys like shelfLocation would resurrect!
@@ -5700,17 +5723,39 @@
 
       async function fetchShopSyncFromGitHubAPI(cfg) {
         if (!cfg || !cfg.token || !cfg.repo) return null;
+        const headers = {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Accept': 'application/vnd.github+json'
+        };
         const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/shop-sync.json?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`;
-        const res = await fetchWithTimeout(apiUrl, {
-          headers: {
-            'Authorization': `Bearer ${cfg.token}`,
-            'Accept': 'application/vnd.github+json'
-          }
-        }, 12000);
+        const res = await fetchWithTimeout(apiUrl, { cache: 'no-store', headers }, 12000);
         if (!res.ok) return null;
         const meta = await res.json();
-        if (!meta || !meta.content) return null;
-        return JSON.parse(decodeBase64Utf8(meta.content));
+        if (!meta) return null;
+        if (meta.content && meta.encoding !== 'none') {
+          try { return JSON.parse(decodeBase64Utf8(meta.content)); } catch (_) {}
+        }
+        // Fallback for shop-sync.json > 1MB (GitHub Contents API returns empty content + encoding:"none")
+        if (meta.sha) {
+          try {
+            const blobRes = await fetchWithTimeout(
+              `https://api.github.com/repos/${cfg.repo}/git/blobs/${encodeURIComponent(meta.sha)}?_t=${Date.now()}`,
+              { cache: 'no-store', headers },
+              18000
+            );
+            if (blobRes.ok) {
+              const blobMeta = await blobRes.json();
+              if (blobMeta && blobMeta.content) return JSON.parse(decodeBase64Utf8(blobMeta.content));
+            }
+          } catch (_) {}
+        }
+        if (meta.download_url) {
+          try {
+            const rawRes = await fetchWithTimeout(`${meta.download_url}${meta.download_url.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' }, 15000);
+            if (rawRes.ok) return await rawRes.json();
+          } catch (_) {}
+        }
+        return null;
       }
 
       function applyIncomingSyncPayload(data, silent = false) {
@@ -6287,8 +6332,15 @@
           }
           if (!res.ok) return null;
           const meta = await res.json();
-          if (!meta || !meta.content) return null;
-          const parsed = JSON.parse(decodeBase64Utf8(meta.content));
+          if (!meta) return null;
+          let parsed = null;
+          if (meta.content && meta.encoding !== 'none') {
+            try { parsed = JSON.parse(decodeBase64Utf8(meta.content)); } catch (_) {}
+          }
+          if (!parsed && meta.download_url) {
+            const dlRes = await fetchWithTimeout(`${meta.download_url}${meta.download_url.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' }, 12000);
+            if (dlRes.ok) parsed = await dlRes.json().catch(() => null);
+          }
           return (parsed && parsed.app === 'GiatUiPro') ? parsed : null;
         } catch (e) { return null; }
       }
@@ -7473,7 +7525,7 @@
           @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; }
             html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important; max-width: none !important; overflow: visible !important; overflow-x: visible !important; }
-            body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, .no-print { display: none !important; visibility: hidden !important; }
+            body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; }
             #print-area { display: block !important; visibility: visible !important; position: static !important; opacity: 1 !important; width: ${cfg.widthMm}mm !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
             .print-label-60x40, .print-label-full { width: ${cfg.widthMm}mm !important; height: ${safeHeightMm}mm !important; max-height: ${cfg.heightMm}mm !important; border: ${borderCss} !important; }
             .print-label-name { font-size: ${nameSizePt.toFixed(1)}pt !important; }
@@ -7502,12 +7554,132 @@
         </style></head><body><div class="fb-toolbar no-print"><span><strong>${escapeHtml(docTitle || 'Bản in tem')}</strong></span><button type="button" onclick="window.print()">🖨️ In ngay</button></div><div id="print-area" class="print-sheet-root">${bodyHtml}</div></body></html>`;
       }
 
+      function encodePrintSheetHash(payload) {
+        try {
+          let rawHtml = String(payload.html || '');
+          // Deduplicate repeated inline SVG QR across labels so URL hash stays tiny (~2-3KB)
+          let qrSvg = '';
+          const svgMatch = rawHtml.match(/<svg[\s\S]*?<\/svg>/i);
+          if (svgMatch && svgMatch[0]) {
+            qrSvg = svgMatch[0];
+            rawHtml = rawHtml.split(qrSvg).join('@@QR_SVG@@');
+          }
+          const compact = JSON.stringify({
+            t: String(payload.title || 'In tem - Tiệm giặt ủi Ngọc Trí').slice(0, 120),
+            c: String(payload.css || ''),
+            h: rawHtml,
+            q: qrSvg
+          });
+          const b64 = utf8ToBase64(compact).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          return '#print-sheet=' + b64;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function decodePrintSheetHash(hashStr) {
+        try {
+          const m = String(hashStr || '').match(/^#print-sheet=([A-Za-z0-9\-_]+)$/);
+          if (!m) return null;
+          let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const obj = JSON.parse(decodeBase64Utf8(b64));
+          if (!obj || typeof obj.h !== 'string') return null;
+          const restoredHtml = obj.q ? obj.h.split('@@QR_SVG@@').join(obj.q) : obj.h;
+          return { title: obj.t || 'In tem - Tiệm giặt ủi Ngọc Trí', css: obj.c || '', html: restoredHtml };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function checkHashPrintSheetRoute() {
+        const parsed = decodePrintSheetHash(window.location.hash || '');
+        if (!parsed) return false;
+        const sheetScreen = document.getElementById('ios-print-sheet-screen');
+        const appShell = document.getElementById('app-shell');
+        const authGate = document.getElementById('auth-gate-screen');
+        const trackScreen = document.getElementById('customer-track-screen');
+        const printArea = document.getElementById('print-area');
+        if (!sheetScreen || !printArea) return false;
+
+        if (appShell) appShell.classList.add('hidden');
+        if (authGate) authGate.classList.add('hidden');
+        if (trackScreen) trackScreen.classList.add('hidden');
+        sheetScreen.classList.remove('hidden');
+
+        document.title = parsed.title;
+        const titleEl = document.getElementById('ios-print-sheet-title');
+        if (titleEl) titleEl.textContent = parsed.title;
+
+        let dynStyle = document.getElementById('dynamic-page-style');
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'dynamic-page-style';
+          document.head.appendChild(dynStyle);
+        }
+        dynStyle.textContent = parsed.css;
+        if (dynStyle.parentNode === document.head && document.head.lastElementChild !== dynStyle) {
+          document.head.appendChild(dynStyle);
+        }
+
+        printArea.innerHTML = parsed.html;
+        const previewEl = document.getElementById('ios-print-sheet-preview');
+        if (previewEl) {
+          previewEl.innerHTML = parsed.html;
+          previewEl.querySelectorAll('.print-label-60x40, .print-label-full, .print-receipt').forEach(el => {
+            el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
+          });
+        }
+
+        const btnPrintNow = document.getElementById('btn-ios-sheet-print-now');
+        if (btnPrintNow && !btnPrintNow.dataset.bound) {
+          btnPrintNow.dataset.bound = '1';
+          btnPrintNow.addEventListener('click', () => {
+            void printArea.offsetHeight;
+            window.print();
+          });
+        }
+        const btnCloseSheet = document.getElementById('btn-ios-sheet-close');
+        if (btnCloseSheet && !btnCloseSheet.dataset.bound) {
+          btnCloseSheet.dataset.bound = '1';
+          btnCloseSheet.addEventListener('click', () => {
+            try { window.close(); } catch (_) {}
+            // If opened in same tab, go back to main app
+            window.location.hash = '';
+            window.location.reload();
+          });
+        }
+        return true;
+      }
+
       function openFallbackPrintWindow() {
         const payload = _lastPrintJobPayload;
         if (!payload || !payload.html) {
           showToast('Chưa có dữ liệu tem để in.', 'warning');
-          return;
+          return false;
         }
+        const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        // On HTTPS (especially iPhone/iPad Standalone Home Screen PWA), open a REAL same-origin #print-sheet URL
+        // so iOS opens SFSafariViewController with FULL AirPrint support (blob: URLs fail across iOS PWA process boundary!)
+        if (/^https?:$/i.test(window.location.protocol)) {
+          const hashPart = encodePrintSheetHash(payload);
+          if (hashPart && hashPart.length < 32000) {
+            const targetUrl = window.location.origin + window.location.pathname + hashPart;
+            let opened = null;
+            try { opened = window.open(targetUrl, '_blank', 'noopener'); } catch (_) {}
+            if (!opened) {
+              const a = document.createElement('a');
+              a.href = targetUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
+            return true;
+          }
+        }
+        // Local file:// or oversized payload fallback -> blob HTML tab
         const docHtml = buildStandalonePrintDocHtml(payload.html, payload.css, payload.title);
         try {
           const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
@@ -7515,18 +7687,22 @@
           const win = window.open(blobUrl, '_blank', 'noopener');
           if (win) {
             setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 120000);
-            return;
+            return true;
           }
-          showToast('Trình duyệt đang chặn mở cửa sổ mới. Hãy mở web bằng Safari/Chrome để in.', 'warning');
+          showToast(isIOS
+            ? 'Hãy mở web bằng trình duyệt Safari (không mở từ Màn hình chính) để in AirPrint.'
+            : 'Trình duyệt đang chặn mở cửa sổ mới.', 'warning');
+          return false;
         } catch (e) {
           showToast('Không thể mở trang in dự phòng: ' + (e && e.message ? e.message : ''), 'error');
+          return false;
         }
       }
 
       function waitForPrintImagesReady(printArea, timeoutMs = 1800) {
         if (!printArea) return null;
         const pendingImgs = Array.from(printArea.querySelectorAll('img')).filter(img => !img.complete || img.naturalWidth === 0);
-        if (!pendingImgs.length) return null; // Synchronous fast-path for labels (SVG/data-URI QR)
+        if (!pendingImgs.length) return null;
         const waitImgs = Promise.all(pendingImgs.map(img => new Promise(res => {
           const done = () => {
             if (typeof img.decode === 'function') {
@@ -7569,27 +7745,62 @@
           fallbackBarId
         };
 
+        const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone = window.navigator.standalone === true || (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+
+        // 1. iPhone / iPad mở từ Màn hình chính (Home Screen Standalone PWA):
+        // Apple WebApp.app chặn/bỏ qua im lặng window.print() -> mở thẳng trang in chuẩn #print-sheet trên Safari AirPrint!
+        if (isIOS && isStandalone) {
+          _isPrintJobActive = false;
+          openFallbackPrintWindow();
+          if (fallbackBar) fallbackBar.classList.remove('hidden');
+          return;
+        }
+
+        let printDialogSeen = false;
+        const onBeforePrint = () => {
+          printDialogSeen = true;
+          if (fallbackBar) fallbackBar.classList.add('hidden');
+        };
         const unlock = () => {
           _isPrintJobActive = false;
-          window.removeEventListener('afterprint', unlock);
+          window.removeEventListener('beforeprint', onBeforePrint);
+          window.removeEventListener('afterprint', onAfterPrint);
         };
-        window.addEventListener('afterprint', unlock, { once: true });
+        const onAfterPrint = () => {
+          printDialogSeen = true;
+          unlock();
+        };
+        window.addEventListener('beforeprint', onBeforePrint, { once: true });
+        window.addEventListener('afterprint', onAfterPrint, { once: true });
         setTimeout(unlock, 1200);
 
         const triggerNativePrint = () => {
           if (printArea) { void printArea.offsetHeight; }
           try {
-            // Single-shot clean native window.print() — NEVER double-fires execCommand/iframe so Safari/Chrome never triggers "chặn tự động in"
             window.print();
           } catch (e) {
             unlock();
             if (fallbackBar) fallbackBar.classList.remove('hidden');
             showToast('Không thể mở hộp thoại in: ' + (e && e.message ? e.message : 'Trình duyệt từ chối'), 'error');
+            return;
+          }
+          // Trên iPhone/iPad Safari: nếu Safari im lặng không mở hộp thoại sau 650ms, CHỈ hiện thanh nút dự phòng (tuyệt đối KHÔNG gọi in lần 2!)
+          if (isIOS && fallbackBar) {
+            setTimeout(() => {
+              if (!printDialogSeen) fallbackBar.classList.remove('hidden');
+            }, 650);
           }
         };
 
-        // Nếu phiếu có ảnh ngoài chưa tải xong (VD: VietQR), chờ img.decode() tối đa 1.8s rồi mới gọi in;
-        // Nếu là tem dán SVG/data-URI đã sẵn sàng -> gọi thẳng đồng bộ trong cú bấm chuột!
+        // 2. Trên iPhone/iPad Safari thường: BẮT BUỘC gọi window.print() ĐỒNG BỘ 100% trong cú chạm tay
+        // (nếu chờ Promise bất đồng bộ, iOS Safari sẽ hủy user gesture và chặn im lặng!)
+        if (isIOS) {
+          triggerNativePrint();
+          return;
+        }
+
+        // 3. Trên Desktop / Android: nếu có ảnh ngoài chưa tải xong (VietQR), chờ img.decode() tối đa 1.8s rồi gọi in
         const waitPromise = waitForPrintImagesReady(printArea, 1800);
         if (waitPromise) {
           waitPromise.finally(triggerNativePrint);
@@ -8462,7 +8673,7 @@
           qrImg.onerror = () => {
             qrImg.classList.add('hidden');
             fallback.classList.remove('hidden');
-            fallback.innerHTML = `<p class="text-xs font-bold text-slate-700 mb-1">Không tải được ảnh VietQR</p><p class="text-[11px] text-slate-500">CK ${BANK_NAMES[settings.bankId] || settings.bankId} • STK: <strong>${escapeHtml(settings.bankAcc)}</strong> • <strong>${formatVND(amt)}</strong></p>`;
+            fallback.innerHTML = `<p class="text-xs font-bold text-slate-700 mb-1">Không tải được ảnh VietQR</p><p class="text-[11px] text-slate-500">CK ${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId || '')} • STK: <strong>${escapeHtml(settings.bankAcc)}</strong> • <strong>${formatVND(amt)}</strong></p>`;
           };
         } else {
           qrImg.classList.add('hidden');
@@ -8771,13 +8982,17 @@
         }
         const receiptW = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
         const innerW = receiptW === 58 ? 54 : 76;
-        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
+        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
         const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
         const itemsHtml = ITEM_TYPES
           .filter(k => (safeItems[k] || 0) > 0)
-          .map(k => `<div style="display:flex;justify-content:space-between;margin:1mm 0;"><span>${escapeHtml(k)}</span><strong>x ${safeItems[k]}</strong></div>`)
+          .map(k => {
+            const label = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
+            return `<div style="display:flex;justify-content:space-between;margin:1mm 0;"><span>${escapeHtml(label)}</span><strong>x ${safeItems[k]}</strong></div>`;
+          })
           .join('');
         const qrUrl = buildVietQRUrl(order);
+        if (qrUrl && order.amount > 0) { try { const _preQr = new Image(); _preQr.src = qrUrl; } catch (_) {} }
         const showQr = Boolean(qrUrl && order.amount > 0);
 
         document.getElementById('print-area').innerHTML = `
@@ -9542,6 +9757,7 @@
           exportOrdersCSV();
           return;
         }
+        try {
         const wb = XLSX.utils.book_new();
 
         // Sheet 1: Đơn Hàng
@@ -9550,6 +9766,7 @@
           'Khách Hàng': o.customerName || '',
           'Số Điện Thoại': String(o.customerPhone || ''),
           'Quần Áo': (o.items && o.items['Quần áo']) || 0,
+          'Quần Áo (kg)': Number(o.clothesKg) || 0,
           'Mền': (o.items && o.items['Mền']) || 0,
           'Ga Gối': (o.items && o.items['Ga gối']) || 0,
           'Mùng': (o.items && o.items['Mùng']) || 0,
@@ -9607,6 +9824,10 @@
 
         XLSX.writeFile(wb, `DuLieu-GiatUi-NgocTri-${getTodayISO(0)}.xlsx`);
         showToast(`Đã xuất file Excel (.XLSX) gồm 3 bảng dữ liệu tiếng Việt!`, 'success');
+        } catch (err) {
+          console.error('exportFullExcelWorkbook error:', err);
+          showToast('Lỗi xuất file Excel: ' + (err && err.message ? err.message : 'Không xác định'), 'error');
+        }
       }
 
       async function exportFullSyncZipWithPhotos() {
@@ -9670,7 +9891,7 @@
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
           showToast(`Đã xuất gói đồng bộ .ZIP (${orders.length} đơn & ${photoCount} ảnh chụp)!`, 'success');
         } catch (err) {
           showToast('Lỗi tạo gói đồng bộ ZIP: ' + err.message, 'error');
@@ -9764,7 +9985,7 @@
         const a = document.createElement('a');
         a.href = url; a.download = `doanh-thu-giat-ui-${getTodayISO(0)}.csv`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
         showToast('Đã xuất file Excel/CSV toàn bộ đơn hàng!', 'success');
       }
 
@@ -10177,7 +10398,7 @@
 
       function exportWagesCSV() {
         const header = ['MaBanGhi', 'Ngay', 'Gio', 'EmailNV', 'TenNV', 'LoaiCongViec', 'MaDon', 'KhachHang', 'CoChupHinh', 'SoLuong', 'DonGia', 'ThuongAnh', 'ThanhTien', 'GhiChu'];
-        const rows = wageLogs.map(w => {
+        const rows = wageLogs.filter(w => (w.staffEmail || '').toLowerCase() !== SUPER_ADMIN_EMAIL).map(w => {
           const dObj = w.createdAt ? new Date(w.createdAt) : null;
           const localTime = (dObj && !isNaN(dObj.getTime()))
             ? `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`
@@ -10195,7 +10416,7 @@
         const a = document.createElement('a');
         a.href = url; a.download = `bang-luong-nhan-vien-${getTodayISO(0)}.csv`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
         showToast('Đã xuất bảng lương nhân viên (.CSV)!', 'success');
       }
 
@@ -10233,6 +10454,8 @@
       let _qrLastScanAt = 0;
       let _qrDetectBusy = false;
       let _cameraStarting = false;
+      let _qrLastMissText = '';
+      let _qrLastMissAt = 0;
 
       async function startCameraScanner() {
         if (cameraStream || _cameraStarting) return;
@@ -10290,7 +10513,7 @@
               _qrDetectBusy = false;
               if (!cameraStream) return;
               if (codes && codes.length && codes[0].rawValue) {
-                handleScannedQRData(codes[0].rawValue);
+                handleScannedQRData(codes[0].rawValue, true);
               }
             }).catch(() => {
               _qrDetectBusy = false;
@@ -10305,7 +10528,9 @@
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
-            if (code && code.data) { handleScannedQRData(code.data); return; }
+            if (code && code.data) {
+              if (handleScannedQRData(code.data, true)) return;
+            }
           }
         }
         scanRafId = requestAnimationFrame(scanVideoFrame);
@@ -10325,25 +10550,27 @@
         return text;
       }
 
-      function handleScannedQRData(rawText) {
+      function handleScannedQRData(rawText, fromCamera = false) {
         let text = String(rawText || '').trim();
         if (/GIATUI-PAIR:|GIATUI-SYNC:|#pair=/i.test(text)) {
           closeScannerModal();
           decodeAndApplyIphoneSyncCode(text);
-          return;
+          return true;
         }
         const extractedId = extractOrderKeyFromQR(text);
         const normKey = extractedId.toUpperCase();
         const normDigits = sanitizePhoneForDial(extractedId);
         if (!normKey) {
-          showToast('Vui lòng quét mã QR hoặc nhập mã đơn / SĐT cần tìm.', 'error');
-          return;
+          if (!fromCamera) showToast('Vui lòng quét mã QR hoặc nhập mã đơn / SĐT cần tìm.', 'error');
+          return false;
         }
         const found = orders.find(o =>
           String(o.id || '').toUpperCase() === normKey ||
           (normDigits.length >= 4 && sanitizePhoneForDial(o.customerPhone).endsWith(normDigits))
         );
         if (found) {
+          _qrLastMissText = '';
+          _qrLastMissAt = 0;
           try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
           closeScannerModal();
           const shelfLbl = getOrderShelfLabel(found);
@@ -10355,7 +10582,7 @@
             focusWarehouseOrderLookup(found);
             openOrderQuickInfoModal(found.id);
             showToast(`Đơn ${found.id} — ${found.customerName}${locSuffix}`, 'success');
-            return;
+            return true;
           }
           scannerLookupMode = 'deliver';
           selectedOrderId = found.id;
@@ -10366,8 +10593,15 @@
           switchTab('deliver');
           showToast(`Đơn ${found.id} — ${found.customerName}${locSuffix}`, 'success');
           setTimeout(() => { openMobileDeliverDetail(); }, 60);
+          return true;
         } else {
-          showToast(`Không tìm thấy đơn nào khớp mã "${extractedId.slice(0, 24)}"`, 'error');
+          const nowMs = Date.now();
+          if (!fromCamera || normKey !== _qrLastMissText || (nowMs - _qrLastMissAt) > 2200) {
+            _qrLastMissText = normKey;
+            _qrLastMissAt = nowMs;
+            showToast(`Không tìm thấy đơn nào khớp mã "${extractedId.slice(0, 24)}"`, 'error');
+          }
+          return false;
         }
       }
 
@@ -11030,7 +11264,7 @@
 
         document.getElementById('btn-reset-form').addEventListener('click', resetReceiveForm);
 
-        // Submit Receive Form (v8.8.12: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
+        // Submit Receive Form (v8.8.14: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
         let _isSubmittingOrder = false;
         let _lastOrderSubmitSig = '';
         let _lastOrderSubmitAt = 0;
@@ -11424,6 +11658,8 @@
           o.amount = 0;
           o.updatedAt = new Date().toISOString();
           document.getElementById('dt-amount-input').value = '';
+          const dsAmt = document.getElementById('ds-amount');
+          if (dsAmt) dsAmt.textContent = 'Chưa nhập tiền';
           safeSetStorage(STORAGE_KEY_ORDERS, orders);
           updatePaymentQRDisplay(o);
           renderDeliverList();
@@ -12013,7 +12249,7 @@
           const a = document.createElement('a');
           a.href = url; a.download = `giat-ui-backup-${getTodayISO(0)}.json`;
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
           showToast('Đã tải xuống file sao lưu dữ liệu (.json)!', 'success');
         });
 
@@ -12116,6 +12352,8 @@
       // 16. INIT
       // ============================================================
       function init() {
+        // Fast-path: #print-sheet= route on iOS Safari AirPrint opens immediately with zero background hydration overhead
+        if (checkHashPrintSheetRoute()) return;
         applyShopBranding();
         vaultHydrationPromise = hydrateSettingsFromVaultIDB().catch(() => { vaultHydrated = true; });
         document.getElementById('inp-due-date').value = getTodayISO(1);

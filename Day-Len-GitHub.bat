@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 REM Doc phien ban tu 1 nguon duy nhat: version.json
 for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "(Get-Content -Raw 'version.json' | ConvertFrom-Json).version"`) do set "APP_VER=%%V"
-if "%APP_VER%"=="" set "APP_VER=v8.8.12"
+if "%APP_VER%"=="" set "APP_VER=v8.8.14"
 title Day ma nguon %APP_VER% len GitHub (giat-ui-ngoc-tri)
 
 REM Kiem tra khop phien ban giua version.json, sw.js va index.html truoc khi day
