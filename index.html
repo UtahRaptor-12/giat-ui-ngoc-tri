@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.15';
+      var BASE_VER = 'v8.8.16';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -596,7 +596,7 @@
   <!-- PRINT AREA -->
   <div id="print-area"></div>
 
-  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.15: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
+  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.16: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
   <div id="ios-print-sheet-screen" class="hidden min-h-screen bg-slate-100 pb-10">
     <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
@@ -611,7 +611,7 @@
     <div id="ios-print-sheet-preview" class="no-print p-4 flex flex-col items-center gap-3"></div>
   </div>
 
-  <!-- SAFE UPDATE BANNER (v8.8.15: Không tự reload khi nhân viên đang nhập đơn dở) -->
+  <!-- SAFE UPDATE BANNER (v8.8.16: Không tự reload khi nhân viên đang nhập đơn dở) -->
   <div id="safe-update-banner" class="hidden no-print fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/50 px-4 py-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
@@ -944,7 +944,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.15</span>
+            <span id="app-version-badge" class="hidden">v8.8.16</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -1328,10 +1328,10 @@
         </div>
 
         <!-- Quick Status Summary Bar (5 cột: Tổng | Chưa giặt | Đang giặt | Giặt xong | Đã giao) -->
-        <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
+        <div id="deliver-stats-grid" class="grid grid-cols-5 gap-1.5 sm:gap-3">
           <button type="button" data-filter="all" class="deliver-stat-card bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 p-2 sm:p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between text-center sm:text-left hover:border-slate-400 transition-all">
             <div>
-              <p class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase truncate">Tổng</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase truncate">Đang xử lý</p>
               <p id="stat-total" class="text-base sm:text-xl font-extrabold text-slate-900">0</p>
             </div>
             <div class="hidden md:flex w-8 h-8 rounded-xl bg-slate-100 text-slate-600 items-center justify-center">
@@ -2701,13 +2701,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.15</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.16</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.15</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.16</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3350,7 +3350,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.15';
+      const APP_VERSION = 'v8.8.16';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3804,7 +3804,7 @@
           orders = mergedOrders;
           if (changedOrders) {
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
-            if (!selectedOrderId && orders.length) selectedOrderId = orders[0].id;
+            if (!orders.some(o => o.id === selectedOrderId && o.status !== 'delivered')) selectedOrderId = getFirstActiveOrderId();
             anyRestored = true;
           } else {
             putVaultKeyIDB(STORAGE_KEY_ORDERS, orders);
@@ -4229,7 +4229,11 @@
       let deliverGroupMode = 'dueDate';
       let deliverSearchQuery = '';
       let adminTableQuery = '';
-      let selectedOrderId = orders.length ? orders[0].id : null;
+      function getFirstActiveOrderId() {
+        const firstActive = (orders || []).find(o => o && o.status !== 'delivered');
+        return firstActive ? firstActive.id : null;
+      }
+      let selectedOrderId = getFirstActiveOrderId();
       let pendingPhotos = [];
       let modalPrintOrderId = null;
       let confirmCallback = null;
@@ -5859,8 +5863,8 @@
           if (nextSig !== prevSig) {
             orders = mergedOrders;
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
-            if (!orders.some(o => o.id === selectedOrderId)) {
-              selectedOrderId = orders.length ? orders[0].id : null;
+            if (!orders.some(o => o.id === selectedOrderId && o.status !== 'delivered')) {
+              selectedOrderId = getFirstActiveOrderId();
             }
             changed = true;
           }
@@ -7262,6 +7266,10 @@
       function openOrderQuickInfoModal(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
+        if (order.status === 'delivered' && !isSuperAdmin()) {
+          showToast('Đơn đã giao nằm trong Kho lưu trữ (chỉ Admin có quyền xem).', 'error');
+          return;
+        }
         quickInfoOrderId = order.id;
         const modal = document.getElementById('modal-order-quick-info');
         const idEl = document.getElementById('qi-order-id');
@@ -7274,7 +7282,7 @@
         if (idEl) idEl.textContent = order.id;
         if (stEl) stEl.innerHTML = getStatusBadgeHtml(order.status);
         if (nameEl) nameEl.textContent = order.customerName || 'Khách hàng';
-        if (btnDeliv) btnDeliv.classList.toggle('hidden', !canDeliver());
+        if (btnDeliv) btnDeliv.classList.toggle('hidden', !canDeliver() || order.status === 'delivered');
 
         const shelfLbl = getOrderShelfLabel(order);
         const ovDays = getOrderOverdueDays(order, getTodayISO(0));
@@ -8289,6 +8297,11 @@
         if (elRdy) elRdy.textContent = readyOrders.length;
         if (elDel) elDel.textContent = deliveredOrders.length;
         if (archiveCard) archiveCard.classList.toggle('hidden', !isSuperAdmin());
+        const statsGrid = document.getElementById('deliver-stats-grid');
+        if (statsGrid) {
+          statsGrid.classList.toggle('grid-cols-5', isSuperAdmin());
+          statsGrid.classList.toggle('grid-cols-4', !isSuperAdmin());
+        }
 
         // Cập nhật thông báo ưu tiên đơn lấy trong hôm nay
         const urgPending = pendingOrders.filter(o => isOrderSameDayUrgent(o, todayISO));
@@ -8700,6 +8713,25 @@
         if (!order) {
           emptyEl.classList.remove('hidden');
           cardEl.classList.add('hidden');
+          const dsStatus = document.getElementById('deliver-sticky-status');
+          if (dsStatus) {
+            dsStatus.textContent = 'Trống';
+            dsStatus.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-600';
+          }
+          const dsSub = document.getElementById('deliver-sticky-sub');
+          if (dsSub) dsSub.textContent = 'Không có đơn đang xử lý';
+          const dsId = document.getElementById('ds-order-id');
+          if (dsId) dsId.textContent = '---';
+          const dsName = document.getElementById('ds-customer-name');
+          if (dsName) dsName.textContent = 'Chưa chọn đơn';
+          const dsItems = document.getElementById('ds-items');
+          if (dsItems) dsItems.textContent = '---';
+          const dsDue = document.getElementById('ds-due');
+          if (dsDue) dsDue.textContent = '---';
+          const dsAmt = document.getElementById('ds-amount');
+          if (dsAmt) dsAmt.textContent = '---';
+          const dsQr = document.getElementById('deliver-sticky-qr');
+          if (dsQr) dsQr.innerHTML = '';
           return;
         }
 
@@ -11314,7 +11346,7 @@
 
         document.getElementById('btn-reset-form').addEventListener('click', resetReceiveForm);
 
-        // Submit Receive Form (v8.8.15: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
+        // Submit Receive Form (v8.8.16: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
         let _isSubmittingOrder = false;
         let _lastOrderSubmitSig = '';
         let _lastOrderSubmitAt = 0;
@@ -11755,7 +11787,7 @@
             markOrderDeletedLocally(o.id);
             orders = orders.filter(x => x.id !== o.id);
             safeSetStorage(STORAGE_KEY_ORDERS, orders);
-            selectedOrderId = orders.length ? orders[0].id : null;
+            selectedOrderId = getFirstActiveOrderId();
             closeMobileDeliverDetail();
             updateActiveBadges();
             renderDeliverTab();
@@ -12348,7 +12380,7 @@
                 saveSettingsSafe(true);
               }
               safeSetStorage(STORAGE_KEY_ORDERS, orders);
-              selectedOrderId = orders.length ? orders[0].id : null;
+              selectedOrderId = getFirstActiveOrderId();
               flushAllDataToVaultIDB();
               maybeAutoSyncDrive();
               applyShopBranding();
@@ -12881,8 +12913,8 @@
             // Also drop any order removed in the other tab even if not in latestO
             const latestIdSet = new Set(latestO.map(o => o && o.id).filter(Boolean));
             orders = orders.filter(o => latestIdSet.has(o.id) || !deletedOrderIds[o.id]);
-            if (!orders.some(o => o.id === selectedOrderId)) {
-              selectedOrderId = orders.length ? orders[0].id : null;
+            if (!orders.some(o => o.id === selectedOrderId && o.status !== 'delivered')) {
+              selectedOrderId = getFirstActiveOrderId();
             }
           }
           if (Array.isArray(latestW)) wageLogs = latestW;
