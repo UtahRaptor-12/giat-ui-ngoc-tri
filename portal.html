@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.0';
+      var BASE_VER = 'v9.0.1';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -289,12 +289,12 @@
       .print-label-60x40 {
         width: 60mm;
         height: 40mm;
-        padding: 2.2mm 2.6mm;
+        padding: 1.6mm 2mm;
         box-sizing: border-box;
         display: flex;
-        align-items: center;
+        align-items: stretch;
         justify-content: space-between;
-        gap: 1.8mm;
+        gap: 1.6mm;
         background: #ffffff;
         color: #000000;
         page-break-after: always;
@@ -302,6 +302,30 @@
         page-break-inside: avoid;
         break-inside: avoid;
         overflow: hidden;
+      }
+      .print-label-phone {
+        font-size: 7.8pt;
+        font-weight: 700;
+        color: #000;
+        line-height: 1.1;
+      }
+      .print-label-qr-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-left: 1.4mm;
+        border-left: 0.25mm solid #000000;
+        flex-shrink: 0;
+      }
+      .print-label-qr-id {
+        font-size: 6.4pt;
+        font-weight: 900;
+        color: #000;
+        margin-top: 0.6mm;
+        letter-spacing: 0.02em;
+        text-align: center;
+        line-height: 1;
       }
       .print-label-60x40:last-child {
         page-break-after: auto;
@@ -959,7 +983,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.0</span>
+            <span id="app-version-badge" class="hidden">v9.0.1</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2770,13 +2794,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.0</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.1</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.0</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.0.1</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3537,7 +3561,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.0';
+      const APP_VERSION = 'v9.0.1';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -7341,7 +7365,7 @@
           if (qrModel && typeof qrModel.getModuleCount === 'function' && typeof qrModel.isDark === 'function') {
             const count = qrModel.getModuleCount();
             if (count > 0) {
-              const pad = 1;
+              const pad = 2;
               const vb = count + pad * 2;
               let d = '';
               for (let r = 0; r < count; r++) {
@@ -7947,8 +7971,8 @@
       let _lastPrintJobPayload = { html: '', css: '', title: 'In tem - Tiệm giặt ủi Ngọc Trí', fallbackBarId: '' };
 
       function buildLabelPrintStyleSheet(cfg) {
-        const qrItemMm = Math.max(14, Math.min(30, Math.round(cfg.heightMm * 0.62)));
-        const qrFullMm = Math.max(13, Math.min(26, Math.round(cfg.heightMm * 0.48)));
+        const qrItemMm = Math.max(16, Math.min(32, Math.round(cfg.heightMm * 0.68)));
+        const qrFullMm = Math.max(15, Math.min(28, Math.round(cfg.heightMm * 0.56)));
         const borderCss = cfg.showBorder ? (cfg.theme === 'framed' ? '0.6mm solid #000' : '0.3mm solid #000') : 'none';
         const nameSizePt = (cfg.theme === 'compact' ? 12.2 : 11) * cfg.fontScale;
         const fullNamePt = (cfg.theme === 'compact' ? 9 : 8.2) * cfg.fontScale;
@@ -8287,12 +8311,16 @@
             label.innerHTML = `
               <div class="print-label-info">
                 <div class="print-label-name">${escapeHtml(order.customerName || 'Khách lẻ')}</div>
+                ${order.customerPhone ? `<div class="print-label-phone">SĐT: ${escapeHtml(order.customerPhone)}</div>` : ''}
                 <div class="print-label-item">${escapeHtml(entry.typeName)} (${entry.typeIndex}/${entry.typeTotal})</div>
-                <div class="print-label-qty">SL: ${itemCount} (Tem ${i}/${itemCount})</div>
+                <div class="print-label-qty">Tem ${i}/${itemCount} • Tổng ${itemCount} món</div>
                 <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
-                <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
+                <div style="font-size:6pt;color:#111;font-weight:600;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
               </div>
-              <div class="print-label-qr">${qrMarkup}</div>
+              <div class="print-label-qr-col">
+                <div class="print-label-qr">${qrMarkup}</div>
+                <div class="print-label-qr-id">${escapeHtml(order.id || '')}</div>
+              </div>
             `;
             frag.appendChild(label);
           });
@@ -8811,35 +8839,39 @@
       }
 
       function drawQrMatrixOnCanvas(ctx, qrText, x, y, sizePx) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x, y, sizePx, sizePx);
-        if (typeof QRCode === 'undefined') return;
+        ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(sizePx), Math.ceil(sizePx));
+        if (typeof QRCode === 'undefined') { ctx.restore(); return; }
         const tmp = document.createElement('div');
         let qrInst = null;
         try {
-          qrInst = new QRCode(tmp, { text: qrText, width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          qrInst = new QRCode(tmp, { text: qrText, width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
         } catch (e) {
           try {
             qrInst = new QRCode(tmp, { text: String(qrText || '').slice(0, 140), width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
-          } catch (_) { return; }
+          } catch (_) { ctx.restore(); return; }
         }
         const model = qrInst && qrInst._oQRCode;
-        if (!model || typeof model.getModuleCount !== 'function') return;
+        if (!model || typeof model.getModuleCount !== 'function') { ctx.restore(); return; }
         const count = model.getModuleCount();
-        const quiet = 1;
-        const cell = sizePx / (count + quiet * 2);
+        // v9.0.1: Strict integer module size + 2-module quiet zone for razor-sharp 203 DPI thermal scanning
+        const quiet = 2;
+        const totalModules = count + quiet * 2;
+        const modulePx = Math.max(2, Math.floor(sizePx / totalModules));
+        const actualGridPx = modulePx * count;
+        const offsetX = Math.floor(x + (sizePx - actualGridPx) / 2);
+        const offsetY = Math.floor(y + (sizePx - actualGridPx) / 2);
         ctx.fillStyle = '#000000';
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
             if (model.isDark(r, c)) {
-              const rx = Math.floor(x + (c + quiet) * cell);
-              const ry = Math.floor(y + (r + quiet) * cell);
-              const rw = Math.ceil((c + quiet + 1) * cell) - Math.floor((c + quiet) * cell);
-              const rh = Math.ceil((r + quiet + 1) * cell) - Math.floor((r + quiet) * cell);
-              ctx.fillRect(rx, ry, Math.max(1, rw), Math.max(1, rh));
+              ctx.fillRect(offsetX + c * modulePx, offsetY + r * modulePx, modulePx, modulePx);
             }
           }
         }
+        ctx.restore();
       }
 
       function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
@@ -8899,43 +8931,90 @@
           ctx.strokeRect(Math.round(4 * scale), Math.round(4 * scale), wPx - Math.round(8 * scale), hPx - Math.round(8 * scale));
         }
 
-        const qrSize = Math.round(Math.min(hPx - pad * 2, wPx * 0.36));
+        // v9.0.1: Optimized 2-column layout — larger crisp QR + Order ID on right, clear customer info on left
+        const idFontSize = Math.max(11, Math.round(14 * fs * scale));
+        const idBlockH = idFontSize + Math.round(4 * scale);
+        const qrSize = Math.round(Math.min(hPx - pad * 2 - idBlockH, wPx * 0.41));
         const qrX = wPx - pad - qrSize;
-        const qrY = Math.round((hPx - qrSize) / 2);
+        const qrY = Math.max(pad, Math.round((hPx - qrSize - idBlockH) / 2));
         drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
 
-        const textMaxW = Math.max(40, qrX - pad - Math.round(8 * scale));
-        const recvSize = Math.max(10, Math.round(14 * fs * scale));
-        const maxBodyBottom = hPx - pad - recvSize - Math.round(4 * scale);
+        // Order ID bold centered right under QR
+        ctx.fillStyle = '#000000';
+        ctx.textBaseline = 'top';
+        ctx.font = `800 ${idFontSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const idTxt = String(order.id || '');
+        const idTxtW = ctx.measureText(idTxt).width;
+        ctx.fillText(idTxt, qrX + Math.max(0, Math.round((qrSize - idTxtW) / 2)), qrY + qrSize + Math.round(2 * scale));
+
+        // Clean vertical divider between customer info and QR column
+        const divX = qrX - Math.round(6 * sizeRatio * scale);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
+        ctx.beginPath();
+        ctx.moveTo(divX, pad);
+        ctx.lineTo(divX, hPx - pad);
+        ctx.stroke();
+
+        const textMaxW = Math.max(40, divX - pad - Math.round(6 * sizeRatio * scale));
+        const recvSize = Math.max(10, Math.round(13.5 * fs * scale));
+        const maxBodyBottom = hPx - pad - recvSize - Math.round(3 * scale);
 
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
         let y = pad;
 
-        const nameSize = Math.max(14, Math.round(27 * fs * scale));
+        // 1. Customer Name (largest & boldest)
+        const nameSize = Math.max(15, Math.round(27 * fs * scale));
         ctx.font = `800 ${nameSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nameSize * 1.12), hMm <= 32 ? 1 : 2);
-        y += Math.round(3 * sizeRatio * scale);
+        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nameSize * 1.1), hMm <= 32 ? 1 : 2);
 
-        const itemSize = Math.max(12, Math.round(21 * fs * scale));
-        ctx.font = `700 ${itemSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        // 2. Customer Phone (distinguishes duplicate names immediately)
+        if (order.customerPhone) {
+          const phoneSize = Math.max(11, Math.round(17.5 * fs * scale));
+          ctx.font = `700 ${phoneSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(phoneSize * 1.12), 1);
+        }
+        y += Math.round(4 * sizeRatio * scale);
+
+        // 3. Item Type highlighted in crisp black pill badge
+        const itemSize = Math.max(12, Math.round(19.5 * fs * scale));
+        ctx.font = `800 ${itemSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const itemLine = entry.customTitle || `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
-        y = drawWrappedCanvasText(ctx, itemLine, pad, y, textMaxW, Math.round(itemSize * 1.14), hMm <= 32 ? 1 : 2);
-        y += Math.round(3 * sizeRatio * scale);
+        const pillPadX = Math.round(6 * scale);
+        const pillPadY = Math.round(3 * scale);
+        let pillTxt = itemLine;
+        while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (textMaxW - pillPadX * 2)) {
+          pillTxt = pillTxt.slice(0, -1);
+        }
+        if (pillTxt !== itemLine) pillTxt = pillTxt.slice(0, -1) + '…';
+        const pillW = Math.min(textMaxW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
+        const pillH = itemSize + pillPadY * 2;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(pad, y, pillW, pillH);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(pillTxt, pad + pillPadX, y + pillPadY);
+        ctx.fillStyle = '#000000';
+        y += pillH + Math.round(4 * sizeRatio * scale);
 
-        const qtySize = Math.max(11, Math.round(19 * fs * scale));
+        // 4. Label counter
+        const qtySize = Math.max(11, Math.round(17 * fs * scale));
         ctx.font = `800 ${qtySize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        const qtyLine = entry.customQtyLine || `SL: ${itemCount} (Tem ${idx + 1}/${itemCount})`;
-        y = drawWrappedCanvasText(ctx, qtyLine, pad, y, textMaxW, Math.round(qtySize * 1.15), 1);
-        y += Math.round(2 * sizeRatio * scale);
-
-        const dueSize = Math.max(11, Math.round(17 * fs * scale));
-        ctx.font = `700 ${dueSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        const dueMaxLines = (maxBodyBottom - y) >= (dueSize * 2.1) ? 2 : 1;
-        if (y + dueSize <= maxBodyBottom + Math.round(4 * scale)) {
-          y = drawWrappedCanvasText(ctx, `Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, pad, y, textMaxW, Math.round(dueSize * 1.15), dueMaxLines);
+        const qtyLine = entry.customQtyLine || `Tem ${idx + 1}/${itemCount} • Tổng ${itemCount} món`;
+        if (y + qtySize <= maxBodyBottom + Math.round(2 * scale)) {
+          y = drawWrappedCanvasText(ctx, qtyLine, pad, y, textMaxW, Math.round(qtySize * 1.12), 1);
+          y += Math.round(2 * sizeRatio * scale);
         }
 
+        // 5. Due date bold
+        const dueSize = Math.max(11, Math.round(16.5 * fs * scale));
+        ctx.font = `800 ${dueSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const dueMaxLines = (maxBodyBottom - y) >= (dueSize * 2.1) ? 2 : 1;
+        if (y + dueSize <= maxBodyBottom + Math.round(4 * scale)) {
+          y = drawWrappedCanvasText(ctx, `Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, pad, y, textMaxW, Math.round(dueSize * 1.12), dueMaxLines);
+        }
+
+        // 6. Compact received timestamp pinned at bottom
         ctx.font = `600 ${recvSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const recvY = Math.max(y + Math.round(2 * scale), hPx - pad - recvSize);
         if (recvY + recvSize <= hPx - Math.round(2 * scale)) {
@@ -8966,54 +9045,67 @@
           ctx.strokeRect(Math.round(4 * scale), Math.round(4 * scale), wPx - Math.round(8 * scale), hPx - Math.round(8 * scale));
         }
 
-        // Header bar
-        const hdrH = Math.round(28 * sizeRatio * scale);
+        // Compact header bar (v9.0.1: gives more vertical room to customer info & larger QR)
+        const hdrH = Math.round(23 * sizeRatio * scale);
         ctx.fillStyle = '#000000';
         ctx.fillRect(pad, pad, wPx - pad * 2, hdrH);
         ctx.fillStyle = '#ffffff';
         ctx.textBaseline = 'middle';
-        ctx.font = `800 ${Math.max(10, Math.round(15 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        ctx.font = `800 ${Math.max(10, Math.round(14 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const tagTxt = tagSuffix ? `${copy.tag} (${tagSuffix})` : copy.tag;
         ctx.fillText(tagTxt, pad + Math.round(6 * scale), pad + hdrH / 2);
         const idW = ctx.measureText(order.id || '').width;
         ctx.fillText(order.id || '', wPx - pad - Math.round(6 * scale) - idW, pad + hdrH / 2);
 
-        const bodyTop = pad + hdrH + Math.round(6 * sizeRatio * scale);
-        const footerH = Math.round(20 * sizeRatio * scale);
+        const bodyTop = pad + hdrH + Math.round(5 * sizeRatio * scale);
+        const footerH = Math.round(17 * sizeRatio * scale);
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
-        const qrSize = Math.round(Math.min(bodyH - Math.round(14 * sizeRatio * scale), wPx * 0.34));
+        const capFontSz = Math.max(9, Math.round(11 * fs * scale));
+        const qrSize = Math.round(Math.min(bodyH - capFontSz - Math.round(3 * scale), wPx * 0.39));
         const qrX = wPx - pad - qrSize;
-        const qrY = bodyTop;
+        const qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capFontSz - Math.round(2 * scale)) / 2));
         drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
 
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
-        ctx.font = `700 ${Math.max(9, Math.round(11 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        ctx.font = `800 ${capFontSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const capW = ctx.measureText(copy.caption || '').width;
-        ctx.fillText(copy.caption || '', qrX + Math.max(0, Math.round((qrSize - capW) / 2)), qrY + qrSize + Math.round(2 * scale));
+        ctx.fillText(copy.caption || '', qrX + Math.max(0, Math.round((qrSize - capW) / 2)), qrY + qrSize + Math.round(1 * scale));
 
-        const textMaxW = Math.max(40, qrX - pad - Math.round(6 * scale));
+        // Vertical divider separating customer details from QR
+        const divX = qrX - Math.round(5 * sizeRatio * scale);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
+        ctx.beginPath();
+        ctx.moveTo(divX, bodyTop);
+        ctx.lineTo(divX, bodyBottom);
+        ctx.stroke();
+
+        const textMaxW = Math.max(40, divX - pad - Math.round(5 * sizeRatio * scale));
         let y = bodyTop;
-        const nSz = Math.max(12, Math.round(22 * fs * scale));
+        const nSz = Math.max(13, Math.round(23 * fs * scale));
         ctx.font = `800 ${nSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nSz * 1.12), 1);
+        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nSz * 1.1), 1);
 
-        const lSz = Math.max(10, Math.round(15 * fs * scale));
-        ctx.font = `700 ${lSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(lSz * 1.15), 1);
+        const lSz = Math.max(11, Math.round(16.5 * fs * scale));
+        ctx.font = `800 ${lSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(lSz * 1.12), 1);
 
-        const iSz = Math.max(10, Math.round(14 * fs * scale));
-        ctx.font = `600 ${iSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const iSz = Math.max(10, Math.round(14.5 * fs * scale));
+        ctx.font = `700 ${iSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const itemLines = hMm <= 32 ? 1 : 2;
-        y = drawWrappedCanvasText(ctx, copy.itemsLine || '', pad, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.14), itemLines);
-        if (y + iSz <= bodyBottom) {
-          y = drawWrappedCanvasText(ctx, `Nhận: ${copy.createdShort || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.14), 1);
-        }
-        const dSz = Math.max(10, Math.round(15 * fs * scale));
+        y = drawWrappedCanvasText(ctx, copy.itemsLine || '', pad, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.12), itemLines);
+
+        const dSz = Math.max(11, Math.round(15.5 * fs * scale));
         if (y + dSz <= bodyBottom) {
           ctx.font = `800 ${dSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          drawWrappedCanvasText(ctx, `Giao: ${copy.dueFull || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(dSz * 1.14), (bodyBottom - y) >= dSz * 2.1 ? 2 : 1);
+          y = drawWrappedCanvasText(ctx, `Giao: ${copy.dueFull || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(dSz * 1.12), (bodyBottom - y) >= dSz * 2.2 ? 2 : 1);
+        }
+        const rSz = Math.max(9.5, Math.round(13 * fs * scale));
+        if (y + rSz <= bodyBottom) {
+          ctx.font = `600 ${rSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          drawWrappedCanvasText(ctx, `Nhận: ${copy.createdShort || ''}`, pad, y + Math.round(1 * scale), textMaxW, Math.round(rSz * 1.1), 1);
         }
 
         // Footer
