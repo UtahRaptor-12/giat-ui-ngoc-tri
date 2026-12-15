@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.5';
+      var BASE_VER = 'v9.0.6';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -986,7 +986,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.5</span>
+            <span id="app-version-badge" class="hidden">v9.0.6</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2845,7 +2845,7 @@
 
                     <!-- 3. Bật / Tắt từng dòng thông tin trên tem -->
                     <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                      <div class="text-[11px] font-extrabold text-slate-700">Thông tin hiển thị trên tem dán đồ:</div>
+                      <div class="text-[11px] font-extrabold text-slate-700">Thông tin hiển thị trên tem (áp dụng cả tem dán đồ, tem lưu tiệm &amp; tem khách):</div>
                       <div class="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11px]">
                         <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
                           <input id="set-tpl-name-upper" type="checkbox" class="w-3.5 h-3.5 accent-sky-600" />
@@ -2943,10 +2943,14 @@
                       </div>
                     </div>
 
-                    <!-- 4. Khung xem trước tem thật 203 DPI theo thời gian thực -->
-                    <div class="p-2.5 rounded-xl bg-slate-900/5 border border-dashed border-sky-300 flex flex-col items-center gap-1.5">
-                      <div class="text-[11px] font-bold text-slate-600">Xem trước tem thực tế (cập nhật ngay khi kéo thanh chỉnh)</div>
-                      <canvas id="admin-label-live-preview-canvas" class="max-w-full h-auto bg-white rounded-lg shadow-sm border border-slate-300" style="max-height:190px;"></canvas>
+                    <!-- 4. Khung xem trước tem thật 203 DPI theo thời gian thực (3 loại tem) -->
+                    <div class="p-2.5 rounded-xl bg-slate-900/5 border border-dashed border-sky-300 flex flex-col items-center gap-2">
+                      <div class="flex flex-wrap items-center justify-center gap-1.5 w-full">
+                        <button type="button" data-admin-preview-kind="item" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-600 text-white shadow-2xs transition-all">Tem dán đồ</button>
+                        <button type="button" data-admin-preview-kind="shop" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-all">Tem Lưu tiệm</button>
+                        <button type="button" data-admin-preview-kind="customer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-all">Tem Khách giữ</button>
+                      </div>
+                      <canvas id="admin-label-live-preview-canvas" class="max-w-full h-auto bg-white rounded-lg shadow-sm border border-slate-300" style="max-height:195px;"></canvas>
                     </div>
                   </div>
                 </div>
@@ -2987,13 +2991,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.5</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.6</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.5</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.0.6</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3754,7 +3758,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.5';
+      const APP_VERSION = 'v9.0.6';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -8330,7 +8334,15 @@
           };
           const sampleEntry = { typeName: 'Quần áo', typeIndex: 1, typeTotal: 2 };
           const qrTxt = buildOrderQRText(sampleOrder);
-          const rendered = renderItemLabelCanvas203(sampleOrder, sampleEntry, 0, 3, qrTxt, cfg, 1);
+          const prevKind = window.__adminLabelPreviewKind || 'item';
+          let rendered = null;
+          if (prevKind === 'shop' || prevKind === 'customer') {
+            const prevCopies = getExtraLabelDefinitions(sampleOrder, 3, 'Quần áo×2, Mền×1');
+            const chosenCopy = prevKind === 'shop' ? prevCopies[0] : (prevCopies[1] || prevCopies[0]);
+            rendered = renderFullCopyLabelCanvas203(sampleOrder, chosenCopy, qrTxt, cfg, 1);
+          } else {
+            rendered = renderItemLabelCanvas203(sampleOrder, sampleEntry, 0, 3, qrTxt, cfg, 1);
+          }
           if (rendered && rendered.canvas) {
             prevCanvas.width = rendered.canvas.width;
             prevCanvas.height = rendered.canvas.height;
@@ -8720,25 +8732,37 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — khớp 100% bản xem trước)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.6)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
             label.className = 'print-label-full';
+            const fullDispName = cfg.nameUppercase ? String(order.customerName || 'Khách lẻ').toUpperCase() : (order.customerName || 'Khách lẻ');
+            let itemsAdded = false;
+            const fullOrderedHtml = (cfg.fieldOrder || ['name', 'phone', 'item', 'qty', 'due', 'received']).map(k => {
+              if (k === 'name') return `<div class="print-full-name" style="font-weight:${cfg.nameWeight || 900};">${escapeHtml(fullDispName)}</div>`;
+              if (k === 'phone' && cfg.showPhone !== false && order.customerPhone) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};">SĐT: <strong>${escapeHtml(order.customerPhone)}</strong></div>`;
+              if ((k === 'item' || k === 'qty') && !itemsAdded && (cfg.showItem !== false || cfg.showQty !== false)) {
+                itemsAdded = true;
+                return `<div class="print-full-items" style="font-size:${(8.2 * cfg.fontScale * (cfg.qtySizeScale || 1)).toFixed(1)}pt;font-weight:${cfg.qtyWeight || 900};">${escapeHtml(copy.itemsLine)}</div>`;
+              }
+              if (k === 'due' && cfg.showDue !== false) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>`;
+              if (k === 'received' && cfg.showReceived !== false) return `<div class="print-full-line" style="font-weight:${Math.min(cfg.metaWeight || 700, 700)};">Nhận: ${escapeHtml(copy.createdShort)}</div>`;
+              return '';
+            }).join('');
+            const fullFlexDir = cfg.qrPosition === 'left' ? 'row-reverse' : (cfg.qrPosition === 'top' ? 'column-reverse' : (cfg.qrPosition === 'bottom' ? 'column' : 'row'));
+            const fullAlignCss = cfg.infoAlign === 'center' ? 'center' : (cfg.infoAlign === 'right' ? 'flex-end' : 'flex-start');
+            const fullJustifyCss = cfg.infoValign === 'middle' ? 'center' : (cfg.infoValign === 'bottom' ? 'flex-end' : 'flex-start');
             label.innerHTML = `
               <div class="print-full-header">
                 <span class="print-full-tag">${escapeHtml(copy.tag)}</span>
                 <span class="print-full-id">${escapeHtml(order.id)}</span>
               </div>
-              <div class="print-full-body">
-                <div class="print-full-left">
-                  <div class="print-full-name">${escapeHtml(order.customerName || 'Khách lẻ')}</div>
-                  <div class="print-full-line">SĐT: <strong>${escapeHtml(order.customerPhone || '')}</strong></div>
-                  <div class="print-full-items">${escapeHtml(copy.itemsLine)}</div>
-                  <div class="print-full-line">Nhận: ${escapeHtml(copy.createdShort)}</div>
-                  <div class="print-full-line"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>
+              <div class="print-full-body" style="flex-direction:${fullFlexDir};">
+                <div class="print-full-left" style="align-items:${fullAlignCss};justify-content:${fullJustifyCss};text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
+                  ${fullOrderedHtml}
                 </div>
-                <div class="print-full-qr-col">
+                <div class="print-full-qr-col" style="transform:translate(${Math.round((cfg.qrOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.qrOffsetY || 0) * 0.25)}mm);">
                   <div class="print-full-qr">${qrMarkup}</div>
                   <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
                 </div>
@@ -9599,84 +9623,235 @@
 
         const sizeRatio = Math.min(wMm / 60, hMm / 40);
         const fs = Math.min(1.25, Math.max(0.72, (Number(cfg.fontScale) || 1) * sizeRatio));
-        const pad = Math.round(10 * sizeRatio * scale);
+        const pad = Math.round(9 * sizeRatio * scale);
         if (cfg.showBorder) {
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = Math.max(2, Math.round(2 * scale));
           ctx.strokeRect(Math.round(4 * scale), Math.round(4 * scale), wPx - Math.round(8 * scale), hPx - Math.round(8 * scale));
         }
 
-        // Compact header bar (v9.0.1: gives more vertical room to customer info & larger QR)
+        // Compact header bar (tag + order ID)
         const hdrH = Math.round(23 * sizeRatio * scale);
         ctx.fillStyle = '#000000';
         ctx.fillRect(pad, pad, wPx - pad * 2, hdrH);
         ctx.fillStyle = '#ffffff';
         ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
         ctx.font = `800 ${Math.max(10, Math.round(14 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         const tagTxt = tagSuffix ? `${copy.tag} (${tagSuffix})` : copy.tag;
         ctx.fillText(tagTxt, pad + Math.round(6 * scale), pad + hdrH / 2);
         const idW = ctx.measureText(order.id || '').width;
         ctx.fillText(order.id || '', wPx - pad - Math.round(6 * scale) - idW, pad + hdrH / 2);
 
-        const bodyTop = pad + hdrH + Math.round(5 * sizeRatio * scale);
+        const bodyTop = pad + hdrH + Math.round(4 * sizeRatio * scale);
         const footerH = Math.round(17 * sizeRatio * scale);
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
-        const capFontSz = Math.max(9, Math.round(11 * fs * scale));
-        const qrSize = Math.round(Math.min(bodyH - capFontSz - Math.round(3 * scale), wPx * Math.min(0.46, 0.39 * (Number(cfg.qrSizeScale) || 1))));
-        const fullQrLeft = cfg.qrPosition === 'left';
-        const qrX = (fullQrLeft ? pad : (wPx - pad - qrSize)) + Math.round((Number(cfg.qrOffsetX) || 0) * scale);
-        const qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capFontSz - Math.round(2 * scale)) / 2)) + Math.round((Number(cfg.qrOffsetY) || 0) * scale);
-        drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
 
+        // v9.0.6: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        const nameScale = Number(cfg.nameSizeScale) || 1;
+        const qtyScale = Number(cfg.qtySizeScale) || 1;
+        const metaScale = Number(cfg.metaSizeScale) || 1;
+        const qrScale = Number(cfg.qrSizeScale) || 1;
+        const nameW = Number(cfg.nameWeight) || 900;
+        const qtyW = Number(cfg.qtyWeight) || 900;
+        const metaW = Number(cfg.metaWeight) || 700;
+        const showDivider = cfg.showDivider !== false;
+        const qrPos = ['right', 'left', 'top', 'bottom'].includes(cfg.qrPosition) ? cfg.qrPosition : 'right';
+        const infoAlign = ['left', 'center', 'right'].includes(cfg.infoAlign) ? cfg.infoAlign : 'left';
+        const infoValign = ['top', 'middle', 'bottom'].includes(cfg.infoValign) ? cfg.infoValign : 'top';
+        const qrOx = Math.round((Number(cfg.qrOffsetX) || 0) * scale);
+        const qrOy = Math.round((Number(cfg.qrOffsetY) || 0) * scale);
+        const infoOx = Math.round((Number(cfg.infoOffsetX) || 0) * scale);
+        const infoOy = Math.round((Number(cfg.infoOffsetY) || 0) * scale);
+        const fieldOrder = Array.isArray(cfg.fieldOrder) && cfg.fieldOrder.length
+          ? cfg.fieldOrder
+          : ['name', 'phone', 'item', 'qty', 'due', 'received'];
+
+        const isStacked = (qrPos === 'top' || qrPos === 'bottom');
+        const capFontSz = Math.max(9, Math.round(10.5 * fs * metaScale * scale));
+        const capBlockH = copy.caption ? (capFontSz + Math.round(2 * scale)) : 0;
+        const gapPx = Math.round(8 * sizeRatio * scale);
+
+        let qrSize, qrX, qrY, infoX, infoY, infoW, infoH;
+
+        if (!isStacked) {
+          qrSize = Math.round(Math.min(bodyH - capBlockH, wPx * Math.min(0.46, 0.39 * qrScale)));
+          if (qrPos === 'left') {
+            qrX = pad + qrOx;
+            qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capBlockH) / 2)) + qrOy;
+            const divX = pad + qrSize + Math.round(gapPx / 2);
+            if (showDivider) {
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
+              ctx.beginPath();
+              ctx.moveTo(divX, bodyTop);
+              ctx.lineTo(divX, bodyBottom);
+              ctx.stroke();
+            }
+            infoX = divX + Math.round(gapPx / 2);
+            infoW = Math.max(40, wPx - pad - infoX);
+          } else {
+            qrX = wPx - pad - qrSize + qrOx;
+            qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capBlockH) / 2)) + qrOy;
+            const divX = wPx - pad - qrSize - Math.round(gapPx / 2);
+            if (showDivider) {
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
+              ctx.beginPath();
+              ctx.moveTo(divX, bodyTop);
+              ctx.lineTo(divX, bodyBottom);
+              ctx.stroke();
+            }
+            infoX = pad;
+            infoW = Math.max(40, divX - pad - Math.round(gapPx / 2));
+          }
+          infoY = bodyTop;
+          infoH = bodyH;
+        } else {
+          qrSize = Math.max(48, Math.round(Math.min(wPx - pad * 2, bodyH * Math.min(0.50, 0.44 * qrScale) - capBlockH)));
+          qrX = Math.round((wPx - qrSize) / 2) + qrOx;
+          const qrBandH = qrSize + capBlockH;
+          if (qrPos === 'top') {
+            qrY = bodyTop + qrOy;
+            const divY = bodyTop + qrBandH + Math.round(gapPx / 2);
+            if (showDivider) {
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
+              ctx.beginPath();
+              ctx.moveTo(pad, divY);
+              ctx.lineTo(wPx - pad, divY);
+              ctx.stroke();
+            }
+            infoX = pad;
+            infoW = wPx - pad * 2;
+            infoY = divY + Math.round(gapPx / 2);
+            infoH = Math.max(24, bodyBottom - infoY);
+          } else {
+            qrY = bodyBottom - qrBandH + qrOy;
+            const divY = bodyBottom - qrBandH - Math.round(gapPx / 2);
+            if (showDivider) {
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
+              ctx.beginPath();
+              ctx.moveTo(pad, divY);
+              ctx.lineTo(wPx - pad, divY);
+              ctx.stroke();
+            }
+            infoX = pad;
+            infoW = wPx - pad * 2;
+            infoY = bodyTop;
+            infoH = Math.max(24, divY - bodyTop - Math.round(gapPx / 2));
+          }
+        }
+
+        drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
+        if (copy.caption) {
+          ctx.fillStyle = '#000000';
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'left';
+          ctx.font = `${Math.min(metaW, 800)} ${capFontSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          const capW = ctx.measureText(copy.caption).width;
+          ctx.fillText(copy.caption, qrX + Math.max(0, Math.round((qrSize - capW) / 2)), qrY + qrSize + Math.round(1 * scale));
+        }
+
+        function wrapFullLines(text, fontStr, maxW, maxLines) {
+          ctx.font = fontStr;
+          const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return [];
+          const out = [];
+          let line = '';
+          for (let i = 0; i < words.length; i++) {
+            const test = line ? (line + ' ' + words[i]) : words[i];
+            if (ctx.measureText(test).width > maxW && line) {
+              if (out.length + 1 >= maxLines) {
+                let ell = line;
+                while (ell.length > 2 && ctx.measureText(ell + '…').width > maxW) ell = ell.slice(0, -1);
+                out.push(ell + '…');
+                return out;
+              }
+              out.push(line);
+              line = words[i];
+            } else {
+              line = test;
+            }
+          }
+          if (line) {
+            if (ctx.measureText(line).width > maxW) {
+              let ell = line;
+              while (ell.length > 2 && ctx.measureText(ell + '…').width > maxW) ell = ell.slice(0, -1);
+              out.push(ell + '…');
+            } else {
+              out.push(line);
+            }
+          }
+          return out;
+        }
+
+        // Build ordered field blocks (deduplicate item/qty into itemsLine once in user's preferred order)
+        const vScale = isStacked ? 0.80 : 1;
+        const blocks = [];
+        let itemsRendered = false;
+        fieldOrder.forEach((fKey) => {
+          if (fKey === 'name') {
+            const sz = Math.max(13, Math.round(30 * fs * nameScale * vScale * scale));
+            const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            const raw = order.customerName || 'Khách lẻ';
+            const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
+            const lh = Math.round(sz * 1.05);
+            const lines = wrapFullLines(txt, font, infoW, 1);
+            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
+          } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
+            const sz = Math.max(10, Math.round(15.5 * fs * metaScale * vScale * scale));
+            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            const lh = Math.round(sz * 1.08);
+            const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, infoW, 1);
+            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
+          } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && (cfg.showItem !== false || cfg.showQty !== false)) {
+            itemsRendered = true;
+            const sz = Math.max(11, Math.round(19 * fs * qtyScale * vScale * scale));
+            const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            const lh = Math.round(sz * 1.08);
+            const maxL = (isStacked || hMm <= 32) ? 1 : 2;
+            const lines = wrapFullLines(copy.itemsLine || '', font, infoW, maxL);
+            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+          } else if (fKey === 'due' && cfg.showDue !== false) {
+            const sz = Math.max(10, Math.round(14.5 * fs * metaScale * vScale * scale));
+            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            const lh = Math.round(sz * 1.08);
+            const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, infoW, 1);
+            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1 * sizeRatio * scale) });
+          } else if (fKey === 'received' && cfg.showReceived !== false) {
+            const sz = Math.max(9, Math.round(12 * fs * metaScale * vScale * scale));
+            const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            const lh = Math.round(sz * 1.08);
+            const lines = wrapFullLines(`Nhận: ${copy.createdShort || ''}`, font, infoW, 1);
+            if (lines.length) blocks.push({ font, lh, lines, gapAfter: 0 });
+          }
+        });
+
+        const totalContentH = blocks.reduce((acc, b, bi) => acc + (b.lines.length * b.lh) + (bi < blocks.length - 1 ? b.gapAfter : 0), 0);
+        let curY = infoY;
+        if (infoValign === 'middle') curY = infoY + Math.max(0, Math.round((infoH - totalContentH) / 2));
+        else if (infoValign === 'bottom') curY = infoY + Math.max(0, infoH - totalContentH);
+        curY += infoOy;
+
+        const baseInfoX = infoX + infoOx;
+        const drawX = infoAlign === 'center' ? (baseInfoX + Math.round(infoW / 2)) : (infoAlign === 'right' ? (baseInfoX + infoW) : baseInfoX);
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
-        ctx.font = `800 ${capFontSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        const capW = ctx.measureText(copy.caption || '').width;
-        ctx.fillText(copy.caption || '', qrX + Math.max(0, Math.round((qrSize - capW) / 2)), qrY + qrSize + Math.round(1 * scale));
-
-        // Vertical divider separating customer details from QR
-        const divX = fullQrLeft ? (pad + qrSize + Math.round(5 * sizeRatio * scale)) : (wPx - pad - qrSize - Math.round(5 * sizeRatio * scale));
-        if (cfg.showDivider !== false) {
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
-          ctx.beginPath();
-          ctx.moveTo(divX, bodyTop);
-          ctx.lineTo(divX, bodyBottom);
-          ctx.stroke();
-        }
-
-        const fullTextX = (fullQrLeft ? (divX + Math.round(5 * sizeRatio * scale)) : pad) + Math.round((Number(cfg.infoOffsetX) || 0) * scale);
-        const textMaxW = Math.max(40, fullQrLeft ? (wPx - pad - fullTextX) : (divX - pad - Math.round(5 * sizeRatio * scale)));
-        let y = bodyTop + Math.round((Number(cfg.infoOffsetY) || 0) * scale);
-        // 1. Customer Name (Admin custom scale, weight & uppercase — v9.0.3)
-        const nSz = Math.max(14, Math.round(30 * fs * (Number(cfg.nameSizeScale) || 1) * scale));
-        ctx.font = `${Number(cfg.nameWeight) || 900} ${nSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        const fullDispName = cfg.nameUppercase ? String(order.customerName || 'Khách lẻ').toUpperCase() : (order.customerName || 'Khách lẻ');
-        y = drawWrappedCanvasText(ctx, fullDispName, fullTextX, y, textMaxW, Math.round(nSz * 1.05), 1);
-
-        // 2. Customer Phone
-        const lSz = Math.max(10, Math.round(15.5 * fs * (Number(cfg.metaSizeScale) || 1) * scale));
-        ctx.font = `${Number(cfg.metaWeight) || 700} ${lSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, fullTextX, y + Math.round(1 * scale), textMaxW, Math.round(lSz * 1.08), 1);
-
-        // 3. Items & Total Quantity (Admin custom scale & weight — v9.0.3)
-        const iSz = Math.max(11, Math.round(19 * fs * (Number(cfg.qtySizeScale) || 1) * scale));
-        ctx.font = `${Number(cfg.qtyWeight) || 900} ${iSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        const itemLines = hMm <= 32 ? 1 : 2;
-        y = drawWrappedCanvasText(ctx, copy.itemsLine || '', fullTextX, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.08), itemLines);
-
-        // 4. Due date bold
-        const dSz = Math.max(10.5, Math.round(14.5 * fs * scale));
-        if (y + dSz <= bodyBottom) {
-          ctx.font = `800 ${dSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          y = drawWrappedCanvasText(ctx, `Giao: ${copy.dueFull || ''}`, fullTextX, y + Math.round(2 * scale), textMaxW, Math.round(dSz * 1.08), 1);
-        }
-        const rSz = Math.max(9, Math.round(12 * fs * scale));
-        if (y + rSz <= bodyBottom) {
-          ctx.font = `600 ${rSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          drawWrappedCanvasText(ctx, `Nhận: ${copy.createdShort || ''}`, fullTextX, y + Math.round(1 * scale), textMaxW, Math.round(rSz * 1.08), 1);
-        }
+        ctx.textAlign = infoAlign;
+        blocks.forEach((b) => {
+          ctx.font = b.font;
+          b.lines.forEach((ln) => {
+            if (curY + Math.min(b.lh, 12) <= bodyBottom + Math.round(2 * scale)) {
+              ctx.fillText(ln, drawX, curY);
+              curY += b.lh;
+            }
+          });
+          curY += b.gapAfter;
+        });
+        ctx.textAlign = 'left';
 
         // Footer
         ctx.strokeStyle = '#000000';
@@ -9685,7 +9860,7 @@
         ctx.moveTo(pad, hPx - pad - footerH);
         ctx.lineTo(wPx - pad, hPx - pad - footerH);
         ctx.stroke();
-        ctx.font = `700 ${Math.max(9, Math.round(12 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        ctx.font = `700 ${Math.max(9, Math.round(11.5 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         drawWrappedCanvasText(ctx, copy.footerLine || '', pad, hPx - pad - footerH + Math.round(3 * scale), wPx - pad * 2, Math.round(14 * scale), 1);
 
         return { canvas, widthMm: wMm, heightMm: hMm };
@@ -14284,7 +14459,20 @@
             if (ev && ev.target && String(ev.target.id || '').startsWith('set-tpl-')) renderAdminLabelLivePreview();
             triggerShopAutoSave();
           });
-          document.getElementById('btn-reset-label-customizer')?.addEventListener('click', () => {
+          document.querySelectorAll('[data-admin-preview-kind]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const kind = btn.getAttribute('data-admin-preview-kind') || 'item';
+              window.__adminLabelPreviewKind = kind;
+              document.querySelectorAll('[data-admin-preview-kind]').forEach(b => {
+                const active = b.getAttribute('data-admin-preview-kind') === kind;
+                b.className = active
+                  ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-600 text-white shadow-2xs transition-all'
+                  : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-all';
+              });
+              renderAdminLabelLivePreview();
+            });
+          });
+                    document.getElementById('btn-reset-label-customizer')?.addEventListener('click', () => {
             settings.labelTemplates = { ...DEFAULT_SETTINGS.labelTemplates, btDensity: settings.labelTemplates?.btDensity || 10, btGapMm: settings.labelTemplates?.btGapMm ?? 2 };
             saveSettingsSafe(true);
             renderSettingsTab();
