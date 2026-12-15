@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.6';
+      var BASE_VER = 'v9.0.7';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -460,9 +460,13 @@
         font-size: 8.2pt;
         font-weight: 900;
         line-height: 1.08;
-        white-space: nowrap;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
       .print-full-footer {
         font-size: 5.5pt;
@@ -986,7 +990,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.6</span>
+            <span id="app-version-badge" class="hidden">v9.0.7</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2991,13 +2995,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.6</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.7</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.6</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.0.7</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3758,7 +3762,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.6';
+      const APP_VERSION = 'v9.0.7';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -8732,7 +8736,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.6)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.7)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9648,7 +9652,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.0.6: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.0.7: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -9788,49 +9792,58 @@
           return out;
         }
 
-        // Build ordered field blocks (deduplicate item/qty into itemsLine once in user's preferred order)
+        // Build ordered field blocks (v9.0.7: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
-        const blocks = [];
-        let itemsRendered = false;
-        fieldOrder.forEach((fKey) => {
-          if (fKey === 'name') {
-            const sz = Math.max(13, Math.round(30 * fs * nameScale * vScale * scale));
-            const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const raw = order.customerName || 'Khách lẻ';
-            const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
-            const lh = Math.round(sz * 1.05);
-            const lines = wrapFullLines(txt, font, infoW, 1);
-            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
-          } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
-            const sz = Math.max(10, Math.round(15.5 * fs * metaScale * vScale * scale));
-            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, infoW, 1);
-            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
-          } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && (cfg.showItem !== false || cfg.showQty !== false)) {
-            itemsRendered = true;
-            const sz = Math.max(11, Math.round(19 * fs * qtyScale * vScale * scale));
-            const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const maxL = (isStacked || hMm <= 32) ? 1 : 2;
-            const lines = wrapFullLines(copy.itemsLine || '', font, infoW, maxL);
-            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-          } else if (fKey === 'due' && cfg.showDue !== false) {
-            const sz = Math.max(10, Math.round(14.5 * fs * metaScale * vScale * scale));
-            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, infoW, 1);
-            if (lines.length) blocks.push({ font, lh, lines, gapAfter: Math.round(1 * sizeRatio * scale) });
-          } else if (fKey === 'received' && cfg.showReceived !== false) {
-            const sz = Math.max(9, Math.round(12 * fs * metaScale * vScale * scale));
-            const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const lines = wrapFullLines(`Nhận: ${copy.createdShort || ''}`, font, infoW, 1);
-            if (lines.length) blocks.push({ font, lh, lines, gapAfter: 0 });
-          }
-        });
-
-        const totalContentH = blocks.reduce((acc, b, bi) => acc + (b.lines.length * b.lh) + (bi < blocks.length - 1 ? b.gapAfter : 0), 0);
+        function buildFullBlocks(effScale) {
+          const outBlocks = [];
+          let itemsRendered = false;
+          fieldOrder.forEach((fKey) => {
+            if (fKey === 'name') {
+              const sz = Math.max(13, Math.round(30 * fs * nameScale * effScale * scale));
+              const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const raw = order.customerName || 'Khách lẻ';
+              const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
+              const lh = Math.round(sz * 1.04);
+              const nameMaxL = isStacked ? 2 : 3;
+              const lines = wrapFullLines(txt, font, infoW, nameMaxL);
+              if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
+            } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
+              const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
+              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
+            } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && (cfg.showItem !== false || cfg.showQty !== false)) {
+              itemsRendered = true;
+              const sz = Math.max(11, Math.round(19 * fs * qtyScale * effScale * scale));
+              const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const maxL = (isStacked || hMm <= 32) ? 1 : 2;
+              const lines = wrapFullLines(copy.itemsLine || '', font, infoW, maxL);
+              if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+            } else if (fKey === 'due' && cfg.showDue !== false) {
+              const sz = Math.max(10, Math.round(14.5 * fs * metaScale * effScale * scale));
+              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1 * sizeRatio * scale) });
+            } else if (fKey === 'received' && cfg.showReceived !== false) {
+              const sz = Math.max(9, Math.round(12 * fs * metaScale * effScale * scale));
+              const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const lines = wrapFullLines(`Nhận: ${copy.createdShort || ''}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: 0 });
+            }
+          });
+          return outBlocks;
+        }
+        let blocks = buildFullBlocks(vScale);
+        let totalContentH = blocks.reduce((acc, b, bi) => acc + (b.lines.length * b.lh) + (bi < blocks.length - 1 ? b.gapAfter : 0), 0);
+        if (totalContentH > infoH && infoH > 20) {
+          const fitRatio = Math.max(0.72, (infoH - Math.round(2 * scale)) / totalContentH);
+          blocks = buildFullBlocks(vScale * fitRatio);
+          totalContentH = blocks.reduce((acc, b, bi) => acc + (b.lines.length * b.lh) + (bi < blocks.length - 1 ? b.gapAfter : 0), 0);
+        }
         let curY = infoY;
         if (infoValign === 'middle') curY = infoY + Math.max(0, Math.round((infoH - totalContentH) / 2));
         else if (infoValign === 'bottom') curY = infoY + Math.max(0, infoH - totalContentH);
