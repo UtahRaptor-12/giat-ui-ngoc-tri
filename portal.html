@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.7';
+      var BASE_VER = 'v9.0.8';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -990,7 +990,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.7</span>
+            <span id="app-version-badge" class="hidden">v9.0.8</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2995,13 +2995,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.7</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.8</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.7</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.0.8</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3362,7 +3362,8 @@
       <span class="block text-[11px] text-violet-200 mt-0.5">Chạm nút bên phải để mở bảng chia sẻ &amp; chọn app FlashLabel.</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" id="btn-ios-share-rescue" class="px-3.5 py-2 rounded-xl bg-white text-violet-900 hover:bg-violet-50 font-extrabold text-xs shadow-sm">Chia sẻ ngay</button>
+      <button type="button" id="btn-ios-share-rescue" class="px-3 py-2 rounded-xl bg-white text-violet-900 hover:bg-violet-50 font-extrabold text-xs shadow-sm">Chia sẻ FlashLabel</button>
+      <button type="button" id="btn-ios-open-pdf-direct" class="px-2.5 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white font-bold text-xs border border-violet-400/50">Mở PDF</button>
       <button type="button" id="btn-ios-share-rescue-close" class="w-8 h-8 rounded-xl bg-violet-800 hover:bg-violet-700 text-violet-200 font-bold flex items-center justify-center" title="Đóng">✕</button>
     </div>
   </div>
@@ -3762,7 +3763,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.7';
+      const APP_VERSION = 'v9.0.8';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -8523,7 +8524,7 @@
         // so iOS opens SFSafariViewController with FULL AirPrint support (blob: URLs fail across iOS PWA process boundary!)
         if (/^https?:$/i.test(window.location.protocol)) {
           const hashPart = encodePrintSheetHash(payload);
-          if (hashPart && hashPart.length < 32000) {
+          if (hashPart && hashPart.length < 120000) {
             const targetUrl = window.location.origin + window.location.pathname + hashPart;
             let opened = null;
             try { opened = window.open(targetUrl, '_blank', 'noopener'); } catch (_) {}
@@ -8736,7 +8737,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.7)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.8)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9116,6 +9117,7 @@
       let _isBtPrinting = false;
       let printQueue = Promise.resolve();
       let _pendingIosShareFile = null;
+      let _pendingIosShareBlobUrl = '';
       let _pendingIosShareTitle = '';
       let _lastModalLabelCount = 0;
 
@@ -9652,7 +9654,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.0.7: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.0.8: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -9792,7 +9794,7 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.0.7: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.0.8: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
         function buildFullBlocks(effScale) {
           const outBlocks = [];
@@ -10110,7 +10112,7 @@
           const p = pages[i];
           const wPt = (p.widthMm * 72 / 25.4).toFixed(2);
           const hPt = (p.heightMm * 72 / 25.4).toFixed(2);
-          const dataUrl = p.canvas.toDataURL('image/jpeg', 0.94);
+          const dataUrl = p.canvas.toDataURL('image/jpeg', 0.92);
           const b64 = dataUrl.split(',')[1] || '';
           const bin = atob(b64);
           const jpgBytes = new Uint8Array(bin.length);
@@ -10126,10 +10128,10 @@
           const contentId = addObj([
             `<< /Length ${contentBytes.length} >>\nstream\n`,
             contentBytes,
-            `endstream`
+            `\nendstream`
           ]);
           const pageId = addObj([
-            `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`
+            `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${wPt} ${hPt}] /CropBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`
           ]);
           pageIds.push(pageId);
         }
@@ -10166,36 +10168,48 @@
         const pdfBlob = buildExactMmPdfBlobFromCanvases(pages);
         const safeName = String(fileName || 'Tem-FlashLabel.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
         const pdfFile = new File([pdfBlob], safeName, { type: 'application/pdf' });
+        if (_pendingIosShareBlobUrl) {
+          try { URL.revokeObjectURL(_pendingIosShareBlobUrl); } catch (_) {}
+        }
+        _pendingIosShareBlobUrl = URL.createObjectURL(pdfBlob);
         _pendingIosShareFile = pdfFile;
         _pendingIosShareTitle = titleText || 'In tem FlashLabel A318 BT';
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
+
+        const isIOS = isAppleMobileDevice();
+        // v9.0.8: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
-          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
-            await navigator.share({
-              files: [pdfFile],
-              title: _pendingIosShareTitle
-            });
-            showToast(`Đã gửi ${pages.length} trang PDF chuẩn khổ sang ứng dụng FlashLabel!`, 'success');
+          const canShareFiles = typeof navigator.share === 'function' && (
+            typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
+          );
+          if (canShareFiles) {
+            await navigator.share(isIOS ? { files: [pdfFile] } : { files: [pdfFile], title: _pendingIosShareTitle });
+            showToast(`Đã gửi ${pages.length} trang PDF chuẩn ${pages[0].widthMm}×${pages[0].heightMm}mm sang ứng dụng FlashLabel!`, 'success');
             return true;
           }
         } catch (err) {
           if (err && err.name === 'AbortError') return false;
-          // On iOS Safari/PWA, if user-gesture expired (NotAllowedError), show instant 1-tap Share rescue banner
-          if (isAppleMobileDevice() && err && err.name === 'NotAllowedError') {
+          // On iPhone/iPad: ANY share failure (NotAllowedError, InvalidStateError, gesture timeout) -> show instant 1-tap rescue bar (NEVER silently fail on <a download>)
+          if (isIOS) {
             document.getElementById('ios-share-rescue-bar')?.classList.remove('hidden');
-            showToast('Bấm nút "Chia sẻ sang FlashLabel" màu tím để gửi file PDF ngay!', 'info');
+            showToast('Chạm nút "Chia sẻ FlashLabel" hoặc "Mở PDF" ở thanh màu tím bên dưới để in ngay!', 'info');
             return false;
           }
         }
-        // Fallback: download PDF directly
-        const url = URL.createObjectURL(pdfBlob);
+        if (isIOS) {
+          // iOS where navigator.canShare({files}) is unavailable: show rescue bar AND try opening PDF directly
+          document.getElementById('ios-share-rescue-bar')?.classList.remove('hidden');
+          try { window.open(_pendingIosShareBlobUrl, '_blank', 'noopener'); } catch (_) {}
+          showToast('Đã tạo file PDF 60×40mm — bấm "Chia sẻ FlashLabel" hoặc "Mở PDF" ở thanh màu tím để in!', 'info');
+          return true;
+        }
+        // Desktop / Android fallback: download PDF directly
         const a = document.createElement('a');
-        a.href = url;
+        a.href = _pendingIosShareBlobUrl;
         a.download = safeName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
         showToast(`Đã tải file PDF (${pages.length} trang đúng khổ ${pages[0].widthMm}×${pages[0].heightMm}mm) — mở bằng app FlashLabel để in!`, 'success');
         return true;
       }
@@ -13911,13 +13925,35 @@
           if (!_pendingIosShareFile) return;
           try {
             if (navigator.share) {
-              await navigator.share({ files: [_pendingIosShareFile], title: _pendingIosShareTitle || 'In tem FlashLabel' });
+              await navigator.share(isAppleMobileDevice()
+                ? { files: [_pendingIosShareFile] }
+                : { files: [_pendingIosShareFile], title: _pendingIosShareTitle || 'In tem FlashLabel' });
               document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
               showToast('Đã gửi PDF sang ứng dụng FlashLabel!', 'success');
+              return;
             }
           } catch (err) {
-            if (err && err.name !== 'AbortError') showToast('Không thể mở bảng chia sẻ: ' + (err.message || ''), 'error');
+            if (err && err.name === 'AbortError') return;
           }
+          // If iOS still blocks Web Share, open PDF directly in new tab so user can tap Share -> FlashLabel
+          if (_pendingIosShareBlobUrl) {
+            window.open(_pendingIosShareBlobUrl, '_blank', 'noopener');
+            showToast('Đang mở file PDF — chạm biểu tượng Chia sẻ (↑) rồi chọn app FlashLabel để in!', 'info');
+          }
+        });
+        document.getElementById('btn-ios-open-pdf-direct')?.addEventListener('click', () => {
+          if (!_pendingIosShareBlobUrl) return;
+          const opened = window.open(_pendingIosShareBlobUrl, '_blank', 'noopener');
+          if (!opened) {
+            const a = document.createElement('a');
+            a.href = _pendingIosShareBlobUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
+          showToast('Trong trang PDF vừa mở, chạm nút Chia sẻ (↑) → chọn FlashLabel để in!', 'info');
         });
         // Persist density & gap immediately on change so Test Print uses them right away
         document.getElementById('set-bt-density')?.addEventListener('change', e => {
