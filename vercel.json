@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(|index.html|sw.js|manifest.json|version.json|shop-sync.json)",
+      "source": "/(|index.html|portal.html|sw.js|manifest.json|manifest-admin.json|version.json|shop-sync.json)",
       "headers": [
         {
           "key": "Cache-Control",

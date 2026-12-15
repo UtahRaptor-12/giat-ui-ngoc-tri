@@ -2,6 +2,8 @@
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
+/portal.html
+  Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 /version.json
@@ -9,6 +11,8 @@
 /shop-sync.json
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 /manifest.json
+  Cache-Control: no-cache, no-store, must-revalidate, max-age=0
+/manifest-admin.json
   Cache-Control: no-cache, no-store, must-revalidate, max-age=0
 /icons/*
   Cache-Control: public, max-age=604800

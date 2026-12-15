@@ -1,9 +1,11 @@
-/* Service Worker - Tiệm giặt ủi Ngọc Trí v8.8.19 (iPhone, iPad & Windows PWA — Bulletproof Safe Update) */
-const CACHE_NAME = 'ngoctri-pwa-v8.8.19';
+/* Service Worker - Tiệm giặt ủi Ngọc Trí v9.0.0 (EduToolsVTS Auto-Loader + Dual PWA) */
+const CACHE_NAME = 'ngoctri-pwa-v9.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './portal.html',
   './manifest.json',
+  './manifest-admin.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

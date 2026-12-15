@@ -1,0 +1,67 @@
+{
+  "id": "./?mode=admin",
+  "name": "Giặt Ủi Ngọc Trí — Quản Trị (Admin)",
+  "short_name": "Giặt Ủi Admin",
+  "description": "Ứng dụng Quản trị riêng cho Chủ tiệm giặt ủi Ngọc Trí — Quản lý doanh thu, nhân viên, kho lưu trữ & cập nhật hệ thống Auto-Loader.",
+  "start_url": "./?mode=admin",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "vi",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cổng Quản Trị Admin",
+      "short_name": "Admin",
+      "url": "./?mode=admin",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Chế độ An toàn (Safe Mode)",
+      "short_name": "Safe Mode",
+      "url": "./?mode=admin&safe=1",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
