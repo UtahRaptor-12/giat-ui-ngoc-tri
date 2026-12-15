@@ -1,4 +1,6 @@
 {
-  "version": "v8.8.16",
-  "build": 8816
+  "version": "8.8.19",
+  "build": 8819,
+  "releasedAt": "2026-12-14",
+  "notes": "Sửa lỗi ẩn chuyên sâu: giữ nguyên cử chỉ chạm iOS/Chrome khi tự động in 1-chạm sau tạo đơn, đưa thanh tiến trình Bluetooth & nút chia sẻ FlashLabel dự phòng ra toàn cục, đồng bộ 1-chạm cho thẻ Kanban & Modal In thêm tem, tải VietQR 0ms không mất cử chỉ iOS, xóa selectedOrderId cũ khi đơn đã lưu trữ."
 }

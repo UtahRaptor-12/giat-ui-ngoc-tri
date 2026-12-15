@@ -49,7 +49,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v8.8.16';
+      var BASE_VER = 'v8.8.19';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -596,7 +596,7 @@
   <!-- PRINT AREA -->
   <div id="print-area"></div>
 
-  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.16: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
+  <!-- DEDICATED IOS/IPADOS SAFARI PRINT SHEET SCREEN (v8.8.19: Hoạt động 100% khi mở từ PWA Màn hình chính iPhone/iPad) -->
   <div id="ios-print-sheet-screen" class="hidden min-h-screen bg-slate-100 pb-10">
     <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2">
       <div class="min-w-0">
@@ -611,7 +611,7 @@
     <div id="ios-print-sheet-preview" class="no-print p-4 flex flex-col items-center gap-3"></div>
   </div>
 
-  <!-- SAFE UPDATE BANNER (v8.8.16: Không tự reload khi nhân viên đang nhập đơn dở) -->
+  <!-- SAFE UPDATE BANNER (v8.8.19: Không tự reload khi nhân viên đang nhập đơn dở) -->
   <div id="safe-update-banner" class="hidden no-print fixed top-3 left-1/2 -translate-x-1/2 z-[95] w-[94%] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/50 px-4 py-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
       <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
@@ -944,7 +944,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v8.8.16</span>
+            <span id="app-version-badge" class="hidden">v8.8.19</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -1636,7 +1636,7 @@
 
                   <div class="sm:col-span-6 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-200">
                     <div id="vietqr-img-wrap" class="w-48 h-48 sm:w-52 sm:h-52 bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center overflow-hidden shadow-2xs">
-                      <img id="dt-vietqr-img" src="" alt="VietQR" class="max-w-full max-h-full object-contain hidden" />
+                      <img id="dt-vietqr-img" src="" alt="VietQR" crossorigin="anonymous" class="max-w-full max-h-full object-contain hidden" />
                       <div id="dt-vietqr-fallback" class="text-center p-3">
                         <i data-lucide="qr-code" class="w-10 h-10 text-slate-300 mx-auto mb-1.5"></i>
                         <p class="text-xs text-slate-500">Nhập số tiền để hiện VietQR</p>
@@ -1648,7 +1648,15 @@
                 <div class="pt-3 ticket-divider flex flex-wrap gap-2">
                   <button type="button" id="btn-print-delivery-ticket" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>In Phiếu Giao Đồ</span>
+                    <span id="btn-print-delivery-ticket-text">In Phiếu Giao Đồ</span>
+                  </button>
+                  <button type="button" id="btn-receipt-flashlabel-pdf" class="py-3 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all" title="Xuất PDF khổ nhiệt 80/58mm để in qua App FlashLabel (iPhone/iPad/Android)">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>PDF</span>
+                  </button>
+                  <button type="button" id="btn-receipt-bt-tspl" class="py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all" title="In phiếu trực tiếp Bluetooth ra máy FlashLabel A318 BT">
+                    <i data-lucide="bluetooth" class="w-3.5 h-3.5"></i>
+                    <span>A318 BT</span>
                   </button>
                   <button type="button" id="btn-reprint-60x40" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm flex items-center justify-center gap-1.5 transition-all">
                     <i data-lucide="tags" class="w-4 h-4"></i>
@@ -2606,7 +2614,53 @@
                       <button type="button" data-label-preset="60x40" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[11px] font-bold">60×40mm</button>
                       <button type="button" data-label-preset="50x30" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">50×30mm</button>
                       <button type="button" data-label-preset="70x50" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">70×50mm</button>
+                      <button type="button" data-label-preset="75x50" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">75×50mm</button>
                       <button type="button" data-label-preset="80x50" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">80×50mm</button>
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-violet-50/80 border border-violet-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 text-xs font-extrabold text-violet-900">
+                        <i data-lucide="bluetooth" class="w-4 h-4 text-violet-600"></i>
+                        <span>Máy in nhiệt FlashLabel A318 BT (203 DPI • 3 inch / 80mm)</span>
+                      </div>
+                      <span id="bt-printer-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Chưa kết nối BT</span>
+                    </div>
+                    <p class="text-[11px] text-violet-800 leading-relaxed">
+                      • <strong>iPhone / iPad:</strong> Chọn mặc định <strong>FlashLabel (PDF)</strong> — 1 chạm chia sẻ thẳng sang app <strong>FlashLabel / FlashLabel Pro</strong>.<br/>
+                      • <strong>Android / Windows (Chrome/Edge):</strong> Chọn <strong>A318 BT</strong> để in thẳng không dây qua Bluetooth, hoặc <strong>Trình duyệt / USB</strong> khi cắm cáp.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <label class="text-[11px] font-bold text-violet-900 flex items-center gap-1">
+                        Kiểu in máy này:
+                        <select id="set-device-print-mode" class="h-8 px-2 rounded-lg border border-violet-300 bg-white text-xs font-bold">
+                          <option value="auto">Tự động thông minh</option>
+                          <option value="flashlabel">FlashLabel (PDF)</option>
+                          <option value="bt">A318 BT (Bluetooth)</option>
+                          <option value="browser">Trình duyệt / USB</option>
+                        </select>
+                      </label>
+                      <label class="text-[11px] font-bold text-violet-900 flex items-center gap-1">
+                        Độ đậm:
+                        <select id="set-bt-density" class="h-8 px-2 rounded-lg border border-violet-300 bg-white text-xs font-bold">
+                          <option value="8">Nhẹ (8)</option>
+                          <option value="10" selected>Chuẩn (10)</option>
+                          <option value="12">Đậm (12)</option>
+                          <option value="14">Rất đậm (14)</option>
+                        </select>
+                      </label>
+                      <label class="text-[11px] font-bold text-violet-900 flex items-center gap-1">
+                        Khe tem (GAP):
+                        <select id="set-bt-gap" class="h-8 px-2 rounded-lg border border-violet-300 bg-white text-xs font-bold">
+                          <option value="2" selected>2 mm (Chuẩn)</option>
+                          <option value="3">3 mm</option>
+                          <option value="0">0 mm (Giấy liên tục)</option>
+                        </select>
+                      </label>
+                      <button type="button" id="btn-test-bt-a318" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
+                        <i data-lucide="bluetooth" class="w-3.5 h-3.5"></i>
+                        <span>Kết nối &amp; In thử A318 BT</span>
+                      </button>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2701,13 +2755,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.16</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v8.8.19</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v8.8.16</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v8.8.19</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -2999,18 +3053,56 @@
     </div>
   </div>
 
+  <!-- Global Floating Print Progress & iOS FlashLabel Share Rescue (works from any screen/modal) -->
+  <div id="print-progress-bar" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[85] w-[92vw] max-w-md px-4 py-3 rounded-2xl bg-slate-900/95 text-white shadow-2xl border border-blue-400/40 flex items-center justify-between gap-3 text-xs font-bold backdrop-blur-sm">
+    <span id="print-progress-text" class="truncate">Đang chuẩn bị in...</span>
+    <div class="w-24 h-2 rounded-full bg-slate-700 overflow-hidden shrink-0">
+      <div id="print-progress-fill" class="h-full bg-blue-400 transition-all duration-200" style="width: 15%"></div>
+    </div>
+  </div>
+  <div id="ios-share-rescue-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] w-[94vw] max-w-md px-4 py-3 rounded-2xl bg-violet-900 text-white shadow-2xl border border-violet-400/50 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+    <div class="flex-1 min-w-[170px]">
+      <strong class="font-extrabold text-sm block">File PDF đã sẵn sàng cho FlashLabel!</strong>
+      <span class="block text-[11px] text-violet-200 mt-0.5">Chạm nút bên phải để mở bảng chia sẻ &amp; chọn app FlashLabel.</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-ios-share-rescue" class="px-3.5 py-2 rounded-xl bg-white text-violet-900 hover:bg-violet-50 font-extrabold text-xs shadow-sm">Chia sẻ ngay</button>
+      <button type="button" id="btn-ios-share-rescue-close" class="w-8 h-8 rounded-xl bg-violet-800 hover:bg-violet-700 text-violet-200 font-bold flex items-center justify-center" title="Đóng">✕</button>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: BẢNG IN TEM 60x40mm ==================== -->
   <div id="modal-print-labels" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="sm:hidden ios-sheet-handle"></div>
-      <div class="px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-slate-900 text-base sm:text-lg">Bảng In Tem Dán Đồ (60×40mm)</h3>
-          <p id="modal-print-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+      <div class="px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="modal-print-title" class="font-bold text-slate-900 text-base sm:text-lg truncate">Bảng In Tem Dán Đồ (60×40mm)</h3>
+          <p id="modal-print-subtitle" class="text-xs text-slate-500 mt-0.5 truncate"></p>
         </div>
-        <button type="button" id="btn-close-print-modal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-modal-bt-quick-status" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 flex items-center gap-1" title="Bấm để kết nối nhanh máy in FlashLabel A318 BT">
+            <i data-lucide="bluetooth" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span id="modal-bt-status-text">A318 BT</span>
+          </button>
+          <button type="button" id="btn-close-print-modal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh chọn nhanh kiểu in 1-chạm -->
+      <div class="px-4 py-2.5 bg-slate-100/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-500 mr-0.5">Kiểu in:</span>
+          <button type="button" data-quick-print-mode="flashlabel" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">FlashLabel PDF</button>
+          <button type="button" data-quick-print-mode="bt" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">A318 BT</button>
+          <button type="button" data-quick-print-mode="browser" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">Trình duyệt / USB</button>
+        </div>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-slate-700 select-none" title="Khi bật, bấm nút In ở thẻ đơn hoặc vừa tạo đơn xong sẽ gửi lệnh in thẳng luôn">
+          <input id="chk-quick-print-1tap" type="checkbox" class="w-3.5 h-3.5 accent-violet-600 rounded" />
+          <span>⚡ In thẳng 1 chạm</span>
+        </label>
       </div>
 
       <div id="modal-labels-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 justify-items-center"></div>
@@ -3026,12 +3118,15 @@
         </div>
       </div>
 
-      <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2.5">
-        <button type="button" id="btn-trigger-print-60x40" class="flex-1 py-3 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+      <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2">
+        <button type="button" id="btn-smart-primary-print" class="flex-1 min-w-[210px] py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span id="btn-trigger-print-text">In tất cả tem ngay</span>
         </button>
-        <button type="button" id="btn-modal-open-extra-labels" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center gap-1.5">
+        <button type="button" id="btn-trigger-print-60x40" class="hidden" aria-hidden="true"></button>
+        <button type="button" id="btn-print-flashlabel-pdf" class="hidden" aria-hidden="true"></button>
+        <button type="button" id="btn-print-bt-tspl" class="hidden" aria-hidden="true"></button>
+        <button type="button" id="btn-modal-open-extra-labels" class="py-3 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center gap-1.5">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>In thêm tem</span>
         </button>
@@ -3148,14 +3243,24 @@
         </div>
       </div>
 
-      <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap gap-2.5">
-        <button type="button" id="btn-execute-extra-print" class="flex-1 py-3 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span id="btn-execute-extra-print-text">In thêm 1 tem ngay</span>
-        </button>
-        <button type="button" id="btn-extra-open-full-modal" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5">
-          <span>Xem đủ bộ tem</span>
-        </button>
+      <div class="p-4 border-t border-slate-200 bg-white space-y-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-500">Kiểu in:</span>
+          <button type="button" data-quick-print-mode="flashlabel" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">FlashLabel PDF</button>
+          <button type="button" data-quick-print-mode="bt" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">A318 BT</button>
+          <button type="button" data-quick-print-mode="browser" class="quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all">Trình duyệt / USB</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-execute-extra-print" class="flex-1 min-w-[180px] py-3.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span id="btn-execute-extra-print-text">In thêm 1 tem ngay</span>
+          </button>
+          <button type="button" id="btn-extra-print-flashlabel-pdf" class="hidden" aria-hidden="true"></button>
+          <button type="button" id="btn-extra-print-bt-tspl" class="hidden" aria-hidden="true"></button>
+          <button type="button" id="btn-extra-open-full-modal" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center gap-1.5">
+            <span>Xem đủ bộ tem</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -3350,7 +3455,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v8.8.16';
+      const APP_VERSION = 'v8.8.19';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -7391,11 +7496,14 @@
         const itemsSummary = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0).map(k => `${k}×${safeItems[k]}`).join(', ');
         document.getElementById('print-fallback-bar')?.classList.add('hidden');
 
+        const _tplSz = getLabelTemplateConfig();
+        const modalTitleEl = document.getElementById('modal-print-title');
+        if (modalTitleEl) modalTitleEl.textContent = `Bảng In Tem Dán Đồ (${_tplSz.widthMm}×${_tplSz.heightMm}mm)`;
         document.getElementById('modal-print-subtitle').textContent =
           `${order.customerName} (${order.id}) • Tổng ${totalPrintCount} tem (${itemCount} dán đồ + 2 lưu sổ & khách)`;
-        const _tplSz = getLabelTemplateConfig();
-        document.getElementById('btn-trigger-print-text').textContent = `In ngay ${totalPrintCount} tem (${_tplSz.widthMm}×${_tplSz.heightMm}mm)`;
-        document.getElementById('btn-modal-go-deliver').classList.toggle('hidden', !canDeliver());
+        document.getElementById('btn-modal-go-deliver').classList.toggle('hidden', !canDeliver() || order.status === 'delivered');
+        document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
+        syncSmartPrintUI(totalPrintCount);
 
         const grid = document.getElementById('modal-labels-grid');
         grid.innerHTML = '';
@@ -7793,7 +7901,12 @@
           // Trên iPhone/iPad Safari: nếu Safari im lặng không mở hộp thoại sau 650ms, CHỈ hiện thanh nút dự phòng (tuyệt đối KHÔNG gọi in lần 2!)
           if (isIOS && fallbackBar) {
             setTimeout(() => {
-              if (!printDialogSeen) fallbackBar.classList.remove('hidden');
+              if (!printDialogSeen) {
+                fallbackBar.classList.remove('hidden');
+                if (fallbackBarId === 'print-fallback-bar') {
+                  document.getElementById('modal-print-labels')?.classList.remove('hidden');
+                }
+              }
             }, 650);
           }
         };
@@ -7988,14 +8101,19 @@
 
         const badgeEl = document.getElementById('extra-preview-count-badge');
         if (badgeEl) badgeEl.textContent = `${totalPrintCount} tem (${cfg.widthMm}×${cfg.heightMm}mm)`;
+        const _extraMode = getEffectivePrintMode();
+        const _extraMeta = getPrintModeMeta(_extraMode);
         const btnTextEl = document.getElementById('btn-execute-extra-print-text');
         if (btnTextEl) {
           btnTextEl.textContent = totalPrintCount > 0
-            ? `In thêm ${totalPrintCount} tem ngay (${cfg.widthMm}×${cfg.heightMm}mm)`
+            ? `In thêm ${totalPrintCount} tem (${cfg.widthMm}×${cfg.heightMm}mm) • ${_extraMeta.short}`
             : 'Chọn ít nhất 1 tem để in';
         }
         const execBtn = document.getElementById('btn-execute-extra-print');
-        if (execBtn) execBtn.disabled = totalPrintCount <= 0;
+        if (execBtn) {
+          execBtn.disabled = totalPrintCount <= 0;
+          execBtn.className = `flex-1 min-w-[180px] py-3.5 px-4 rounded-xl ${_extraMeta.extraCls} active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50`;
+        }
 
         // Build preview cards
         const grid = document.getElementById('extra-labels-preview-grid');
@@ -8198,6 +8316,1046 @@
           title: `In thêm tem ${order.customerName || order.id} (${order.id})`,
           fallbackBarId: 'extra-print-fallback-bar'
         });
+      }
+
+
+      // ============================================================
+      // 11B. FLASHLABEL A318 BT THERMAL PRINTER ENGINE + SMART 1-TAP PRINT (v8.8.19)
+      // ============================================================
+      const A318_DOTS_PER_MM = 8; // 203 DPI (FlashLabel A318 / A318 BT standard)
+      const STORAGE_KEY_DEVICE_PRINT_MODE = 'giatui_pro_device_print_mode_v1';
+      const STORAGE_KEY_QUICK_PRINT_1TAP = 'giatui_pro_quick_print_1tap_v1';
+      const A318_BLE_SERVICE_UUIDS = [
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        '0000ffe0-0000-1000-8000-00805f9b34fb',
+        '0000ae30-0000-1000-8000-00805f9b34fb',
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+        '0000fff0-0000-1000-8000-00805f9b34fb',
+        'bef8d6c9-9c21-4c9e-b632-bd58c1009f9f'
+      ];
+      const A318_PREFERRED_CHAR_PREFIXES = [
+        '00002af1', '0000ff02', '0000ffe1', '0000ae01', '49535343-8841', 'bef8d6c9'
+      ];
+      let _btPrinterDevice = null;
+      let _btPrinterChar = null;
+      let _btDisconnectBoundDevice = null;
+      let _isBtPrinting = false;
+      let printQueue = Promise.resolve();
+      let _pendingIosShareFile = null;
+      let _pendingIosShareTitle = '';
+      let _lastModalLabelCount = 0;
+
+      function isAppleMobileDevice() {
+        const ua = navigator.userAgent || '';
+        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function getSavedDevicePrintMode() {
+        try {
+          const v = localStorage.getItem(STORAGE_KEY_DEVICE_PRINT_MODE);
+          if (['auto', 'flashlabel', 'bt', 'browser'].includes(v)) return v;
+        } catch (_) {}
+        return 'auto';
+      }
+
+      function getEffectivePrintMode() {
+        const saved = getSavedDevicePrintMode();
+        if (saved !== 'auto') return saved;
+        if (isAppleMobileDevice()) return 'flashlabel';
+        if (navigator.bluetooth) return 'bt';
+        return 'browser';
+      }
+
+      function setSavedDevicePrintMode(mode) {
+        const valid = ['auto', 'flashlabel', 'bt', 'browser'].includes(mode) ? mode : 'auto';
+        try { localStorage.setItem(STORAGE_KEY_DEVICE_PRINT_MODE, valid); } catch (_) {}
+        const sel = document.getElementById('set-device-print-mode');
+        if (sel) sel.value = valid;
+        syncSmartPrintUI(_lastModalLabelCount);
+      }
+
+      function isQuickPrint1TapEnabled() {
+        try { return localStorage.getItem(STORAGE_KEY_QUICK_PRINT_1TAP) === '1'; } catch (_) { return false; }
+      }
+
+      function setQuickPrint1TapEnabled(enabled) {
+        try { localStorage.setItem(STORAGE_KEY_QUICK_PRINT_1TAP, enabled ? '1' : '0'); } catch (_) {}
+        const chk = document.getElementById('chk-quick-print-1tap');
+        if (chk) chk.checked = Boolean(enabled);
+      }
+
+      function getPrintModeMeta(mode) {
+        if (mode === 'flashlabel') return { short: 'FlashLabel PDF', btnCls: 'bg-violet-600 hover:bg-violet-700', extraCls: 'bg-violet-600 hover:bg-violet-700' };
+        if (mode === 'bt') return { short: 'A318 BT', btnCls: 'bg-blue-600 hover:bg-blue-700', extraCls: 'bg-blue-600 hover:bg-blue-700' };
+        return { short: 'Trình duyệt / USB', btnCls: 'bg-sky-600 hover:bg-sky-700', extraCls: 'bg-amber-600 hover:bg-amber-700' };
+      }
+
+      function syncSmartPrintUI(totalLabelCount) {
+        if (typeof totalLabelCount === 'number' && totalLabelCount > 0) _lastModalLabelCount = totalLabelCount;
+        const mode = getEffectivePrintMode();
+        const meta = getPrintModeMeta(mode);
+        const cfg = getLabelTemplateConfig();
+        const count = _lastModalLabelCount || 0;
+
+        // Highlight quick-print mode pills across all modals
+        document.querySelectorAll('.quick-print-mode-pill').forEach(btn => {
+          const active = btn.dataset.quickPrintMode === mode;
+          btn.className = 'quick-print-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ' + (
+            active
+              ? (mode === 'flashlabel' ? 'bg-violet-600 text-white border-violet-600 shadow-2xs'
+                : mode === 'bt' ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                : 'bg-sky-600 text-white border-sky-600 shadow-2xs')
+              : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+          );
+        });
+
+        // Update primary button in #modal-print-labels
+        const primBtn = document.getElementById('btn-smart-primary-print');
+        const primTxt = document.getElementById('btn-trigger-print-text');
+        if (primBtn) {
+          primBtn.className = `flex-1 min-w-[210px] py-3.5 px-4 rounded-xl ${meta.btnCls} active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition-all`;
+        }
+        if (primTxt) {
+          primTxt.textContent = count > 0
+            ? `In ngay ${count} tem (${cfg.widthMm}×${cfg.heightMm}mm) • ${meta.short}`
+            : `In tem ngay • ${meta.short}`;
+        }
+
+        // Update Delivery Receipt primary button label
+        const recTxt = document.getElementById('btn-print-delivery-ticket-text');
+        if (recTxt) {
+          recTxt.textContent = mode === 'browser' ? 'In Phiếu Giao Đồ' : `In Phiếu • ${meta.short}`;
+        }
+
+        // Update Extra Labels primary button if Extra modal is currently open
+        const extraModalEl = document.getElementById('modal-extra-labels');
+        if (extraModalEl && !extraModalEl.classList.contains('hidden') && typeof renderExtraLabelsControlsAndPreview === 'function') {
+          renderExtraLabelsControlsAndPreview();
+        }
+
+        // Sync Settings dropdown & 1-tap checkbox
+        const sel = document.getElementById('set-device-print-mode');
+        if (sel) sel.value = getSavedDevicePrintMode();
+        const chk = document.getElementById('chk-quick-print-1tap');
+        if (chk) chk.checked = isQuickPrint1TapEnabled();
+      }
+
+      function setPrintProgressUI(active, text, pct = 20) {
+        const bar = document.getElementById('print-progress-bar');
+        const txt = document.getElementById('print-progress-text');
+        const fill = document.getElementById('print-progress-fill');
+        if (!bar) return;
+        bar.classList.toggle('hidden', !active);
+        if (txt && text) txt.textContent = text;
+        if (fill) fill.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+      }
+
+      function updateBtPrinterStatusUI(connected, name) {
+        const badge = document.getElementById('bt-printer-status-badge');
+        const modalTxt = document.getElementById('modal-bt-status-text');
+        const modalBtn = document.getElementById('btn-modal-bt-quick-status');
+        if (badge) {
+          if (connected) {
+            badge.textContent = '✓ Đã nối: ' + (name || 'A318 BT');
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          } else {
+            badge.textContent = 'Chưa kết nối BT';
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700';
+          }
+        }
+        if (modalTxt) {
+          modalTxt.textContent = connected ? ('✓ ' + (name || 'A318 BT')) : (isAppleMobileDevice() ? 'Dùng FlashLabel' : 'Nối A318 BT');
+        }
+        if (modalBtn) {
+          modalBtn.className = connected
+            ? 'px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 flex items-center gap-1'
+            : 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 flex items-center gap-1';
+        }
+      }
+
+      function getA318PrinterOptions() {
+        const tpl = (settings && settings.labelTemplates) || {};
+        const densEl = document.getElementById('set-bt-density');
+        const gapEl = document.getElementById('set-bt-gap');
+        const rawDensity = tpl.btDensity !== undefined ? tpl.btDensity : (densEl ? densEl.value : 10);
+        const rawGap = tpl.btGapMm !== undefined ? tpl.btGapMm : (gapEl ? gapEl.value : 2);
+        const density = Number(rawDensity);
+        const gapMm = Number(rawGap);
+        return {
+          density: Number.isFinite(density) ? Math.min(15, Math.max(1, density)) : 10,
+          gapMm: Number.isFinite(gapMm) ? Math.min(10, Math.max(0, gapMm)) : 2
+        };
+      }
+
+      function drawQrMatrixOnCanvas(ctx, qrText, x, y, sizePx) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, sizePx, sizePx);
+        if (typeof QRCode === 'undefined') return;
+        const tmp = document.createElement('div');
+        let qrInst = null;
+        try {
+          qrInst = new QRCode(tmp, { text: qrText, width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+        } catch (e) {
+          try {
+            qrInst = new QRCode(tmp, { text: String(qrText || '').slice(0, 140), width: 128, height: 128, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          } catch (_) { return; }
+        }
+        const model = qrInst && qrInst._oQRCode;
+        if (!model || typeof model.getModuleCount !== 'function') return;
+        const count = model.getModuleCount();
+        const quiet = 1;
+        const cell = sizePx / (count + quiet * 2);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (model.isDark(r, c)) {
+              const rx = Math.floor(x + (c + quiet) * cell);
+              const ry = Math.floor(y + (r + quiet) * cell);
+              const rw = Math.ceil((c + quiet + 1) * cell) - Math.floor((c + quiet) * cell);
+              const rh = Math.ceil((r + quiet + 1) * cell) - Math.floor((r + quiet) * cell);
+              ctx.fillRect(rx, ry, Math.max(1, rw), Math.max(1, rh));
+            }
+          }
+        }
+      }
+
+      function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2) {
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return y;
+        let line = '';
+        let linesDrawn = 0;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? (line + ' ' + words[i]) : words[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            linesDrawn++;
+            if (linesDrawn >= maxLines) {
+              let ell = line;
+              while (ell.length > 2 && ctx.measureText(ell + '…').width > maxWidth) ell = ell.slice(0, -1);
+              ctx.fillText(ell + '…', x, y);
+              return y + lineHeight;
+            }
+            ctx.fillText(line, x, y);
+            y += lineHeight;
+            line = words[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          if (ctx.measureText(line).width > maxWidth) {
+            let ell = line;
+            while (ell.length > 2 && ctx.measureText(ell + '…').width > maxWidth) ell = ell.slice(0, -1);
+            ctx.fillText(ell + '…', x, y);
+          } else {
+            ctx.fillText(line, x, y);
+          }
+          y += lineHeight;
+        }
+        return y;
+      }
+
+      function renderItemLabelCanvas203(order, entry, idx, itemCount, qrPayload, cfg, scale = 1) {
+        const wMm = Math.min(80, Math.max(35, Number(cfg.widthMm) || 60));
+        const hMm = Math.min(100, Math.max(25, Number(cfg.heightMm) || 40));
+        const wPx = Math.round(wMm * A318_DOTS_PER_MM * scale);
+        const hPx = Math.round(hMm * A318_DOTS_PER_MM * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = wPx;
+        canvas.height = hPx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, wPx, hPx);
+
+        // Proportional layout scale for 50x30mm .. 80x50mm so text never overlaps or shrinks
+        const sizeRatio = Math.min(wMm / 60, hMm / 40);
+        const fs = Math.min(1.3, Math.max(0.72, (Number(cfg.fontScale) || 1) * sizeRatio));
+        const pad = Math.round(12 * sizeRatio * scale);
+        if (cfg.showBorder) {
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = Math.max(2, Math.round(2 * scale));
+          ctx.strokeRect(Math.round(4 * scale), Math.round(4 * scale), wPx - Math.round(8 * scale), hPx - Math.round(8 * scale));
+        }
+
+        const qrSize = Math.round(Math.min(hPx - pad * 2, wPx * 0.36));
+        const qrX = wPx - pad - qrSize;
+        const qrY = Math.round((hPx - qrSize) / 2);
+        drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
+
+        const textMaxW = Math.max(40, qrX - pad - Math.round(8 * scale));
+        const recvSize = Math.max(10, Math.round(14 * fs * scale));
+        const maxBodyBottom = hPx - pad - recvSize - Math.round(4 * scale);
+
+        ctx.fillStyle = '#000000';
+        ctx.textBaseline = 'top';
+        let y = pad;
+
+        const nameSize = Math.max(14, Math.round(27 * fs * scale));
+        ctx.font = `800 ${nameSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nameSize * 1.12), hMm <= 32 ? 1 : 2);
+        y += Math.round(3 * sizeRatio * scale);
+
+        const itemSize = Math.max(12, Math.round(21 * fs * scale));
+        ctx.font = `700 ${itemSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const itemLine = entry.customTitle || `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
+        y = drawWrappedCanvasText(ctx, itemLine, pad, y, textMaxW, Math.round(itemSize * 1.14), hMm <= 32 ? 1 : 2);
+        y += Math.round(3 * sizeRatio * scale);
+
+        const qtySize = Math.max(11, Math.round(19 * fs * scale));
+        ctx.font = `800 ${qtySize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const qtyLine = entry.customQtyLine || `SL: ${itemCount} (Tem ${idx + 1}/${itemCount})`;
+        y = drawWrappedCanvasText(ctx, qtyLine, pad, y, textMaxW, Math.round(qtySize * 1.15), 1);
+        y += Math.round(2 * sizeRatio * scale);
+
+        const dueSize = Math.max(11, Math.round(17 * fs * scale));
+        ctx.font = `700 ${dueSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const dueMaxLines = (maxBodyBottom - y) >= (dueSize * 2.1) ? 2 : 1;
+        if (y + dueSize <= maxBodyBottom + Math.round(4 * scale)) {
+          y = drawWrappedCanvasText(ctx, `Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, pad, y, textMaxW, Math.round(dueSize * 1.15), dueMaxLines);
+        }
+
+        ctx.font = `600 ${recvSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const recvY = Math.max(y + Math.round(2 * scale), hPx - pad - recvSize);
+        if (recvY + recvSize <= hPx - Math.round(2 * scale)) {
+          drawWrappedCanvasText(ctx, `Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, pad, Math.min(recvY, hPx - pad - recvSize), textMaxW, Math.round(recvSize * 1.1), 1);
+        }
+
+        return { canvas, widthMm: wMm, heightMm: hMm };
+      }
+
+      function renderFullCopyLabelCanvas203(order, copy, qrPayload, cfg, scale = 1, tagSuffix = '') {
+        const wMm = Math.min(80, Math.max(35, Number(cfg.widthMm) || 60));
+        const hMm = Math.min(100, Math.max(25, Number(cfg.heightMm) || 40));
+        const wPx = Math.round(wMm * A318_DOTS_PER_MM * scale);
+        const hPx = Math.round(hMm * A318_DOTS_PER_MM * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = wPx;
+        canvas.height = hPx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, wPx, hPx);
+
+        const sizeRatio = Math.min(wMm / 60, hMm / 40);
+        const fs = Math.min(1.25, Math.max(0.72, (Number(cfg.fontScale) || 1) * sizeRatio));
+        const pad = Math.round(10 * sizeRatio * scale);
+        if (cfg.showBorder) {
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = Math.max(2, Math.round(2 * scale));
+          ctx.strokeRect(Math.round(4 * scale), Math.round(4 * scale), wPx - Math.round(8 * scale), hPx - Math.round(8 * scale));
+        }
+
+        // Header bar
+        const hdrH = Math.round(28 * sizeRatio * scale);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(pad, pad, wPx - pad * 2, hdrH);
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${Math.max(10, Math.round(15 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const tagTxt = tagSuffix ? `${copy.tag} (${tagSuffix})` : copy.tag;
+        ctx.fillText(tagTxt, pad + Math.round(6 * scale), pad + hdrH / 2);
+        const idW = ctx.measureText(order.id || '').width;
+        ctx.fillText(order.id || '', wPx - pad - Math.round(6 * scale) - idW, pad + hdrH / 2);
+
+        const bodyTop = pad + hdrH + Math.round(6 * sizeRatio * scale);
+        const footerH = Math.round(20 * sizeRatio * scale);
+        const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
+        const bodyH = Math.max(40, bodyBottom - bodyTop);
+        const qrSize = Math.round(Math.min(bodyH - Math.round(14 * sizeRatio * scale), wPx * 0.34));
+        const qrX = wPx - pad - qrSize;
+        const qrY = bodyTop;
+        drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
+
+        ctx.fillStyle = '#000000';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 ${Math.max(9, Math.round(11 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const capW = ctx.measureText(copy.caption || '').width;
+        ctx.fillText(copy.caption || '', qrX + Math.max(0, Math.round((qrSize - capW) / 2)), qrY + qrSize + Math.round(2 * scale));
+
+        const textMaxW = Math.max(40, qrX - pad - Math.round(6 * scale));
+        let y = bodyTop;
+        const nSz = Math.max(12, Math.round(22 * fs * scale));
+        ctx.font = `800 ${nSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, order.customerName || 'Khách lẻ', pad, y, textMaxW, Math.round(nSz * 1.12), 1);
+
+        const lSz = Math.max(10, Math.round(15 * fs * scale));
+        ctx.font = `700 ${lSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(lSz * 1.15), 1);
+
+        const iSz = Math.max(10, Math.round(14 * fs * scale));
+        ctx.font = `600 ${iSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const itemLines = hMm <= 32 ? 1 : 2;
+        y = drawWrappedCanvasText(ctx, copy.itemsLine || '', pad, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.14), itemLines);
+        if (y + iSz <= bodyBottom) {
+          y = drawWrappedCanvasText(ctx, `Nhận: ${copy.createdShort || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(iSz * 1.14), 1);
+        }
+        const dSz = Math.max(10, Math.round(15 * fs * scale));
+        if (y + dSz <= bodyBottom) {
+          ctx.font = `800 ${dSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          drawWrappedCanvasText(ctx, `Giao: ${copy.dueFull || ''}`, pad, y + Math.round(2 * scale), textMaxW, Math.round(dSz * 1.14), (bodyBottom - y) >= dSz * 2.1 ? 2 : 1);
+        }
+
+        // Footer
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
+        ctx.beginPath();
+        ctx.moveTo(pad, hPx - pad - footerH);
+        ctx.lineTo(wPx - pad, hPx - pad - footerH);
+        ctx.stroke();
+        ctx.font = `700 ${Math.max(9, Math.round(12 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        drawWrappedCanvasText(ctx, copy.footerLine || '', pad, hPx - pad - footerH + Math.round(3 * scale), wPx - pad * 2, Math.round(14 * scale), 1);
+
+        return { canvas, widthMm: wMm, heightMm: hMm };
+      }
+
+      function buildOrderLabelCanvases203(order, scale = 1) {
+        const cfg = getLabelTemplateConfig();
+        const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
+        const labelEntries = expandOrderToPerItemLabels(order);
+        const itemCount = labelEntries.length;
+        const itemsSummary = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0).map(k => `${k}×${safeItems[k]}`).join(', ');
+        const qrPayload = buildOrderQRText(order);
+        const pages = [];
+        labelEntries.forEach((entry, idx) => {
+          pages.push(renderItemLabelCanvas203(order, entry, idx, itemCount, qrPayload, cfg, scale));
+        });
+        const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
+        extraCopies.forEach(copy => {
+          pages.push(renderFullCopyLabelCanvas203(order, copy, qrPayload, cfg, scale));
+        });
+        return pages;
+      }
+
+      // Non-mutating builder + deferred commit so canceling Bluetooth/Share NEVER corrupts order.items
+      function prepareExtraLabelJob203(scale = 1) {
+        const order = orders.find(o => o.id === extraPrintState.orderId);
+        if (!order) return null;
+        const cfg = getLabelTemplateConfig();
+        const itemQty = Math.max(0, Math.min(30, parseInt(extraPrintState.itemQty, 10) || 0));
+        const includeShop = Boolean(extraPrintState.includeShopStub);
+        const includeCust = Boolean(extraPrintState.includeCustStub);
+        if (itemQty === 0 && !includeShop && !includeCust) return null;
+
+        const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
+        const oldTotalQty = Number(order.totalQty) || ITEM_TYPES.reduce((s, k) => s + (Number(safeItems[k]) || 0), 0);
+        const willSupplement = Boolean(extraPrintState.addToOrder && itemQty > 0);
+        const tagLabel = extraPrintState.mode === 'supplement' ? 'BỔ SUNG' : 'IN LẠI';
+
+        const projectedItems = { ...safeItems };
+        if (willSupplement && ITEM_TYPES.includes(extraPrintState.itemType)) {
+          projectedItems[extraPrintState.itemType] = (Number(projectedItems[extraPrintState.itemType]) || 0) + itemQty;
+        }
+        const projectedTotalQty = willSupplement ? (oldTotalQty + itemQty) : oldTotalQty;
+        const projectedOrder = { ...order, items: projectedItems, totalQty: projectedTotalQty };
+        const itemsSummary = ITEM_TYPES.filter(k => (projectedItems[k] || 0) > 0).map(k => `${k}×${projectedItems[k]}`).join(', ');
+        const qrPayload = buildOrderQRText(projectedOrder);
+
+        const pages = [];
+        for (let idx = 0; idx < itemQty; idx++) {
+          const i = idx + 1;
+          const seqText = willSupplement
+            ? `SL: ${projectedTotalQty} (Tem ${oldTotalQty + i}/${projectedTotalQty})`
+            : `SL: ${projectedTotalQty} (${tagLabel} ${i}/${itemQty})`;
+          pages.push(renderItemLabelCanvas203(projectedOrder, {
+            typeName: extraPrintState.itemType,
+            customTitle: `${extraPrintState.itemType} • ${tagLabel}`,
+            customQtyLine: seqText
+          }, idx, projectedTotalQty, qrPayload, cfg, scale));
+        }
+        if (includeShop || includeCust) {
+          const allExtras = getExtraLabelDefinitions(projectedOrder, projectedTotalQty, itemsSummary);
+          const chosenExtras = allExtras.filter(c => (c.isCust && includeCust) || (!c.isCust && includeShop));
+          chosenExtras.forEach(copy => {
+            pages.push(renderFullCopyLabelCanvas203(projectedOrder, copy, qrPayload, cfg, scale, tagLabel));
+          });
+        }
+
+        const commitSupplementIfNeeded = () => {
+          if (!willSupplement) return;
+          if (!order.items || typeof order.items !== 'object') order.items = {};
+          if (ITEM_TYPES.includes(extraPrintState.itemType)) {
+            order.items[extraPrintState.itemType] = (Number(order.items[extraPrintState.itemType]) || 0) + itemQty;
+          }
+          order.totalQty = (Number(order.totalQty) || oldTotalQty) + itemQty;
+          const noteAdd = `Bổ sung +${itemQty} ${extraPrintState.itemType}`;
+          order.note = order.note ? `${order.note} | ${noteAdd}` : noteAdd;
+          order.updatedAt = new Date().toISOString();
+          safeSetStorage(STORAGE_KEY_ORDERS, orders);
+          updateActiveBadges();
+          renderRecentReceived();
+          if (currentTab === 'deliver') renderDeliverTab();
+          maybeAutoSyncDrive();
+          showToast(`Đã bổ sung +${itemQty} ${extraPrintState.itemType} vào đơn ${order.id} (Tổng SL: ${order.totalQty})!`, 'success');
+        };
+
+        return { order, pages, commitSupplementIfNeeded };
+      }
+
+      function loadImageCorsForCanvas(url, timeoutMs = 2200) {
+        return new Promise(resolve => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          let done = false;
+          const finish = (res) => { if (!done) { done = true; resolve(res); } };
+          const timer = setTimeout(() => finish(null), timeoutMs);
+          img.onload = () => { clearTimeout(timer); finish(img); };
+          img.onerror = () => { clearTimeout(timer); finish(null); };
+          img.src = url;
+        });
+      }
+
+      async function buildDeliveryReceiptCanvas203(order, scale = 1) {
+        const wMm = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
+        const wPx = Math.round(wMm * A318_DOTS_PER_MM * scale);
+        const pad = Math.round(16 * scale);
+        const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
+        const activeItems = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0);
+        // Generous canvas height so long item lists, wrapped addresses, notes & VietQR are never truncated
+        const estHeightPx = Math.round((980 + activeItems.length * 46 + (order.note ? 90 : 0) + (order.amount > 0 ? 340 : 0)) * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = wPx;
+        canvas.height = estHeightPx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, wPx, estHeightPx);
+        ctx.fillStyle = '#000000';
+        ctx.textBaseline = 'top';
+
+        let y = pad;
+        const centerText = (txt, size, bold = true) => {
+          ctx.font = `${bold ? 800 : 600} ${Math.round(size * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          const maxW = wPx - pad * 2;
+          if (ctx.measureText(txt).width <= maxW) {
+            const tw = ctx.measureText(txt).width;
+            ctx.fillText(txt, Math.max(pad, Math.round((wPx - tw) / 2)), y);
+            y += Math.round((size + 6) * scale);
+          } else {
+            y = drawWrappedCanvasText(ctx, txt, pad, y, maxW, Math.round((size + 5) * scale), 3);
+          }
+        };
+        const divider = () => {
+          y += Math.round(4 * scale);
+          ctx.strokeStyle = '#000000';
+          ctx.setLineDash([Math.round(5 * scale), Math.round(4 * scale)]);
+          ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(wPx - pad, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          y += Math.round(10 * scale);
+        };
+        const rowLR = (left, right, size = 18, bold = false) => {
+          ctx.font = `${bold ? 800 : 600} ${Math.round(size * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          ctx.fillText(left, pad, y);
+          const rw = ctx.measureText(right).width;
+          ctx.fillText(right, Math.max(pad, wPx - pad - rw), y);
+          y += Math.round((size + 8) * scale);
+        };
+
+        centerText(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ', wMm === 58 ? 20 : 24, true);
+        if (settings.shopAddress) centerText(settings.shopAddress, 14, false);
+        if (settings.shopPhone) centerText('Hotline: ' + settings.shopPhone, 15, true);
+        divider();
+        centerText('PHIẾU GIAO ĐỒ GIẶT', 20, true);
+        ctx.font = `600 ${Math.round(17 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, `Mã đơn: ${order.id}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 1);
+        y = drawWrappedCanvasText(ctx, `Khách hàng: ${order.customerName}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 2);
+        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 1);
+        y = drawWrappedCanvasText(ctx, `Ngày giặt: ${formatDateTimeVN(order.receivedAt)}`, pad, y, wPx - pad * 2, Math.round(22 * scale), 2);
+        y = drawWrappedCanvasText(ctx, `Ngày lấy: ${formatDueDateTimeVN(order)}`, pad, y, wPx - pad * 2, Math.round(22 * scale), 1);
+        divider();
+        ctx.font = `800 ${Math.round(17 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, `CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món):`, pad, y, wPx - pad * 2, Math.round(24 * scale), 1);
+        activeItems.forEach(k => {
+          const lbl = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
+          rowLR(lbl, `x ${safeItems[k]}`, 18, false);
+        });
+        if (order.note) {
+          ctx.font = `italic 600 ${Math.round(15 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          y = drawWrappedCanvasText(ctx, `Ghi chú: ${order.note}`, pad, y, wPx - pad * 2, Math.round(20 * scale), 3);
+        }
+        divider();
+        rowLR('TỔNG CỘNG:', order.amount > 0 ? formatVND(order.amount) : '0 đ', 22, true);
+        ctx.font = `700 ${Math.round(16 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        y = drawWrappedCanvasText(ctx, `Trạng thái TT: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}`, pad, y, wPx - pad * 2, Math.round(24 * scale), 1);
+
+        if (order.amount > 0 && settings.bankId && settings.bankAcc) {
+          y += Math.round(6 * scale);
+          centerText('QUÉT MÃ VIETQR THANH TOÁN', 15, true);
+          try {
+            const qrUrl = typeof buildVietQRUrl === 'function' ? buildVietQRUrl(order) : '';
+            const domQr = document.getElementById('dt-vietqr-img');
+            let qrImg = null;
+            if (domQr && domQr.complete && domQr.naturalWidth > 0 && domQr.src === qrUrl) {
+              qrImg = domQr;
+            } else {
+              qrImg = await loadImageCorsForCanvas(qrUrl, 800);
+            }
+            if (qrImg) {
+              const qrW = Math.round(Math.min(wPx - pad * 4, 240 * scale));
+              const qrH = Math.round(qrW * (qrImg.naturalHeight / Math.max(1, qrImg.naturalWidth)));
+              ctx.drawImage(qrImg, Math.round((wPx - qrW) / 2), y, qrW, qrH);
+              y += qrH + Math.round(8 * scale);
+            }
+          } catch (_) {}
+          centerText(`${BANK_NAMES[settings.bankId] || settings.bankId} - ${settings.bankAcc}`, 15, false);
+          if (settings.bankOwner) centerText(settings.bankOwner, 14, false);
+        }
+        divider();
+        centerText('Cảm ơn quý khách đã sử dụng dịch vụ!', 15, false);
+
+        const finalH = Math.min(estHeightPx, Math.max(Math.round(240 * scale), y + pad));
+        const trimmed = document.createElement('canvas');
+        trimmed.width = wPx;
+        trimmed.height = finalH;
+        trimmed.getContext('2d').drawImage(canvas, 0, 0, wPx, finalH, 0, 0, wPx, finalH);
+        const hMm = Math.ceil(finalH / (A318_DOTS_PER_MM * scale));
+        return { canvas: trimmed, widthMm: wMm, heightMm: hMm, isReceipt: true };
+      }
+
+      // Offline Zero-Dependency Multi-Page PDF 1.4 Builder (exact mm page size for FlashLabel / FlashLabel Pro)
+      function buildExactMmPdfBlobFromCanvases(pages) {
+        const encoder = new TextEncoder();
+        const chunks = [];
+        let offset = 0;
+        const pushStr = (s) => { const b = encoder.encode(s); chunks.push(b); offset += b.length; };
+        const pushBytes = (b) => { chunks.push(b); offset += b.length; };
+
+        const objects = [];
+        const addObj = (parts) => {
+          objects.push(parts);
+          return objects.length;
+        };
+
+        const catalogId = addObj([]); // 1
+        const pagesId = addObj([]);   // 2
+        const pageIds = [];
+
+        for (let i = 0; i < pages.length; i++) {
+          const p = pages[i];
+          const wPt = (p.widthMm * 72 / 25.4).toFixed(2);
+          const hPt = (p.heightMm * 72 / 25.4).toFixed(2);
+          const dataUrl = p.canvas.toDataURL('image/jpeg', 0.94);
+          const b64 = dataUrl.split(',')[1] || '';
+          const bin = atob(b64);
+          const jpgBytes = new Uint8Array(bin.length);
+          for (let j = 0; j < bin.length; j++) jpgBytes[j] = bin.charCodeAt(j);
+
+          const imgId = addObj([
+            `<< /Type /XObject /Subtype /Image /Width ${p.canvas.width} /Height ${p.canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`,
+            jpgBytes,
+            `\nendstream`
+          ]);
+          const contentStr = `q\n${wPt} 0 0 ${hPt} 0 0 cm\n/Im0 Do\nQ\n`;
+          const contentBytes = encoder.encode(contentStr);
+          const contentId = addObj([
+            `<< /Length ${contentBytes.length} >>\nstream\n`,
+            contentBytes,
+            `endstream`
+          ]);
+          const pageId = addObj([
+            `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`
+          ]);
+          pageIds.push(pageId);
+        }
+
+        objects[catalogId - 1] = [`<< /Type /Catalog /Pages ${pagesId} 0 R >>`];
+        objects[pagesId - 1] = [`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`];
+
+        pushStr('%PDF-1.4\n');
+        pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+        const offsets = [0];
+        for (let i = 0; i < objects.length; i++) {
+          offsets.push(offset);
+          pushStr(`${i + 1} 0 obj\n`);
+          for (const part of objects[i]) {
+            if (typeof part === 'string') pushStr(part);
+            else pushBytes(part);
+          }
+          pushStr('\nendobj\n');
+        }
+        const xrefOffset = offset;
+        pushStr(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`);
+        for (let i = 1; i <= objects.length; i++) {
+          pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+        }
+        pushStr(`trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      async function shareOrDownloadFlashLabelPdf(pages, fileName, titleText) {
+        if (!pages || !pages.length) {
+          showToast('Chưa có tem nào để xuất in FlashLabel.', 'warning');
+          return false;
+        }
+        const pdfBlob = buildExactMmPdfBlobFromCanvases(pages);
+        const safeName = String(fileName || 'Tem-FlashLabel.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const pdfFile = new File([pdfBlob], safeName, { type: 'application/pdf' });
+        _pendingIosShareFile = pdfFile;
+        _pendingIosShareTitle = titleText || 'In tem FlashLabel A318 BT';
+        document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
+        try {
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
+            await navigator.share({
+              files: [pdfFile],
+              title: _pendingIosShareTitle
+            });
+            showToast(`Đã gửi ${pages.length} trang PDF chuẩn khổ sang ứng dụng FlashLabel!`, 'success');
+            return true;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return false;
+          // On iOS Safari/PWA, if user-gesture expired (NotAllowedError), show instant 1-tap Share rescue banner
+          if (isAppleMobileDevice() && err && err.name === 'NotAllowedError') {
+            document.getElementById('ios-share-rescue-bar')?.classList.remove('hidden');
+            showToast('Bấm nút "Chia sẻ sang FlashLabel" màu tím để gửi file PDF ngay!', 'info');
+            return false;
+          }
+        }
+        // Fallback: download PDF directly
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        showToast(`Đã tải file PDF (${pages.length} trang đúng khổ ${pages[0].widthMm}×${pages[0].heightMm}mm) — mở bằng app FlashLabel để in!`, 'success');
+        return true;
+      }
+
+      // Convert 203 DPI Canvas to TSPL BITMAP command bytes (1-bit thermal bitmap: 0=black, 1=white in TSPL mode 0)
+      function encodeCanvasToTsplBytes(canvas, widthMm, heightMm, opts = {}) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const widthBytes = Math.ceil(w / 8);
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const bitmap = new Uint8Array(widthBytes * h);
+        bitmap.fill(0xFF); // 1 = white in TSPL BITMAP
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * widthBytes;
+          for (let x = 0; x < w; x++) {
+            const pIdx = (y * w + x) * 4;
+            const lum = imgData[pIdx] * 0.299 + imgData[pIdx + 1] * 0.587 + imgData[pIdx + 2] * 0.114;
+            if (lum < 168) {
+              bitmap[rowOff + (x >> 3)] &= ~(0x80 >> (x & 7));
+            }
+          }
+        }
+        const density = Number.isFinite(opts.density) ? opts.density : 10;
+        const gapMm = Number.isFinite(opts.gapMm) ? opts.gapMm : 2;
+        const enc = new TextEncoder();
+        const header = enc.encode(
+          `SIZE ${widthMm} mm,${heightMm} mm\r\n` +
+          `GAP ${gapMm} mm,0 mm\r\n` +
+          `DIRECTION 1\r\n` +
+          `DENSITY ${density}\r\n` +
+          `CLS\r\n` +
+          `BITMAP 0,0,${widthBytes},${h},0,`
+        );
+        const footer = enc.encode(`\r\nPRINT 1,1\r\n`);
+        const out = new Uint8Array(header.length + bitmap.length + footer.length);
+        out.set(header, 0);
+        out.set(bitmap, header.length);
+        out.set(footer, header.length + bitmap.length);
+        return out;
+      }
+
+      async function findWritableBleCharacteristic(server) {
+        const services = await server.getPrimaryServices().catch(() => []);
+        const candidates = [];
+        for (const svc of services) {
+          const svcUuid = String(svc.uuid || '').toLowerCase();
+          const isKnownSvc = A318_BLE_SERVICE_UUIDS.includes(svcUuid);
+          const chars = await svc.getCharacteristics().catch(() => []);
+          for (const ch of chars) {
+            if (!ch.properties || (!ch.properties.writeWithoutResponse && !ch.properties.write)) continue;
+            const cUuid = String(ch.uuid || '').toLowerCase();
+            let score = 0;
+            if (isKnownSvc) score += 20;
+            if (A318_PREFERRED_CHAR_PREFIXES.some(p => cUuid.startsWith(p))) score += 30;
+            if (ch.properties.writeWithoutResponse) score += 10;
+            candidates.push({ ch, score });
+          }
+        }
+        candidates.sort((a, b) => b.score - a.score);
+        return candidates.length ? candidates[0].ch : null;
+      }
+
+      async function connectToBlePrinterDevice(device) {
+        if (!device || !device.gatt) return null;
+        if (_btDisconnectBoundDevice !== device) {
+          device.addEventListener('gattserverdisconnected', () => {
+            _btPrinterChar = null;
+            updateBtPrinterStatusUI(false);
+          });
+          _btDisconnectBoundDevice = device;
+        }
+        const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
+        const writeChar = await findWritableBleCharacteristic(server);
+        if (!writeChar) {
+          throw new Error('Không tìm thấy kênh ghi dữ liệu in BLE trên thiết bị đã chọn.');
+        }
+        _btPrinterDevice = device;
+        _btPrinterChar = writeChar;
+        updateBtPrinterStatusUI(true, device.name || 'A318 BT');
+        return writeChar;
+      }
+
+      async function ensureA318BluetoothConnected() {
+        if (_btPrinterDevice && _btPrinterDevice.gatt && _btPrinterDevice.gatt.connected && _btPrinterChar) {
+          return _btPrinterChar;
+        }
+        if (!navigator.bluetooth) {
+          throw new Error('NO_WEB_BLUETOOTH');
+        }
+        // 1. Try silent reconnect to previously paired device in current session
+        if (_btPrinterDevice && _btPrinterDevice.gatt) {
+          try {
+            return await connectToBlePrinterDevice(_btPrinterDevice);
+          } catch (_) {}
+        }
+        // 2. Try silent reconnect to already-permitted browser BLE devices (Chrome/Edge)
+        if (typeof navigator.bluetooth.getDevices === 'function') {
+          try {
+            const knownDevices = await navigator.bluetooth.getDevices();
+            const printerDev = knownDevices.find(d => /A318|FLASH|LABEL|PRINT|GP-|PT-|MHT/i.test(d.name || '')) || knownDevices[0];
+            if (printerDev && printerDev.gatt) {
+              return await connectToBlePrinterDevice(printerDev);
+            }
+          } catch (_) {}
+        }
+        // 3. Open browser Bluetooth device picker
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: A318_BLE_SERVICE_UUIDS
+        });
+        return await connectToBlePrinterDevice(device);
+      }
+
+      async function writeBytesToBlePrinter(ch, bytes) {
+        let chunkSize = 100;
+        let off = 0;
+        const sendSlice = async (slice) => {
+          if (ch.properties && ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function') {
+            await ch.writeValueWithoutResponse(slice);
+          } else if (typeof ch.writeValueWithResponse === 'function') {
+            await ch.writeValueWithResponse(slice);
+          } else {
+            await ch.writeValue(slice);
+          }
+        };
+        while (off < bytes.length) {
+          const slice = bytes.subarray(off, Math.min(off + chunkSize, bytes.length));
+          let timeoutId;
+          try {
+            await Promise.race([
+              sendSlice(slice),
+              new Promise((_, reject) => {
+                timeoutId = setTimeout(() => {
+                  const err = new Error('Hết thời gian chờ gửi dữ liệu Bluetooth.');
+                  err.code = 'BLE_WRITE_TIMEOUT';
+                  reject(err);
+                }, 10000);
+              })
+            ]);
+            off += slice.length;
+            await new Promise(r => setTimeout(r, chunkSize <= 20 ? 8 : 12));
+          } catch (err) {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (err && err.code === 'BLE_WRITE_TIMEOUT') {
+              if (_btPrinterDevice && _btPrinterDevice.gatt && _btPrinterDevice.gatt.connected) {
+                _btPrinterDevice.gatt.disconnect();
+              }
+              _btPrinterChar = null;
+              updateBtPrinterStatusUI(false);
+              throw err;
+            }
+            // Adaptive MTU fallback: step down to 20-byte BLE standard payload without losing data
+            if (chunkSize > 20) {
+              chunkSize = 20;
+              await new Promise(r => setTimeout(r, 30));
+              continue;
+            }
+            throw err;
+          } finally {
+            if (timeoutId) clearTimeout(timeoutId);
+          }
+        }
+      }
+
+      function enqueueBluetoothPrintJob(job) {
+        const queuedJob = printQueue.then(job, job);
+        printQueue = queuedJob.catch(() => {});
+        return queuedJob;
+      }
+
+      async function printCanvasesViaBluetoothA318(pages, buildHiResFallbackPages, browserFallback) {
+        if (!pages || !pages.length) {
+          showToast('Chưa có tem nào để in.', 'warning');
+          return false;
+        }
+        // Fast-path: iPhone/iPad Safari lacks Web Bluetooth -> immediately route to crisp 2x FlashLabel PDF
+        if (!navigator.bluetooth) {
+          showToast('iPhone/iPad không hỗ trợ Web Bluetooth — đang xuất PDF siêu nét sang app FlashLabel!', 'info');
+          const hiPages = typeof buildHiResFallbackPages === 'function' ? await buildHiResFallbackPages() : pages;
+          return await shareOrDownloadFlashLabelPdf(hiPages, `Tem-A318BT-${getTodayISO(0)}.pdf`, 'In tem FlashLabel A318 BT');
+        }
+        if (_isBtPrinting) showToast('Lệnh in đã được xếp hàng, sẽ chạy tuần tự sau lệnh trước.', 'info');
+        return await enqueueBluetoothPrintJob(async () => {
+          _isBtPrinting = true;
+          try {
+            setPrintProgressUI(true, 'Đang kết nối máy in Bluetooth FlashLabel A318 BT...', 12);
+            let ch;
+            try {
+              ch = await ensureA318BluetoothConnected();
+            } catch (err) {
+              updateBtPrinterStatusUI(false);
+              if (typeof browserFallback === 'function') {
+                setPrintProgressUI(false);
+                showToast('Không kết nối được Bluetooth — đang chuyển sang in bằng trình duyệt.', 'info');
+                return Boolean(await browserFallback());
+              }
+              throw err;
+            }
+            const baseOpts = getA318PrinterOptions();
+            for (let i = 0; i < pages.length; i++) {
+              const p = pages[i];
+              const pct = Math.round(15 + ((i + 1) / pages.length) * 82);
+              setPrintProgressUI(true, `Đang in ${p.isReceipt ? 'phiếu giao đồ' : `tem ${i + 1}/${pages.length}`} trên A318 BT...`, pct);
+              if (!_btPrinterDevice || !_btPrinterDevice.gatt || !_btPrinterDevice.gatt.connected || !_btPrinterChar) {
+                updateBtPrinterStatusUI(false);
+                try {
+                  ch = await ensureA318BluetoothConnected();
+                } catch (err) {
+                  if (i === 0 && typeof browserFallback === 'function') {
+                    setPrintProgressUI(false);
+                    showToast('Mất kết nối Bluetooth — đang chuyển sang in bằng trình duyệt.', 'info');
+                    return Boolean(await browserFallback());
+                  }
+                  throw new Error('Mất kết nối máy in Bluetooth và không thể kết nối lại: ' + (err && err.message ? err.message : 'Lỗi không xác định'));
+                }
+              }
+              const opts = p.isReceipt ? { ...baseOpts, gapMm: 0 } : baseOpts;
+              const tspl = encodeCanvasToTsplBytes(p.canvas, p.widthMm, p.heightMm, opts);
+              await writeBytesToBlePrinter(ch, tspl);
+              if (i < pages.length - 1) await new Promise(r => setTimeout(r, 180));
+            }
+            setPrintProgressUI(false);
+            showToast(`Đã in thành công ${pages.length} ${pages[0].isReceipt ? 'phiếu' : 'tem'} trên máy FlashLabel A318 BT!`, 'success');
+            return true;
+          } catch (err) {
+            setPrintProgressUI(false);
+            showToast('Lỗi in Bluetooth A318 BT: ' + (err && err.message ? err.message : 'Không kết nối được'), 'error');
+            return false;
+          } finally {
+            _isBtPrinting = false;
+          }
+        });
+      }
+
+      async function executePrintOrderFlashLabelPdf(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) { showToast('Không tìm thấy đơn hàng.', 'error'); return false; }
+        const pages = buildOrderLabelCanvases203(order, 2); // 2x (406 DPI) for ultra-crisp PDF in FlashLabel app
+        return await shareOrDownloadFlashLabelPdf(pages, `Tem-${order.id}.pdf`, `In tem ${order.customerName} (${order.id})`);
+      }
+
+      async function executePrintOrderBluetoothA318(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) { showToast('Không tìm thấy đơn hàng.', 'error'); return false; }
+        const pages = buildOrderLabelCanvases203(order, 1); // exact 203 DPI (8 dots/mm)
+        return await printCanvasesViaBluetoothA318(pages, () => buildOrderLabelCanvases203(order, 2), () => {
+          executePrint60x40(orderId);
+          return true;
+        });
+      }
+
+      async function executeSmartPrintOrder(orderId) {
+        const mode = getEffectivePrintMode();
+        if (mode === 'flashlabel') return await executePrintOrderFlashLabelPdf(orderId);
+        if (mode === 'bt') return await executePrintOrderBluetoothA318(orderId);
+        executePrint60x40(orderId);
+        return true;
+      }
+
+      async function executePrintExtraFlashLabelPdf() {
+        const job = prepareExtraLabelJob203(2);
+        if (!job || !job.pages.length) { showToast('Vui lòng chọn ít nhất 1 tem để in.', 'error'); return false; }
+        const ok = await shareOrDownloadFlashLabelPdf(job.pages, `TemThem-${extraPrintState.orderId || 'A318'}.pdf`, 'In thêm tem FlashLabel A318 BT');
+        if (ok) job.commitSupplementIfNeeded();
+        return ok;
+      }
+
+      async function executePrintExtraBluetoothA318() {
+        const job = prepareExtraLabelJob203(1);
+        if (!job || !job.pages.length) { showToast('Vui lòng chọn ít nhất 1 tem để in.', 'error'); return false; }
+        const ok = await printCanvasesViaBluetoothA318(job.pages, () => {
+          const hi = prepareExtraLabelJob203(2);
+          return hi ? hi.pages : job.pages;
+        }, () => {
+          executePrintExtraLabels();
+          return true;
+        });
+        if (ok) job.commitSupplementIfNeeded();
+        return ok;
+      }
+
+      async function executeSmartPrintExtra() {
+        const mode = getEffectivePrintMode();
+        if (mode === 'flashlabel') return await executePrintExtraFlashLabelPdf();
+        if (mode === 'bt') return await executePrintExtraBluetoothA318();
+        executePrintExtraLabels();
+        return true;
+      }
+
+      async function executePrintReceiptFlashLabelPdf(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) { showToast('Không tìm thấy đơn hàng.', 'error'); return false; }
+        const page = await buildDeliveryReceiptCanvas203(order, 2);
+        return await shareOrDownloadFlashLabelPdf([page], `PhieuGiao-${order.id}.pdf`, `Phiếu giao đồ ${order.id}`);
+      }
+
+      async function executePrintReceiptBluetoothA318(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) { showToast('Không tìm thấy đơn hàng.', 'error'); return false; }
+        const page = await buildDeliveryReceiptCanvas203(order, 1);
+        return await printCanvasesViaBluetoothA318([page], async () => [await buildDeliveryReceiptCanvas203(order, 2)], () => {
+          executePrintDeliveryReceipt(orderId);
+          return true;
+        });
+      }
+
+      async function executeSmartPrintReceipt(orderId) {
+        const mode = getEffectivePrintMode();
+        if (mode === 'flashlabel') return await executePrintReceiptFlashLabelPdf(orderId);
+        if (mode === 'bt') return await executePrintReceiptBluetoothA318(orderId);
+        executePrintDeliveryReceipt(orderId);
+        return true;
+      }
+
+      async function executeTestPrintA318BT() {
+        const cfg = getLabelTemplateConfig();
+        const sampleOrder = {
+          id: 'TEST-A318BT',
+          customerName: settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ',
+          customerPhone: settings.shopPhone || '0900.000.000',
+          items: { 'Quần áo': 1 },
+          totalQty: 1,
+          receivedAt: new Date().toISOString(),
+          dueDate: getTodayISO(0),
+          duePeriod: 'afternoon'
+        };
+        const makeSample = (sc) => renderItemLabelCanvas203(sampleOrder, {
+          typeName: 'IN THỬ A318 BT',
+          customTitle: `IN THỬ A318 BT (${cfg.widthMm}×${cfg.heightMm}mm)`,
+          customQtyLine: 'Đầu in 203 DPI • Kết nối OK!'
+        }, 0, 1, 'TEST-A318BT', cfg, sc);
+        await printCanvasesViaBluetoothA318([makeSample(1)], () => [makeSample(2)]);
       }
 
       // ============================================================
@@ -8711,6 +9869,7 @@
         const cardEl = document.getElementById('deliver-detail-card');
 
         if (!order) {
+          selectedOrderId = null;
           emptyEl.classList.remove('hidden');
           cardEl.classList.add('hidden');
           const dsStatus = document.getElementById('deliver-sticky-status');
@@ -10091,6 +11250,10 @@
         document.getElementById('set-tpl-cust-footer').value = tplLoad.custFooter;
         document.getElementById('set-tpl-show-addr').checked = tplLoad.showAddress;
         document.getElementById('set-tpl-lunar-always').checked = tplLoad.lunarAlways;
+        const btDensEl = document.getElementById('set-bt-density');
+        const btGapEl = document.getElementById('set-bt-gap');
+        if (btDensEl) btDensEl.value = String(tplLoad.btDensity || 10);
+        if (btGapEl) btGapEl.value = String(tplLoad.btGapMm !== undefined ? tplLoad.btGapMm : 2);
         document.getElementById('set-sms-template').value = settings.smsTemplate || DEFAULT_SETTINGS.smsTemplate;
 
         const originEl = document.getElementById('oauth-origin-url');
@@ -11346,7 +12509,7 @@
 
         document.getElementById('btn-reset-form').addEventListener('click', resetReceiveForm);
 
-        // Submit Receive Form (v8.8.16: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
+        // Submit Receive Form (v8.8.19: Khóa chống bấm đúp & chống tạo trùng đơn Idempotency)
         let _isSubmittingOrder = false;
         let _lastOrderSubmitSig = '';
         let _lastOrderSubmitAt = 0;
@@ -11406,13 +12569,24 @@
 
           showToast(`Đã nhận đơn ${newOrder.id} & tự động tạo phiếu Giao đồ!`, 'success');
           openPrintLabelsModal(newOrder.id);
+          if (isQuickPrint1TapEnabled()) {
+            executeSmartPrintOrder(newOrder.id);
+          }
         });
 
         document.getElementById('recent-received-list').addEventListener('click', e => {
           const extraBtn = e.target.closest('[data-extra-print]');
           if (extraBtn) { openExtraLabelsModal(extraBtn.dataset.extraPrint, 'reprint'); return; }
           const printBtn = e.target.closest('[data-quick-print]');
-          if (printBtn) { openPrintLabelsModal(printBtn.dataset.quickPrint); return; }
+          if (printBtn) {
+            if (isQuickPrint1TapEnabled()) {
+              modalPrintOrderId = printBtn.dataset.quickPrint;
+              executeSmartPrintOrder(printBtn.dataset.quickPrint);
+            } else {
+              openPrintLabelsModal(printBtn.dataset.quickPrint);
+            }
+            return;
+          }
           const viewBtn = e.target.closest('[data-view-order-info]');
           if (viewBtn) { openOrderQuickInfoModal(viewBtn.dataset.viewOrderInfo); return; }
         });
@@ -11433,9 +12607,69 @@
         }
         document.getElementById('btn-go-deliver-from-recent').addEventListener('click', () => switchTab('deliver'));
 
-        // Print 60x40 Modal
+        // Print 60x40 Modal + Smart 1-Tap Print Controls
         document.getElementById('btn-close-print-modal').addEventListener('click', () => document.getElementById('modal-print-labels').classList.add('hidden'));
+        document.getElementById('modal-print-labels')?.addEventListener('click', e => {
+          if (e.target.id === 'modal-print-labels') document.getElementById('modal-print-labels').classList.add('hidden');
+        });
+        document.getElementById('btn-smart-primary-print')?.addEventListener('click', () => { if (modalPrintOrderId) executeSmartPrintOrder(modalPrintOrderId); });
         document.getElementById('btn-trigger-print-60x40').addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId); });
+        document.getElementById('btn-print-flashlabel-pdf')?.addEventListener('click', () => { if (modalPrintOrderId) executePrintOrderFlashLabelPdf(modalPrintOrderId); });
+        document.getElementById('btn-print-bt-tspl')?.addEventListener('click', () => { if (modalPrintOrderId) executePrintOrderBluetoothA318(modalPrintOrderId); });
+        document.querySelectorAll('.quick-print-mode-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setSavedDevicePrintMode(btn.dataset.quickPrintMode);
+            showToast(`Đã chọn kiểu in mặc định: ${getPrintModeMeta(getEffectivePrintMode()).short}`, 'info');
+          });
+        });
+        document.getElementById('set-device-print-mode')?.addEventListener('change', e => {
+          setSavedDevicePrintMode(e.target.value);
+          showToast(`Đã lưu kiểu in cho máy này: ${getPrintModeMeta(getEffectivePrintMode()).short}`, 'success');
+        });
+        document.getElementById('chk-quick-print-1tap')?.addEventListener('change', e => {
+          setQuickPrint1TapEnabled(Boolean(e.target.checked));
+          showToast(e.target.checked ? 'Đã bật In thẳng 1 chạm!' : 'Đã tắt In thẳng 1 chạm (mở xem trước tem).', 'info');
+        });
+        document.getElementById('btn-modal-bt-quick-status')?.addEventListener('click', async () => {
+          if (!navigator.bluetooth) {
+            setSavedDevicePrintMode('flashlabel');
+            showToast('Trên iPhone/iPad, chỉ cần bấm nút tím để chia sẻ PDF sang app FlashLabel!', 'info');
+            return;
+          }
+          try {
+            showToast('Đang kết nối máy in Bluetooth FlashLabel A318 BT...', 'info');
+            await ensureA318BluetoothConnected();
+            setSavedDevicePrintMode('bt');
+            showToast('Đã kết nối máy in FlashLabel A318 BT — sẵn sàng in 1 chạm!', 'success');
+          } catch (err) {
+            if (err && err.name !== 'NotFoundError') showToast('Chưa nối được A318 BT: ' + (err.message || ''), 'error');
+          }
+        });
+        document.getElementById('btn-ios-share-rescue-close')?.addEventListener('click', () => {
+          document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
+        });
+        document.getElementById('btn-ios-share-rescue')?.addEventListener('click', async () => {
+          if (!_pendingIosShareFile) return;
+          try {
+            if (navigator.share) {
+              await navigator.share({ files: [_pendingIosShareFile], title: _pendingIosShareTitle || 'In tem FlashLabel' });
+              document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
+              showToast('Đã gửi PDF sang ứng dụng FlashLabel!', 'success');
+            }
+          } catch (err) {
+            if (err && err.name !== 'AbortError') showToast('Không thể mở bảng chia sẻ: ' + (err.message || ''), 'error');
+          }
+        });
+        // Persist density & gap immediately on change so Test Print uses them right away
+        document.getElementById('set-bt-density')?.addEventListener('change', e => {
+          settings.labelTemplates = { ...(settings.labelTemplates || {}), btDensity: Math.min(15, Math.max(1, parseInt(e.target.value, 10) || 10)) };
+          safeSetStorage(STORAGE_KEY_SETTINGS, settings);
+        });
+        document.getElementById('set-bt-gap')?.addEventListener('change', e => {
+          const v = parseInt(e.target.value, 10);
+          settings.labelTemplates = { ...(settings.labelTemplates || {}), btGapMm: Number.isFinite(v) ? Math.min(10, Math.max(0, v)) : 2 };
+          safeSetStorage(STORAGE_KEY_SETTINGS, settings);
+        });
         document.getElementById('btn-fallback-open-print-tab')?.addEventListener('click', openFallbackPrintWindow);
         document.getElementById('btn-fallback-retry-print')?.addEventListener('click', () => { if (modalPrintOrderId) executePrint60x40(modalPrintOrderId); });
         document.getElementById('btn-extra-fallback-open-print-tab')?.addEventListener('click', openFallbackPrintWindow);
@@ -11498,7 +12732,9 @@
           extraPrintState.includeCustStub = Boolean(e.target.checked);
           renderExtraLabelsControlsAndPreview();
         });
-        document.getElementById('btn-execute-extra-print')?.addEventListener('click', executePrintExtraLabels);
+        document.getElementById('btn-execute-extra-print')?.addEventListener('click', executeSmartPrintExtra);
+        document.getElementById('btn-extra-print-flashlabel-pdf')?.addEventListener('click', executePrintExtraFlashLabelPdf);
+        document.getElementById('btn-extra-print-bt-tspl')?.addEventListener('click', executePrintExtraBluetoothA318);
         document.getElementById('btn-extra-open-full-modal')?.addEventListener('click', () => {
           document.getElementById('modal-extra-labels').classList.add('hidden');
           if (extraPrintState.orderId) openPrintLabelsModal(extraPrintState.orderId);
@@ -11611,7 +12847,16 @@
           const zaloBtn = e.target.closest('[data-card-zalo]');
           if (zaloBtn) { e.stopPropagation(); const o = orders.find(x => x.id === zaloBtn.dataset.cardZalo); if (o) triggerQuickZalo(o); return; }
           const printBtn = e.target.closest('[data-card-print]');
-          if (printBtn) { e.stopPropagation(); openPrintLabelsModal(printBtn.dataset.cardPrint); return; }
+          if (printBtn) {
+            e.stopPropagation();
+            if (isQuickPrint1TapEnabled()) {
+              modalPrintOrderId = printBtn.dataset.cardPrint;
+              executeSmartPrintOrder(printBtn.dataset.cardPrint);
+            } else {
+              openPrintLabelsModal(printBtn.dataset.cardPrint);
+            }
+            return;
+          }
           const item = e.target.closest('[data-select-order]');
           if (!item) return;
           selectedOrderId = item.dataset.selectOrder;
@@ -11759,10 +13004,23 @@
           showToast(o.paid ? 'Đã đánh dấu ĐÃ THANH TOÁN' : 'Đã chuyển sang Chưa thanh toán', 'info');
         });
 
-        document.getElementById('btn-print-delivery-ticket').addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId); });
-        document.getElementById('btn-reprint-60x40').addEventListener('click', () => { if (selectedOrderId) openPrintLabelsModal(selectedOrderId); });
-        document.getElementById('btn-sticky-print-label').addEventListener('click', () => { if (selectedOrderId) openPrintLabelsModal(selectedOrderId); else showToast('Hãy chọn 1 khách hàng trước.', 'info'); });
-        document.getElementById('btn-sticky-print-receipt').addEventListener('click', () => { if (selectedOrderId) executePrintDeliveryReceipt(selectedOrderId); else showToast('Hãy chọn 1 khách hàng trước.', 'info'); });
+        document.getElementById('btn-print-delivery-ticket').addEventListener('click', () => { if (selectedOrderId) executeSmartPrintReceipt(selectedOrderId); });
+        document.getElementById('btn-receipt-flashlabel-pdf')?.addEventListener('click', () => { if (selectedOrderId) executePrintReceiptFlashLabelPdf(selectedOrderId); });
+        document.getElementById('btn-receipt-bt-tspl')?.addEventListener('click', () => { if (selectedOrderId) executePrintReceiptBluetoothA318(selectedOrderId); });
+        document.getElementById('btn-test-bt-a318')?.addEventListener('click', executeTestPrintA318BT);
+        document.getElementById('btn-reprint-60x40').addEventListener('click', () => { if (selectedOrderId) { if (isQuickPrint1TapEnabled()) executeSmartPrintOrder(selectedOrderId); else openPrintLabelsModal(selectedOrderId); } });
+        document.getElementById('btn-sticky-print-label').addEventListener('click', () => {
+          const activeOrd = selectedOrderId ? orders.find(x => x.id === selectedOrderId && x.status !== 'delivered') : null;
+          if (!activeOrd) { showToast('Hãy chọn 1 khách hàng đang xử lý trước.', 'info'); return; }
+          if (isQuickPrint1TapEnabled()) executeSmartPrintOrder(activeOrd.id); else openPrintLabelsModal(activeOrd.id);
+        });
+        document.getElementById('btn-sticky-print-receipt').addEventListener('click', () => {
+          const activeOrd = selectedOrderId ? orders.find(x => x.id === selectedOrderId && x.status !== 'delivered') : null;
+          if (!activeOrd) { showToast('Hãy chọn 1 khách hàng đang xử lý trước.', 'info'); return; }
+          executeSmartPrintReceipt(activeOrd.id);
+        });
+        syncSmartPrintUI();
+        updateBtPrinterStatusUI(false);
         const toggleDeliverStickyBtn = document.getElementById('btn-toggle-deliver-sticky');
         if (toggleDeliverStickyBtn) {
           toggleDeliverStickyBtn.addEventListener('click', () => {
@@ -11949,7 +13207,9 @@
                   custTitle: document.getElementById('set-tpl-cust-title')?.value.trim() || 'PHIẾU KHÁCH GIỮ',
                   custFooter: document.getElementById('set-tpl-cust-footer')?.value.trim() || 'Quét QR xem tình trạng & tiền',
                   showAddress: Boolean(document.getElementById('set-tpl-show-addr')?.checked),
-                  lunarAlways: Boolean(document.getElementById('set-tpl-lunar-always')?.checked)
+                  lunarAlways: Boolean(document.getElementById('set-tpl-lunar-always')?.checked),
+                  btDensity: Math.min(15, Math.max(1, parseInt(document.getElementById('set-bt-density')?.value, 10) || 10)),
+                  btGapMm: (() => { const v = parseInt(document.getElementById('set-bt-gap')?.value, 10); return Number.isFinite(v) ? Math.min(10, Math.max(0, v)) : 2; })()
                 };
               }
               settings.smsTemplate = document.getElementById('set-sms-template')?.value.trim() || settings.smsTemplate;
@@ -12239,7 +13499,9 @@
               custTitle: document.getElementById('set-tpl-cust-title').value.trim() || 'PHIẾU KHÁCH GIỮ',
               custFooter: document.getElementById('set-tpl-cust-footer').value.trim() || 'Quét QR xem tình trạng & tiền',
               showAddress: document.getElementById('set-tpl-show-addr').checked,
-              lunarAlways: document.getElementById('set-tpl-lunar-always').checked
+              lunarAlways: document.getElementById('set-tpl-lunar-always').checked,
+              btDensity: Math.min(15, Math.max(1, parseInt(document.getElementById('set-bt-density')?.value, 10) || 10)),
+              btGapMm: (() => { const v = parseInt(document.getElementById('set-bt-gap')?.value, 10); return Number.isFinite(v) ? Math.min(10, Math.max(0, v)) : 2; })()
             },
             smsTemplate: document.getElementById('set-sms-template').value.trim() || DEFAULT_SETTINGS.smsTemplate
           };
