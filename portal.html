@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.4';
+      var BASE_VER = 'v9.0.5';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -986,7 +986,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.4</span>
+            <span id="app-version-badge" class="hidden">v9.0.5</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -1678,7 +1678,7 @@
 
                   <div class="sm:col-span-6 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-200">
                     <div id="vietqr-img-wrap" class="w-48 h-48 sm:w-52 sm:h-52 bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center overflow-hidden shadow-2xs">
-                      <img id="dt-vietqr-img" src="" alt="VietQR" crossorigin="anonymous" class="max-w-full max-h-full object-contain hidden" />
+                      <img id="dt-vietqr-img" src="" alt="VietQR" class="max-w-full max-h-full object-contain hidden" />
                       <div id="dt-vietqr-fallback" class="text-center p-3">
                         <i data-lucide="qr-code" class="w-10 h-10 text-slate-300 mx-auto mb-1.5"></i>
                         <p class="text-xs text-slate-500">Nhập số tiền để hiện VietQR</p>
@@ -2987,13 +2987,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.4</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.5</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.4</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.0.5</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3754,7 +3754,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.4';
+      const APP_VERSION = 'v9.0.5';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -9868,19 +9868,21 @@
           y += Math.round(6 * scale);
           centerText('QUÉT MÃ VIETQR THANH TOÁN', 15, true);
           try {
-            const qrUrl = typeof buildVietQRUrl === 'function' ? buildVietQRUrl(order) : '';
-            const domQr = document.getElementById('dt-vietqr-img');
-            let qrImg = null;
-            if (domQr && domQr.complete && domQr.naturalWidth > 0 && domQr.src === qrUrl) {
-              qrImg = domQr;
+            // v9.0.5: Draw razor-sharp 203 DPI EMVCo NAPAS VietQR directly (0ms, works offline, zero CORS taint!)
+            const emvPayload = typeof buildVietQREmvPayload === 'function' ? buildVietQREmvPayload(order) : '';
+            if (emvPayload) {
+              const qrSize = Math.round(Math.min(wPx - pad * 4, 230 * scale));
+              drawQrMatrixOnCanvas(ctx, emvPayload, Math.round((wPx - qrSize) / 2), y, qrSize);
+              y += qrSize + Math.round(8 * scale);
             } else {
-              qrImg = await loadImageCorsForCanvas(qrUrl, 800);
-            }
-            if (qrImg) {
-              const qrW = Math.round(Math.min(wPx - pad * 4, 240 * scale));
-              const qrH = Math.round(qrW * (qrImg.naturalHeight / Math.max(1, qrImg.naturalWidth)));
-              ctx.drawImage(qrImg, Math.round((wPx - qrW) / 2), y, qrW, qrH);
-              y += qrH + Math.round(8 * scale);
+              const qrUrl = typeof buildVietQRUrl === 'function' ? buildVietQRUrl(order) : '';
+              const qrImg = await loadImageCorsForCanvas(qrUrl, 800);
+              if (qrImg) {
+                const qrW = Math.round(Math.min(wPx - pad * 4, 240 * scale));
+                const qrH = Math.round(qrW * (qrImg.naturalHeight / Math.max(1, qrImg.naturalWidth)));
+                ctx.drawImage(qrImg, Math.round((wPx - qrW) / 2), y, qrW, qrH);
+                y += qrH + Math.round(8 * scale);
+              }
             }
           } catch (_) {}
           centerText(`${BANK_NAMES[settings.bankId] || settings.bankId} - ${settings.bankAcc}`, 15, false);
@@ -10811,11 +10813,54 @@
         safeLucideIcons();
       }
 
+      const BANK_BINS = {
+        MB: '970422', VCB: '970436', TCB: '970407', ACB: '970416',
+        BIDV: '970418', ICB: '970415', VPB: '970432', TPB: '970423',
+        STB: '970403', VBA: '970405', VIB: '970441', SHB: '970443',
+        HDB: '970437', OCB: '970448', MSB: '970426'
+      };
+
+      function vietQrTlv(id, val) {
+        const s = String(val || '');
+        return id + String(s.length).padStart(2, '0') + s;
+      }
+
+      function vietQrCrc16(str) {
+        let crc = 0xFFFF;
+        for (let i = 0; i < str.length; i++) {
+          crc ^= (str.charCodeAt(i) & 0xFF) << 8;
+          for (let j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+          }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+      }
+
+      function buildVietQREmvPayload(order) {
+        const bankKey = String(settings.bankId || '').trim().toUpperCase();
+        const bin = /^\d{6}$/.test(bankKey) ? bankKey : (BANK_BINS[bankKey] || '');
+        const cleanAcc = String(settings.bankAcc || '').replace(/\s+/g, '').trim();
+        if (!bin || !cleanAcc) return '';
+        const amt = Math.max(0, Math.round(Number(order && order.amount) || 0));
+        const merchantAcc = vietQrTlv('00', 'A000000727')
+          + vietQrTlv('01', vietQrTlv('00', bin) + vietQrTlv('01', cleanAcc))
+          + vietQrTlv('02', 'QRIBFTTA');
+        let payload = vietQrTlv('00', '01')
+          + vietQrTlv('01', amt > 0 ? '12' : '11')
+          + vietQrTlv('38', merchantAcc)
+          + vietQrTlv('53', '704');
+        if (amt > 0) payload += vietQrTlv('54', String(amt));
+        payload += vietQrTlv('58', 'VN') + '6304';
+        return payload + vietQrCrc16(payload);
+      }
+
       function buildVietQRUrl(order) {
-        const amt = Math.max(0, Number(order.amount) || 0);
-        if (!settings.bankId || !settings.bankAcc) return '';
-        const owner = encodeURIComponent(removeVietnameseTones(settings.bankOwner || settings.shopName).toUpperCase());
-        return `https://img.vietqr.io/image/${settings.bankId}-${settings.bankAcc}-compact2.png?amount=${amt}&accountName=${owner}`;
+        const amt = Math.max(0, Math.round(Number(order && order.amount) || 0));
+        const bankKey = String(settings.bankId || '').trim();
+        const cleanAcc = String(settings.bankAcc || '').replace(/\s+/g, '').trim();
+        if (!bankKey || !cleanAcc) return '';
+        const owner = encodeURIComponent(removeVietnameseTones(settings.bankOwner || settings.shopName || '').toUpperCase().trim());
+        return `https://img.vietqr.io/image/${encodeURIComponent(bankKey)}-${encodeURIComponent(cleanAcc)}-compact2.png?amount=${amt}&accountName=${owner}`;
       }
 
       function updatePaymentQRDisplay(order) {
@@ -10830,14 +10875,30 @@
         const fallback = document.getElementById('dt-vietqr-fallback');
 
         if (settings.bankId && settings.bankAcc && amt > 0) {
-          qrImg.src = buildVietQRUrl(order);
-          qrImg.classList.remove('hidden');
-          fallback.classList.add('hidden');
+          qrImg.removeAttribute('crossorigin');
+          qrImg.onload = () => {
+            qrImg.classList.remove('hidden');
+            fallback.classList.add('hidden');
+          };
           qrImg.onerror = () => {
+            // Instant 0ms offline/fallback standard EMVCo NAPAS VietQR so QR NEVER disappears!
+            const emv = buildVietQREmvPayload(order);
+            if (emv && typeof generateQrMarkupForPrint === 'function') {
+              const svgMarkup = generateQrMarkupForPrint(emv, 180);
+              if (svgMarkup) {
+                qrImg.classList.add('hidden');
+                fallback.classList.remove('hidden');
+                fallback.innerHTML = `<div class="w-40 h-40 mx-auto bg-white p-1">${svgMarkup.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div><p class="text-[10px] font-bold text-emerald-700 mt-1">VietQR chuẩn NAPAS • ${formatVND(amt)}</p>`;
+                return;
+              }
+            }
             qrImg.classList.add('hidden');
             fallback.classList.remove('hidden');
             fallback.innerHTML = `<p class="text-xs font-bold text-slate-700 mb-1">Không tải được ảnh VietQR</p><p class="text-[11px] text-slate-500">CK ${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId || '')} • STK: <strong>${escapeHtml(settings.bankAcc)}</strong> • <strong>${formatVND(amt)}</strong></p>`;
           };
+          qrImg.src = buildVietQRUrl(order);
+          qrImg.classList.remove('hidden');
+          fallback.classList.add('hidden');
         } else {
           qrImg.classList.add('hidden');
           fallback.classList.remove('hidden');
