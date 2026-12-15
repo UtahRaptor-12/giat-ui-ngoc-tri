@@ -1,5 +1,5 @@
-/* Service Worker - Tiệm giặt ủi Ngọc Trí v9.0.1 (EduToolsVTS Auto-Loader + Dual PWA) */
-const CACHE_NAME = 'ngoctri-pwa-v9.0.1';
+/* Service Worker - Tiệm giặt ủi Ngọc Trí v9.0.3 (EduToolsVTS Auto-Loader + Dual PWA) */
+const CACHE_NAME = 'ngoctri-pwa-v9.0.3';
 const CORE_ASSETS = [
   './',
   './index.html',
