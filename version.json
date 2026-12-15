@@ -1,6 +1,6 @@
 {
-  "version": "v9.0.5",
-  "build": 1797309095384,
+  "version": "v9.0.6",
+  "build": 1797317285312,
   "architecture": "autoloader-edutools-v1",
   "entry": "portal.html"
 }
