@@ -1,8 +1,6 @@
 {
-  "version": "v9.0.0",
-  "build": 9000,
+  "version": "v9.0.1",
+  "build": 1797300930033,
   "architecture": "autoloader-edutools-v1",
-  "entry": "portal.html",
-  "releasedAt": "2026-12-15",
-  "notes": "Áp dụng lõi kiến trúc EduToolsVTS: Tách Auto-Loader (index.html + portal.html), cập nhật 1 chạm qua .ZIP đồng bộ Firebase RTDB & GitHub, tự sao lưu & khôi phục phiên bản (Version Snapshots), chế độ an toàn ?safe=1, và Dual PWA tách riêng App Admin (?mode=admin) & App Nhân viên. Bảo toàn 100% dữ liệu giatui_pro_* và tính năng In 1 chạm + FlashLabel A318 BT từ v8.8.19."
+  "entry": "portal.html"
 }
