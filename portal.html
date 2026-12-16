@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.1.3';
+      var BASE_VER = 'v9.1.4';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -334,6 +334,7 @@
       .print-label-info {
         flex: 1;
         min-width: 0;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -434,6 +435,7 @@
       .print-full-left {
         flex: 1;
         min-width: 0;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -990,7 +992,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.1.3</span>
+            <span id="app-version-badge" class="hidden">v9.1.4</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2894,7 +2896,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.3) -->
+                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.4) -->
                     <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5 text-xs">
                       <div class="text-[11px] font-extrabold text-amber-900">Thông tin hiển thị trên Tem Lưu tiệm &amp; Tem Khách giữ (cài đặt riêng):</div>
                       <div class="flex flex-wrap gap-x-3 gap-y-1.5">
@@ -2925,7 +2927,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.3) -->
+                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.4) -->
                     <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2 text-xs">
                       <div class="text-[11px] font-extrabold text-sky-900">Vị trí chấm tròn bấm ghim Ø5mm (chỉ áp dụng Tem phân biệt):</div>
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3062,13 +3064,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.3</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.4</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.1.3</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.1.4</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3887,7 +3889,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.1.3';
+      const APP_VERSION = 'v9.1.4';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -4636,7 +4638,7 @@
         return { day: lunarDay, month: lunarMonth, year: lunarYear };
       }
 
-      // v9.1.3: Chế độ hiển thị Dương lịch / Song song / Chỉ Âm lịch + tự động ghi "23 Tết, 24 Tết..." từ 23/12 ÂL
+      // v9.1.4: Chế độ hiển thị Dương lịch / Song song / Chỉ Âm lịch + tự động ghi "23 Tết, 24 Tết..." từ 23/12 ÂL
       function getCalendarDisplayMode() {
         const tpl = settings && settings.labelTemplates;
         if (tpl && ['solar', 'both', 'lunar'].includes(tpl.calendarMode)) return tpl.calendarMode;
@@ -8959,7 +8961,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.3)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.4)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9609,9 +9611,9 @@
         if (!isStacked) {
           qrSize = Math.round(Math.min(hPx - pad * 2 - idBlockH, wPx * Math.min(0.48, 0.41 * qrScale)));
           if (qrPos === 'left') {
-            qrX = pad + qrOx;
+            qrX = Math.max(2, pad + qrOx);
             qrY = Math.max(pad, Math.round((hPx - qrSize - idBlockH) / 2)) + qrOy;
-            const divX = pad + qrSize + Math.round(gapPx / 2);
+            const divX = Math.max(pad + qrSize + Math.round(gapPx / 2), qrX + qrSize + Math.round(gapPx / 2));
             if (showDivider) {
               ctx.strokeStyle = '#000000';
               ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
@@ -9623,9 +9625,9 @@
             infoX = divX + Math.round(gapPx / 2);
             infoW = Math.max(40, wPx - pad - infoX);
           } else {
-            qrX = wPx - pad - qrSize + qrOx;
+            qrX = Math.min(wPx - qrSize - 2, wPx - pad - qrSize + qrOx);
             qrY = Math.max(pad, Math.round((hPx - qrSize - idBlockH) / 2)) + qrOy;
-            const divX = wPx - pad - qrSize - Math.round(gapPx / 2);
+            const divX = Math.min(wPx - pad - qrSize - Math.round(gapPx / 2), qrX - Math.round(gapPx / 2));
             if (showDivider) {
               ctx.strokeStyle = '#000000';
               ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
@@ -9677,7 +9679,7 @@
           }
         }
 
-        // v9.1.3: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
+        // v9.1.4: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
         const showStapleZone = cfg.showStapleZone !== false;
         const staplePos = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(cfg.staplePosition) ? cfg.staplePosition : 'top-left';
         const stapleOx = Math.round((Number(cfg.stapleOffsetX) || 0) * scale);
@@ -9702,7 +9704,7 @@
           ctx.arc(stCx, stCy, Math.max(2.5, Math.round(3.4 * scale)), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          // v9.1.3: Wrap text around the 5mm staple circle so Customer Name uses the space beside it!
+          // v9.1.4: Wrap text around the 5mm staple circle so Customer Name uses the space beside it!
         }
         const _stGeom = showStapleZone ? (() => {
           const stR = Math.max(12, Math.round(2.5 * A318_DOTS_PER_MM * scale));
@@ -9713,20 +9715,23 @@
           cy = Math.min(hPx - pad - stR, Math.max(pad + stR, cy + stapleOy));
           return { cx, cy, r: stR };
         })() : null;
+        // v9.1.4: Safe info bounds accounting for infoOx so text NEVER bleeds across divider into QR
+        const effInfoX = Math.max(infoX, infoX + infoOx);
+        const effInfoW = Math.max(36, (infoX + infoW) - effInfoX);
         function getLineBoxAtY(yPos, lineH) {
-          if (!_stGeom) return { x: infoX, w: infoW };
+          if (!_stGeom) return { x: effInfoX, w: effInfoW };
           const padGap = Math.round(5 * scale);
           const vOverlap = (yPos < _stGeom.cy + _stGeom.r + padGap) && ((yPos + (lineH || 14)) > _stGeom.cy - _stGeom.r);
-          if (!vOverlap) return { x: infoX, w: infoW };
-          if (_stGeom.cx < infoX + infoW * 0.48 && (_stGeom.cx + _stGeom.r + padGap) > infoX) {
+          if (!vOverlap) return { x: effInfoX, w: effInfoW };
+          if (_stGeom.cx < infoX + infoW * 0.48 && (_stGeom.cx + _stGeom.r + padGap) > effInfoX) {
             const nx = _stGeom.cx + _stGeom.r + padGap;
-            return { x: nx, w: Math.max(40, (infoX + infoW) - nx) };
+            return { x: nx, w: Math.max(36, (infoX + infoW) - nx) };
           }
-          if (_stGeom.cx > infoX + infoW * 0.52 && (_stGeom.cx - _stGeom.r - padGap) < (infoX + infoW)) {
-            const nw = (_stGeom.cx - _stGeom.r - padGap) - infoX;
-            return { x: infoX, w: Math.max(40, nw) };
+          if (_stGeom.cx > infoX + infoW * 0.52 && (_stGeom.cx - _stGeom.r - padGap) < (effInfoX + effInfoW)) {
+            const nw = (_stGeom.cx - _stGeom.r - padGap) - effInfoX;
+            return { x: effInfoX, w: Math.max(36, nw) };
           }
-          return { x: infoX, w: infoW };
+          return { x: effInfoX, w: effInfoW };
         }
 
         // Draw QR + Order ID
@@ -9786,11 +9791,11 @@
               const raw = order.customerName || 'Khách lẻ';
               const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
               const lh = Math.round(sz * 1.04);
-              const firstBox = (outBlocks.length === 0 && infoValign === 'top') ? getLineBoxAtY(infoY + infoOy, lh) : { x: infoX, w: infoW };
+              const firstBox = (outBlocks.length === 0 && infoValign === 'top') ? getLineBoxAtY(infoY + infoOy, lh) : { x: effInfoX, w: effInfoW };
               const maxNameLines = (isStacked || hMm <= 32) ? 1 : 2;
               // Wrap line 1 to firstBox.w (beside 5mm circle) and line 2 to full infoW
               let lines;
-              if (firstBox.w < infoW - 4 && maxNameLines > 1) {
+              if (firstBox.w < effInfoW - 4 && maxNameLines > 1) {
                 ctx.font = font;
                 const words = String(txt || '').trim().split(/\s+/).filter(Boolean);
                 let l1 = '', wi = 0;
@@ -9804,7 +9809,7 @@
                   l1 += '…';
                 }
                 const restTxt = words.slice(wi).join(' ');
-                lines = restTxt ? [l1, ...wrapLinesForBox(restTxt, font, infoW, maxNameLines - 1)] : [l1];
+                lines = restTxt ? [l1, ...wrapLinesForBox(restTxt, font, effInfoW, maxNameLines - 1)] : [l1];
               } else {
                 lines = wrapLinesForBox(txt, font, firstBox.w, maxNameLines);
               }
@@ -9813,7 +9818,7 @@
               const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`SĐT: ${order.customerPhone}`, font, infoW, 1);
+              const lines = wrapLinesForBox(`SĐT: ${order.customerPhone}`, font, effInfoW, 1);
               if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
             } else if (fKey === 'item' && cfg.showItem !== false) {
               const sz = Math.max(11, Math.round(21.5 * fs * qtyScale * effScale * scale));
@@ -9822,16 +9827,16 @@
               const badgeStyle = cfg.itemBadgeStyle || 'solid';
               if (badgeStyle === 'plain') {
                 const lh = Math.round(sz * 1.08);
-                const lines = wrapLinesForBox(itemLine, font, infoW, 1);
+                const lines = wrapLinesForBox(itemLine, font, effInfoW, 1);
                 if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
               } else {
                 ctx.font = font;
                 const pillPadX = Math.round(6 * scale);
                 const pillPadY = Math.round(2.5 * scale);
                 let pillTxt = itemLine;
-                while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (infoW - pillPadX * 2)) pillTxt = pillTxt.slice(0, -1);
+                while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (effInfoW - pillPadX * 2)) pillTxt = pillTxt.slice(0, -1);
                 if (pillTxt !== itemLine) pillTxt = pillTxt.slice(0, -1) + '…';
-                const pillW = Math.min(infoW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
+                const pillW = Math.min(effInfoW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
                 const pillH = sz + pillPadY * 2;
                 outBlocks.push({ type: 'pill', font, pillTxt, pillW, pillH, pillPadX, pillPadY, badgeStyle, gapAfter: Math.round(3.5 * sizeRatio * scale) });
               }
@@ -9840,19 +9845,19 @@
               const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const qtyLine = entry.customQtyLine || `SL: ${itemCount} (${idx + 1}/${itemCount})`;
               const lh = Math.round(sz * 1.06);
-              const lines = wrapLinesForBox(qtyLine, font, infoW, 1);
+              const lines = wrapLinesForBox(qtyLine, font, effInfoW, 1);
               if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'due' && cfg.showDue !== false) {
               const sz = Math.max(10, Math.round(15 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, font, infoW, 1);
+              const lines = wrapLinesForBox(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, font, effInfoW, 1);
               if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'received' && cfg.showReceived !== false) {
               const sz = Math.max(9.5, Math.round(12.5 * fs * metaScale * effScale * scale));
               const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, font, infoW, 1);
+              const lines = wrapLinesForBox(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, font, effInfoW, 1);
               if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: 0 });
             }
           });
@@ -9877,6 +9882,10 @@
         const baseInfoX = infoX + infoOx;
         const maxBottomY = infoY + infoH + Math.round(4 * scale);
 
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(infoX, infoY, infoW, infoH + Math.round(4 * scale));
+        ctx.clip();
         ctx.textBaseline = 'top';
         blocks.forEach((b) => {
           const bh = b.type === 'pill' ? b.pillH : (b.lines.length * b.lh);
@@ -9884,7 +9893,7 @@
           ctx.font = b.font;
           if (b.type === 'pill') {
             const lb = getLineBoxAtY(curY, b.pillH);
-            const lBaseX = lb.x + infoOx;
+            const lBaseX = lb.x;
             let px = lBaseX;
             if (infoAlign === 'center') px = lBaseX + Math.round((lb.w - b.pillW) / 2);
             else if (infoAlign === 'right') px = lBaseX + (lb.w - b.pillW);
@@ -9909,15 +9918,16 @@
             b.lines.forEach((ln) => {
               if (curY + b.lh <= maxBottomY + Math.round(4 * scale)) {
                 const lb = getLineBoxAtY(curY, b.lh);
-                const lBaseX = lb.x + infoOx;
+                const lBaseX = lb.x;
                 const drawX = infoAlign === 'center' ? (lBaseX + Math.round(lb.w / 2)) : (infoAlign === 'right' ? (lBaseX + lb.w) : lBaseX);
-                ctx.fillText(ln, drawX, curY);
+                ctx.fillText(ln, drawX, curY, lb.w);
                 curY += b.lh;
               }
             });
             curY += b.gapAfter;
           }
         });
+        ctx.restore();
         ctx.textAlign = 'left';
 
         return { canvas, widthMm: wMm, heightMm: hMm };
@@ -9963,7 +9973,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.1.3: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.1.4: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -9993,9 +10003,9 @@
         if (!isStacked) {
           qrSize = Math.round(Math.min(bodyH - capBlockH, wPx * Math.min(0.46, 0.39 * qrScale)));
           if (qrPos === 'left') {
-            qrX = pad + qrOx;
+            qrX = Math.max(2, pad + qrOx);
             qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capBlockH) / 2)) + qrOy;
-            const divX = pad + qrSize + Math.round(gapPx / 2);
+            const divX = Math.max(pad + qrSize + Math.round(gapPx / 2), qrX + qrSize + Math.round(gapPx / 2));
             if (showDivider) {
               ctx.strokeStyle = '#000000';
               ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
@@ -10007,9 +10017,9 @@
             infoX = divX + Math.round(gapPx / 2);
             infoW = Math.max(40, wPx - pad - infoX);
           } else {
-            qrX = wPx - pad - qrSize + qrOx;
+            qrX = Math.min(wPx - qrSize - 2, wPx - pad - qrSize + qrOx);
             qrY = bodyTop + Math.max(0, Math.round((bodyH - qrSize - capBlockH) / 2)) + qrOy;
-            const divX = wPx - pad - qrSize - Math.round(gapPx / 2);
+            const divX = Math.min(wPx - pad - qrSize - Math.round(gapPx / 2), qrX - Math.round(gapPx / 2));
             if (showDivider) {
               ctx.strokeStyle = '#000000';
               ctx.lineWidth = Math.max(1, Math.round(1.2 * scale));
@@ -10103,8 +10113,9 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.1.3: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.1.4: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
+        const _wrapFullW = Math.max(36, infoW - Math.max(0, infoOx));
         function buildFullBlocks(effScale) {
           const outBlocks = [];
           let itemsRendered = false;
@@ -10116,13 +10127,13 @@
               const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
               const lh = Math.round(sz * 1.04);
               const nameMaxL = isStacked ? 2 : 3;
-              const lines = wrapFullLines(txt, font, infoW, nameMaxL);
+              const lines = wrapFullLines(txt, font, _wrapFullW, nameMaxL);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
             } else if (fKey === 'phone' && cfg.fullShowPhone !== false && order.customerPhone) {
               const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, infoW, 1);
+              const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, _wrapFullW, 1);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
             } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && cfg.fullShowItems !== false) {
               itemsRendered = true;
@@ -10130,19 +10141,19 @@
               const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
               const maxL = (isStacked || hMm <= 32) ? 1 : 2;
-              const lines = wrapFullLines(copy.itemsLine || '', font, infoW, maxL);
+              const lines = wrapFullLines(copy.itemsLine || '', font, _wrapFullW, maxL);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'due' && cfg.fullShowDue !== false) {
               const sz = Math.max(10, Math.round(14.5 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, infoW, 1);
+              const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, _wrapFullW, 1);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1 * sizeRatio * scale) });
             } else if (fKey === 'received' && cfg.fullShowReceived !== false) {
               const sz = Math.max(9, Math.round(12 * fs * metaScale * effScale * scale));
               const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapFullLines(`Nhận: ${copy.createdShort || ''}`, font, infoW, 1);
+              const lines = wrapFullLines(`Nhận: ${copy.createdShort || ''}`, font, _wrapFullW, 1);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: 0 });
             }
           });
@@ -10160,8 +10171,13 @@
         else if (infoValign === 'bottom') curY = infoY + Math.max(0, infoH - totalContentH);
         curY += infoOy;
 
-        const baseInfoX = infoX + infoOx;
-        const drawX = infoAlign === 'center' ? (baseInfoX + Math.round(infoW / 2)) : (infoAlign === 'right' ? (baseInfoX + infoW) : baseInfoX);
+        const effFullX = Math.max(infoX, infoX + infoOx);
+        const effFullW = Math.max(36, (infoX + infoW) - effFullX);
+        const drawX = infoAlign === 'center' ? (effFullX + Math.round(effFullW / 2)) : (infoAlign === 'right' ? (effFullX + effFullW) : effFullX);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(infoX, infoY, infoW, infoH + Math.round(2 * scale));
+        ctx.clip();
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
         ctx.textAlign = infoAlign;
@@ -10169,12 +10185,13 @@
           ctx.font = b.font;
           b.lines.forEach((ln) => {
             if (curY + Math.min(b.lh, 12) <= bodyBottom + Math.round(2 * scale)) {
-              ctx.fillText(ln, drawX, curY);
+              ctx.fillText(ln, drawX, curY, effFullW);
               curY += b.lh;
             }
           });
           curY += b.gapAfter;
         });
+        ctx.restore();
         ctx.textAlign = 'left';
 
         // Footer
@@ -10488,7 +10505,7 @@
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
 
         const isIOS = isAppleMobileDevice();
-        // v9.1.3: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
+        // v9.1.4: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
           const canShareFiles = typeof navigator.share === 'function' && (
             typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
@@ -11064,7 +11081,7 @@
         }
       }
 
-      // v9.1.3: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
+      // v9.1.4: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
       function restoreDeliveredOrderByAdmin(orderId, openInDeliver = true) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền lấy lại đơn hàng đã giao từ kho.', 'error');
@@ -11102,7 +11119,7 @@
         return true;
       }
 
-      // v9.1.3: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
+      // v9.1.4: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
       function deleteOrderFromArchiveByAdmin(orderId) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền xóa đơn hàng trong Kho lưu trữ.', 'error');
@@ -13435,7 +13452,7 @@
         }
       }
 
-      // v9.1.3: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
+      // v9.1.4: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
       function boostQrContrastInPlace(data) {
         let minL = 255, maxL = 0;
         for (let i = 0; i < data.length; i += 16) {
@@ -13487,7 +13504,7 @@
         if (!cameraStream) return;
         const now = performance.now();
         const video = document.getElementById('qr-video');
-        // v9.1.3: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
+        // v9.1.4: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
         if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 50 && !_qrDetectBusy) {
           _qrLastScanAt = now;
           _qrFrameTick++;
@@ -14735,7 +14752,7 @@
           if (!quickInfoOrderId || !isSuperAdmin()) return;
           deleteOrderFromArchiveByAdmin(quickInfoOrderId);
         });
-        // v9.1.3: Delivered QR Alert modal buttons
+        // v9.1.4: Delivered QR Alert modal buttons
         const closeQrdAlert = () => document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
         document.getElementById('btn-qrd-close')?.addEventListener('click', closeQrdAlert);
         document.getElementById('btn-qrd-close-x')?.addEventListener('click', closeQrdAlert);
@@ -14763,7 +14780,7 @@
           switchWarehouseHubTab('database');
           openOrderQuickInfoModal(oid);
         });
-        // v9.1.3: QR Camera Torch & Zoom controls
+        // v9.1.4: QR Camera Torch & Zoom controls
         document.getElementById('btn-qr-torch')?.addEventListener('click', async () => {
           if (!cameraStream) return;
           const track = cameraStream.getVideoTracks()[0];
