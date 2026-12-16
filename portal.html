@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.1.0';
+      var BASE_VER = 'v9.1.1';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -990,7 +990,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.1.0</span>
+            <span id="app-version-badge" class="hidden">v9.1.1</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2885,8 +2885,67 @@
                         </label>
                         <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-sky-700">
                           <input id="set-tpl-show-staple" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-600" />
-                          <span>Vùng bấm ghim (góc trái trên tem đồ)</span>
+                          <span>Chấm tròn bấm ghim Ø5mm (tem đồ)</span>
                         </label>
+                      </div>
+                    </div>
+
+                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.1) -->
+                    <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5 text-xs">
+                      <div class="text-[11px] font-extrabold text-amber-900">Thông tin hiển thị trên Tem Lưu tiệm &amp; Tem Khách giữ (cài đặt riêng):</div>
+                      <div class="flex flex-wrap gap-x-3 gap-y-1.5">
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-phone" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>SĐT khách</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-items" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>Danh sách món &amp; SL</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-due" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>Ngày giao</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-received" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>Giờ nhận</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-divider" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>Vạch ngăn QR</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                          <input id="set-tpl-full-show-footer" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-600" />
+                          <span>Chân trang (Tên &amp; SĐT tiệm)</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.1) -->
+                    <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2 text-xs">
+                      <div class="text-[11px] font-extrabold text-sky-900">Vị trí chấm tròn bấm ghim Ø5mm (chỉ áp dụng Tem phân biệt):</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                          <label for="set-tpl-staple-pos" class="block text-[11px] font-bold text-slate-700 mb-1">Góc đặt chấm ghim</label>
+                          <select id="set-tpl-staple-pos" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                            <option value="top-left" selected>Góc Trái Trên (Mặc định)</option>
+                            <option value="top-right">Góc Phải Trên</option>
+                            <option value="bottom-left">Góc Trái Dưới</option>
+                            <option value="bottom-right">Góc Phải Dưới</option>
+                          </select>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-white border border-slate-200">
+                          <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                            <span>Dịch ngang X</span><span id="val-tpl-staple-ox" class="text-sky-700 font-mono">0</span>
+                          </div>
+                          <input id="set-tpl-staple-ox" type="range" min="-30" max="30" step="1" value="0" class="w-full accent-sky-600 mt-1" />
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-white border border-slate-200">
+                          <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                            <span>Dịch dọc Y</span><span id="val-tpl-staple-oy" class="text-sky-700 font-mono">0</span>
+                          </div>
+                          <input id="set-tpl-staple-oy" type="range" min="-30" max="30" step="1" value="0" class="w-full accent-sky-600 mt-1" />
+                        </div>
                       </div>
                     </div>
 
@@ -2999,13 +3058,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.0</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.1</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.1.0</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.1.1</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3824,7 +3883,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.1.0';
+      const APP_VERSION = 'v9.1.1';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3910,6 +3969,15 @@
           showOrderId: true,
           showDivider: true,
           showStapleZone: true,
+          staplePosition: 'top-left',
+          stapleOffsetX: 0,
+          stapleOffsetY: 0,
+          fullShowPhone: true,
+          fullShowItems: true,
+          fullShowDue: true,
+          fullShowReceived: true,
+          fullShowDivider: true,
+          fullShowFooter: true,
           qrPosition: 'right',
           infoAlign: 'left',
           infoValign: 'top',
@@ -8276,6 +8344,15 @@
           showOrderId: t.showOrderId !== false,
           showDivider: t.showDivider !== false,
           showStapleZone: t.showStapleZone !== false,
+          staplePosition: ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(t.staplePosition) ? t.staplePosition : 'top-left',
+          stapleOffsetX: clamp(t.stapleOffsetX, -30, 30, 0),
+          stapleOffsetY: clamp(t.stapleOffsetY, -30, 30, 0),
+          fullShowPhone: t.fullShowPhone !== false,
+          fullShowItems: t.fullShowItems !== false,
+          fullShowDue: t.fullShowDue !== false,
+          fullShowReceived: t.fullShowReceived !== false,
+          fullShowDivider: t.fullShowDivider !== false,
+          fullShowFooter: t.fullShowFooter !== false,
           qrPosition: ['right', 'left', 'top', 'bottom'].includes(t.qrPosition) ? t.qrPosition : 'right',
           infoAlign: ['left', 'center', 'right'].includes(t.infoAlign) ? t.infoAlign : 'left',
           infoValign: ['top', 'middle', 'bottom'].includes(t.infoValign) ? t.infoValign : 'top',
@@ -8328,6 +8405,15 @@
           showOrderId: g('set-tpl-show-order-id') ? Boolean(g('set-tpl-show-order-id').checked) : true,
           showDivider: g('set-tpl-show-divider') ? Boolean(g('set-tpl-show-divider').checked) : true,
           showStapleZone: g('set-tpl-show-staple') ? Boolean(g('set-tpl-show-staple').checked) : true,
+          staplePosition: g('set-tpl-staple-pos')?.value || cur.staplePosition || 'top-left',
+          stapleOffsetX: parseInt(g('set-tpl-staple-ox')?.value, 10) || 0,
+          stapleOffsetY: parseInt(g('set-tpl-staple-oy')?.value, 10) || 0,
+          fullShowPhone: g('set-tpl-full-show-phone') ? Boolean(g('set-tpl-full-show-phone').checked) : true,
+          fullShowItems: g('set-tpl-full-show-items') ? Boolean(g('set-tpl-full-show-items').checked) : true,
+          fullShowDue: g('set-tpl-full-show-due') ? Boolean(g('set-tpl-full-show-due').checked) : true,
+          fullShowReceived: g('set-tpl-full-show-received') ? Boolean(g('set-tpl-full-show-received').checked) : true,
+          fullShowDivider: g('set-tpl-full-show-divider') ? Boolean(g('set-tpl-full-show-divider').checked) : true,
+          fullShowFooter: g('set-tpl-full-show-footer') ? Boolean(g('set-tpl-full-show-footer').checked) : true,
           qrPosition: g('set-tpl-qr-pos')?.value || cur.qrPosition || 'right',
           infoAlign: g('set-tpl-info-align')?.value || cur.infoAlign || 'left',
           infoValign: g('set-tpl-info-valign')?.value || cur.infoValign || 'top',
@@ -8393,6 +8479,8 @@
         setRaw('val-tpl-qr-oy', cfg.qrOffsetY);
         setRaw('val-tpl-info-ox', cfg.infoOffsetX);
         setRaw('val-tpl-info-oy', cfg.infoOffsetY);
+        setRaw('val-tpl-staple-ox', cfg.stapleOffsetX);
+        setRaw('val-tpl-staple-oy', cfg.stapleOffsetY);
         try {
           const sampleOrder = {
             id: 'NT-261215-001',
@@ -8793,12 +8881,18 @@
             const alignItemsCss = cfg.infoAlign === 'center' ? 'center' : (cfg.infoAlign === 'right' ? 'flex-end' : 'flex-start');
             const justifyCss = cfg.infoValign === 'middle' ? 'center' : (cfg.infoValign === 'bottom' ? 'flex-end' : 'flex-start');
             label.style.flexDirection = flexDir;
-            const stapleHtml = cfg.showStapleZone !== false
-              ? `<div style="width:17.5mm;height:6.4mm;border:0.35mm dashed #000;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4mm;margin-bottom:0.8mm;align-self:flex-start;flex-shrink:0;"><div style="width:9mm;height:1.1mm;border-left:0.45mm solid #000;border-right:0.45mm solid #000;border-bottom:0.5mm solid #000;"></div><div style="font-size:4.8pt;font-weight:800;line-height:1;letter-spacing:0.2px;color:#000;">BẤM GHIM</div></div>`
+            const stPos = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(cfg.staplePosition) ? cfg.staplePosition : 'top-left';
+            const stOxMm = ((Number(cfg.stapleOffsetX) || 0) * 0.125).toFixed(2);
+            const stOyMm = ((Number(cfg.stapleOffsetY) || 0) * 0.125).toFixed(2);
+            const stPosCss = (stPos.startsWith('bottom') ? 'bottom:1.6mm;' : 'top:1.6mm;') + (stPos.endsWith('right') ? 'right:1.6mm;' : 'left:1.6mm;');
+            const stapleDotHtml = cfg.showStapleZone !== false
+              ? `<div style="position:absolute;${stPosCss}width:5mm;height:5mm;border:0.35mm solid #000;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;transform:translate(${stOxMm}mm,${stOyMm}mm);pointer-events:none;z-index:2;"><div style="width:1.1mm;height:1.1mm;border-radius:50%;background:#000;"></div></div>`
               : '';
+            const infoPadTopCss = (cfg.showStapleZone !== false && stPos === 'top-left' && cfg.qrPosition !== 'left' && cfg.qrPosition !== 'top') ? 'padding-top:5.8mm;' : '';
+            label.style.position = 'relative';
             label.innerHTML = `
-              <div class="print-label-info" style="align-items:${alignItemsCss};justify-content:${justifyCss};text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
-                ${stapleHtml}
+              ${stapleDotHtml}
+              <div class="print-label-info" style="${infoPadTopCss}align-items:${alignItemsCss};justify-content:${justifyCss};text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
                 ${orderedHtml}
               </div>
               <div class="print-label-qr-col" style="transform:translate(${Math.round((cfg.qrOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.qrOffsetY || 0) * 0.25)}mm);${cfg.qrPosition === 'left' ? 'border-left:none;padding-left:0;border-right:' + (cfg.showDivider === false ? 'none' : '0.25mm solid #000') + ';padding-right:1.4mm;' : (cfg.qrPosition === 'top' || cfg.qrPosition === 'bottom' ? 'border-left:none;padding-left:0;' : '')}">
@@ -8809,7 +8903,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.0)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.1)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -8818,13 +8912,13 @@
             let itemsAdded = false;
             const fullOrderedHtml = (cfg.fieldOrder || ['name', 'phone', 'item', 'qty', 'due', 'received']).map(k => {
               if (k === 'name') return `<div class="print-full-name" style="font-weight:${cfg.nameWeight || 900};">${escapeHtml(fullDispName)}</div>`;
-              if (k === 'phone' && cfg.showPhone !== false && order.customerPhone) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};">SĐT: <strong>${escapeHtml(order.customerPhone)}</strong></div>`;
-              if ((k === 'item' || k === 'qty') && !itemsAdded && (cfg.showItem !== false || cfg.showQty !== false)) {
+              if (k === 'phone' && cfg.fullShowPhone !== false && order.customerPhone) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};">SĐT: <strong>${escapeHtml(order.customerPhone)}</strong></div>`;
+              if ((k === 'item' || k === 'qty') && !itemsAdded && cfg.fullShowItems !== false) {
                 itemsAdded = true;
                 return `<div class="print-full-items" style="font-size:${(8.2 * cfg.fontScale * (cfg.qtySizeScale || 1)).toFixed(1)}pt;font-weight:${cfg.qtyWeight || 900};">${escapeHtml(copy.itemsLine)}</div>`;
               }
-              if (k === 'due' && cfg.showDue !== false) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>`;
-              if (k === 'received' && cfg.showReceived !== false) return `<div class="print-full-line" style="font-weight:${Math.min(cfg.metaWeight || 700, 700)};">Nhận: ${escapeHtml(copy.createdShort)}</div>`;
+              if (k === 'due' && cfg.fullShowDue !== false) return `<div class="print-full-line" style="font-weight:${cfg.metaWeight || 700};"><strong>Giao: ${escapeHtml(copy.dueFull)}</strong></div>`;
+              if (k === 'received' && cfg.fullShowReceived !== false) return `<div class="print-full-line" style="font-weight:${Math.min(cfg.metaWeight || 700, 700)};">Nhận: ${escapeHtml(copy.createdShort)}</div>`;
               return '';
             }).join('');
             const fullFlexDir = cfg.qrPosition === 'left' ? 'row-reverse' : (cfg.qrPosition === 'top' ? 'column-reverse' : (cfg.qrPosition === 'bottom' ? 'column' : 'row'));
@@ -8844,7 +8938,7 @@
                   <div class="print-full-qr-cap">${escapeHtml(copy.caption)}</div>
                 </div>
               </div>
-              <div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>
+              ${cfg.fullShowFooter !== false ? `<div class="print-full-footer">${escapeHtml(copy.footerLine)}</div>` : ''}
             `;
             frag.appendChild(label);
           });
@@ -9527,43 +9621,39 @@
           }
         }
 
-        // v9.1.0: Dedicated top-left Staple Zone (above Customer Name) ONLY on Item Label
+        // v9.1.1: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
         const showStapleZone = cfg.showStapleZone !== false;
+        const staplePos = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(cfg.staplePosition) ? cfg.staplePosition : 'top-left';
+        const stapleOx = Math.round((Number(cfg.stapleOffsetX) || 0) * scale);
+        const stapleOy = Math.round((Number(cfg.stapleOffsetY) || 0) * scale);
         if (showStapleZone) {
-          const stapleH = Math.max(32, Math.round(52 * sizeRatio * scale));
-          const stapleGap = Math.max(4, Math.round(6 * sizeRatio * scale));
-          const stapleW = Math.min(infoW, Math.max(96, Math.round(142 * sizeRatio * scale)));
-          const stapleX = infoX;
-          const stapleY = infoY;
+          // Exact ~5mm diameter at 203 DPI (8 dots/mm -> 40 dots diameter -> radius = 20 dots)
+          const stRadius = Math.max(12, Math.round(2.5 * A318_DOTS_PER_MM * scale));
+          const stMargin = pad + stRadius + Math.round(3 * scale);
+          let stCx = staplePos.endsWith('right') ? (wPx - stMargin) : stMargin;
+          let stCy = staplePos.startsWith('bottom') ? (hPx - stMargin) : stMargin;
+          stCx = Math.min(wPx - pad - stRadius, Math.max(pad + stRadius, stCx + stapleOx));
+          stCy = Math.min(hPx - pad - stRadius, Math.max(pad + stRadius, stCy + stapleOy));
           ctx.save();
           ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(1.2, 1.5 * scale);
-          ctx.setLineDash([Math.round(5 * scale), Math.round(3 * scale)]);
-          ctx.strokeRect(stapleX + Math.round(1 * scale), stapleY + Math.round(1 * scale), stapleW - Math.round(2 * scale), stapleH - Math.round(2 * scale));
-          ctx.setLineDash([]);
-          // Solid staple target guide line (centered in upper half of box so real staple lands squarely inside)
-          const barW = Math.min(stapleW - Math.round(24 * scale), Math.round(72 * sizeRatio * scale));
-          const barX1 = stapleX + Math.round((stapleW - barW) / 2);
-          const barX2 = barX1 + barW;
-          const barY = stapleY + Math.round(stapleH * 0.36);
-          const tickH = Math.max(3, Math.round(5 * sizeRatio * scale));
-          ctx.lineWidth = Math.max(2, Math.round(2.4 * scale));
-          ctx.beginPath();
-          ctx.moveTo(barX1, barY - tickH);
-          ctx.lineTo(barX1, barY);
-          ctx.lineTo(barX2, barY);
-          ctx.lineTo(barX2, barY - tickH);
-          ctx.stroke();
-          // Crisp micro-label inside staple zone
           ctx.fillStyle = '#000000';
-          ctx.textBaseline = 'top';
-          ctx.textAlign = 'center';
-          const stFontSz = Math.max(8, Math.round(10.5 * sizeRatio * scale));
-          ctx.font = `800 ${stFontSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          ctx.fillText('BẤM GHIM', stapleX + Math.round(stapleW / 2), barY + Math.round(4 * scale));
+          ctx.lineWidth = Math.max(1.6, 2 * scale);
+          ctx.beginPath();
+          ctx.arc(stCx, stCy, stRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          // Crisp center dot
+          ctx.beginPath();
+          ctx.arc(stCx, stCy, Math.max(2.5, Math.round(3.4 * scale)), 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
-          infoY += (stapleH + stapleGap);
-          infoH = Math.max(30, infoH - (stapleH + stapleGap));
+          // Reserve clean top space above Customer Name when circle sits in top-left above info column
+          if (staplePos === 'top-left' && qrPos !== 'left' && qrPos !== 'top') {
+            const reserveH = Math.max(0, (stCy + stRadius + Math.round(5 * scale)) - infoY);
+            if (reserveH > 0 && reserveH < Math.round(hPx * 0.45)) {
+              infoY += reserveH;
+              infoH = Math.max(30, infoH - reserveH);
+            }
+          }
         }
 
         // Draw QR + Order ID
@@ -9770,11 +9860,12 @@
         ctx.fillText(order.id || '', wPx - pad - Math.round(6 * scale) - idW, pad + hdrH / 2);
 
         const bodyTop = pad + hdrH + Math.round(4 * sizeRatio * scale);
-        const footerH = Math.round(17 * sizeRatio * scale);
+        const showFullFooter = cfg.fullShowFooter !== false;
+        const footerH = showFullFooter ? Math.round(17 * sizeRatio * scale) : 0;
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.1.0: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.1.1: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -9782,7 +9873,7 @@
         const nameW = Number(cfg.nameWeight) || 900;
         const qtyW = Number(cfg.qtyWeight) || 900;
         const metaW = Number(cfg.metaWeight) || 700;
-        const showDivider = cfg.showDivider !== false;
+        const showDivider = cfg.fullShowDivider !== false;
         const qrPos = ['right', 'left', 'top', 'bottom'].includes(cfg.qrPosition) ? cfg.qrPosition : 'right';
         const infoAlign = ['left', 'center', 'right'].includes(cfg.infoAlign) ? cfg.infoAlign : 'left';
         const infoValign = ['top', 'middle', 'bottom'].includes(cfg.infoValign) ? cfg.infoValign : 'top';
@@ -9914,7 +10005,7 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.1.0: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.1.1: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
         function buildFullBlocks(effScale) {
           const outBlocks = [];
@@ -9929,13 +10020,13 @@
               const nameMaxL = isStacked ? 2 : 3;
               const lines = wrapFullLines(txt, font, infoW, nameMaxL);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
-            } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
+            } else if (fKey === 'phone' && cfg.fullShowPhone !== false && order.customerPhone) {
               const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
               const lines = wrapFullLines(`SĐT: ${order.customerPhone}`, font, infoW, 1);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1.5 * sizeRatio * scale) });
-            } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && (cfg.showItem !== false || cfg.showQty !== false)) {
+            } else if ((fKey === 'item' || fKey === 'qty') && !itemsRendered && cfg.fullShowItems !== false) {
               itemsRendered = true;
               const sz = Math.max(11, Math.round(19 * fs * qtyScale * effScale * scale));
               const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
@@ -9943,13 +10034,13 @@
               const maxL = (isStacked || hMm <= 32) ? 1 : 2;
               const lines = wrapFullLines(copy.itemsLine || '', font, infoW, maxL);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-            } else if (fKey === 'due' && cfg.showDue !== false) {
+            } else if (fKey === 'due' && cfg.fullShowDue !== false) {
               const sz = Math.max(10, Math.round(14.5 * fs * metaScale * effScale * scale));
               const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
               const lines = wrapFullLines(`Giao: ${copy.dueFull || ''}`, font, infoW, 1);
               if (lines.length) outBlocks.push({ font, lh, lines, gapAfter: Math.round(1 * sizeRatio * scale) });
-            } else if (fKey === 'received' && cfg.showReceived !== false) {
+            } else if (fKey === 'received' && cfg.fullShowReceived !== false) {
               const sz = Math.max(9, Math.round(12 * fs * metaScale * effScale * scale));
               const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
@@ -9989,6 +10080,7 @@
         ctx.textAlign = 'left';
 
         // Footer
+        if (showFullFooter) {
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
         ctx.beginPath();
@@ -9997,6 +10089,7 @@
         ctx.stroke();
         ctx.font = `700 ${Math.max(9, Math.round(11.5 * fs * scale))}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
         drawWrappedCanvasText(ctx, copy.footerLine || '', pad, hPx - pad - footerH + Math.round(3 * scale), wPx - pad * 2, Math.round(14 * scale), 1);
+        }
 
         return { canvas, widthMm: wMm, heightMm: hMm };
       }
@@ -10297,7 +10390,7 @@
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
 
         const isIOS = isAppleMobileDevice();
-        // v9.1.0: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
+        // v9.1.1: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
           const canShareFiles = typeof navigator.share === 'function' && (
             typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
@@ -10873,7 +10966,7 @@
         }
       }
 
-      // v9.1.0: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
+      // v9.1.1: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
       function restoreDeliveredOrderByAdmin(orderId, openInDeliver = true) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền lấy lại đơn hàng đã giao từ kho.', 'error');
@@ -10911,7 +11004,7 @@
         return true;
       }
 
-      // v9.1.0: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
+      // v9.1.1: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
       function deleteOrderFromArchiveByAdmin(orderId) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền xóa đơn hàng trong Kho lưu trữ.', 'error');
@@ -12713,6 +12806,15 @@
         _setChk('set-tpl-show-order-id', tplLoad.showOrderId);
         _setChk('set-tpl-show-divider', tplLoad.showDivider);
         _setChk('set-tpl-show-staple', tplLoad.showStapleZone);
+        _setVal('set-tpl-staple-pos', tplLoad.staplePosition);
+        _setVal('set-tpl-staple-ox', tplLoad.stapleOffsetX);
+        _setVal('set-tpl-staple-oy', tplLoad.stapleOffsetY);
+        _setChk('set-tpl-full-show-phone', tplLoad.fullShowPhone);
+        _setChk('set-tpl-full-show-items', tplLoad.fullShowItems);
+        _setChk('set-tpl-full-show-due', tplLoad.fullShowDue);
+        _setChk('set-tpl-full-show-received', tplLoad.fullShowReceived);
+        _setChk('set-tpl-full-show-divider', tplLoad.fullShowDivider);
+        _setChk('set-tpl-full-show-footer', tplLoad.fullShowFooter);
         _setVal('set-tpl-qr-pos', tplLoad.qrPosition);
         _setVal('set-tpl-info-align', tplLoad.infoAlign);
         _setVal('set-tpl-info-valign', tplLoad.infoValign);
@@ -13234,7 +13336,7 @@
         }
       }
 
-      // v9.1.0: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
+      // v9.1.1: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
       function boostQrContrastInPlace(data) {
         let minL = 255, maxL = 0;
         for (let i = 0; i < data.length; i += 16) {
@@ -13286,7 +13388,7 @@
         if (!cameraStream) return;
         const now = performance.now();
         const video = document.getElementById('qr-video');
-        // v9.1.0: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
+        // v9.1.1: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
         if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 50 && !_qrDetectBusy) {
           _qrLastScanAt = now;
           _qrFrameTick++;
@@ -14534,7 +14636,7 @@
           if (!quickInfoOrderId || !isSuperAdmin()) return;
           deleteOrderFromArchiveByAdmin(quickInfoOrderId);
         });
-        // v9.1.0: Delivered QR Alert modal buttons
+        // v9.1.1: Delivered QR Alert modal buttons
         const closeQrdAlert = () => document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
         document.getElementById('btn-qrd-close')?.addEventListener('click', closeQrdAlert);
         document.getElementById('btn-qrd-close-x')?.addEventListener('click', closeQrdAlert);
@@ -14562,7 +14664,7 @@
           switchWarehouseHubTab('database');
           openOrderQuickInfoModal(oid);
         });
-        // v9.1.0: QR Camera Torch & Zoom controls
+        // v9.1.1: QR Camera Torch & Zoom controls
         document.getElementById('btn-qr-torch')?.addEventListener('click', async () => {
           if (!cameraStream) return;
           const track = cameraStream.getVideoTracks()[0];
