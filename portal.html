@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.0.8';
+      var BASE_VER = 'v9.1.0';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -990,7 +990,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.0.8</span>
+            <span id="app-version-badge" class="hidden">v9.1.0</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2883,6 +2883,10 @@
                           <input id="set-tpl-show-divider" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-600" />
                           <span>Vạch ngăn QR</span>
                         </label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-sky-700">
+                          <input id="set-tpl-show-staple" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-600" />
+                          <span>Vùng bấm ghim (góc trái trên tem đồ)</span>
+                        </label>
                       </div>
                     </div>
 
@@ -2995,13 +2999,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.0.8</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.0</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.0.8</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.1.0</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3592,7 +3596,17 @@
             </button>
           </div>
           <div id="qr-scan-frame" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div class="w-48 h-48 border-2 border-sky-400 rounded-2xl shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"></div>
+            <div class="w-52 h-52 border-2 border-sky-400 rounded-2xl shadow-[0_0_0_9999px_rgba(15,23,42,0.40)] relative">
+              <div class="absolute inset-x-2 top-1/2 h-0.5 bg-sky-400/80 animate-pulse"></div>
+            </div>
+          </div>
+          <div id="qr-cam-controls" class="hidden absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2 z-10">
+            <button type="button" id="btn-qr-torch" class="hidden px-3 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-[11px] font-bold backdrop-blur-xs border border-white/20 flex items-center gap-1.5">
+              <span>🔦</span><span id="qr-torch-label">Bật đèn</span>
+            </button>
+            <button type="button" id="btn-qr-zoom" class="ml-auto px-3 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-[11px] font-bold backdrop-blur-xs border border-white/20 flex items-center gap-1">
+              <span>🔍</span><span id="qr-zoom-label">Zoom 1×</span>
+            </button>
           </div>
         </div>
 
@@ -3635,12 +3649,59 @@
         </button>
       </div>
       <div id="qi-body" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto text-xs sm:text-sm"></div>
-      <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" id="btn-qi-delete-order" class="hidden py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all">
+          <span>🗑️ Xóa đơn</span>
+        </button>
+        <button type="button" id="btn-qi-restore-delivered" class="hidden py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-xs">
+          <span>↩️ Lấy lại từ kho (Chưa giao)</span>
+        </button>
         <button type="button" id="btn-qi-open-deliver" class="hidden py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all">
           <i data-lucide="external-link" class="w-4 h-4"></i>
           <span>Mở xử lý giao đồ</span>
         </button>
         <button type="button" id="btn-qi-close-footer" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition-all">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CẢNH BÁO QUÉT QR ĐƠN ĐÃ GIAO ==================== -->
+  <div id="modal-qr-delivered-alert" class="hidden fixed inset-0 z-[75] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-amber-200">
+      <div class="px-5 py-4 bg-gradient-to-r from-amber-500 to-rose-500 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg shrink-0">⚠️</span>
+          <div class="min-w-0">
+            <h3 class="font-extrabold text-base leading-tight">Cảnh báo trạng thái đơn</h3>
+            <p id="qrd-order-meta" class="text-xs text-amber-50 font-semibold truncate mt-0.5">Mã đơn • Tên khách</p>
+          </div>
+        </div>
+        <button type="button" id="btn-qrd-close-x" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-sm">
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 font-extrabold text-center text-base leading-snug">
+          Đơn hàng đã giao, vui lòng kiểm tra lại.
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold">Khách hàng:</span>
+            <span id="qrd-customer-name" class="font-extrabold text-slate-900 text-right">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold">Mã đơn:</span>
+            <span id="qrd-order-id" class="font-mono font-extrabold text-sky-700">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200">
+            <span class="text-slate-500 font-semibold">Thời gian cập nhật đã giao:</span>
+            <span id="qrd-delivered-at" class="font-extrabold text-emerald-700 text-right">—</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button type="button" id="btn-qrd-admin-restore" class="hidden py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex-1 sm:flex-none">↩️ Lấy lại đơn</button>
+          <button type="button" id="btn-qrd-admin-archive" class="hidden py-2.5 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex-1 sm:flex-none">Xem trong kho</button>
+          <button type="button" id="btn-qrd-scan-again" class="py-2.5 px-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200">Quét mã khác</button>
+          <button type="button" id="btn-qrd-close" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">Đóng</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3763,7 +3824,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.0.8';
+      const APP_VERSION = 'v9.1.0';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3848,6 +3909,7 @@
           showReceived: true,
           showOrderId: true,
           showDivider: true,
+          showStapleZone: true,
           qrPosition: 'right',
           infoAlign: 'left',
           infoValign: 'top',
@@ -7959,6 +8021,10 @@
         if (stEl) stEl.innerHTML = getStatusBadgeHtml(order.status);
         if (nameEl) nameEl.textContent = order.customerName || 'Khách hàng';
         if (btnDeliv) btnDeliv.classList.toggle('hidden', !canDeliver() || order.status === 'delivered');
+        const btnRestore = document.getElementById('btn-qi-restore-delivered');
+        if (btnRestore) btnRestore.classList.toggle('hidden', !(isSuperAdmin() && order.status === 'delivered'));
+        const btnDelQi = document.getElementById('btn-qi-delete-order');
+        if (btnDelQi) btnDelQi.classList.toggle('hidden', !isSuperAdmin());
 
         const shelfLbl = getOrderShelfLabel(order);
         const ovDays = getOrderOverdueDays(order, getTodayISO(0));
@@ -7984,8 +8050,8 @@
               <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(formatDateTimeVN(order.receivedAt))}</p>
             </div>
             <div>
-              <p class="text-[11px] text-slate-400 font-semibold">Hẹn lấy đồ</p>
-              <p class="font-bold ${ovDays > 0 ? 'text-rose-600' : 'text-sky-700'} mt-0.5">${escapeHtml(formatDueDateTimeVN(order))}${ovDays > 0 ? ` (Quá ${ovDays} ngày)` : ''}</p>
+              <p class="text-[11px] text-slate-400 font-semibold">${order.status === 'delivered' ? 'Thời gian cập nhật đã giao' : 'Hẹn lấy đồ'}</p>
+              <p class="font-bold ${order.status === 'delivered' ? 'text-emerald-700' : (ovDays > 0 ? 'text-rose-600' : 'text-sky-700')} mt-0.5">${order.status === 'delivered' ? escapeHtml(formatDateTimeVN(order.deliveredAt || order.updatedAt || order.receivedAt)) : `${escapeHtml(formatDueDateTimeVN(order))}${ovDays > 0 ? ` (Quá ${ovDays} ngày)` : ''}`}</p>
             </div>
             <div>
               <p class="text-[11px] text-slate-400 font-semibold">Tổng số tem / món</p>
@@ -8209,6 +8275,7 @@
           showReceived: t.showReceived !== false,
           showOrderId: t.showOrderId !== false,
           showDivider: t.showDivider !== false,
+          showStapleZone: t.showStapleZone !== false,
           qrPosition: ['right', 'left', 'top', 'bottom'].includes(t.qrPosition) ? t.qrPosition : 'right',
           infoAlign: ['left', 'center', 'right'].includes(t.infoAlign) ? t.infoAlign : 'left',
           infoValign: ['top', 'middle', 'bottom'].includes(t.infoValign) ? t.infoValign : 'top',
@@ -8260,6 +8327,7 @@
           showReceived: g('set-tpl-show-recv') ? Boolean(g('set-tpl-show-recv').checked) : true,
           showOrderId: g('set-tpl-show-order-id') ? Boolean(g('set-tpl-show-order-id').checked) : true,
           showDivider: g('set-tpl-show-divider') ? Boolean(g('set-tpl-show-divider').checked) : true,
+          showStapleZone: g('set-tpl-show-staple') ? Boolean(g('set-tpl-show-staple').checked) : true,
           qrPosition: g('set-tpl-qr-pos')?.value || cur.qrPosition || 'right',
           infoAlign: g('set-tpl-info-align')?.value || cur.infoAlign || 'left',
           infoValign: g('set-tpl-info-valign')?.value || cur.infoValign || 'top',
@@ -8725,8 +8793,12 @@
             const alignItemsCss = cfg.infoAlign === 'center' ? 'center' : (cfg.infoAlign === 'right' ? 'flex-end' : 'flex-start');
             const justifyCss = cfg.infoValign === 'middle' ? 'center' : (cfg.infoValign === 'bottom' ? 'flex-end' : 'flex-start');
             label.style.flexDirection = flexDir;
+            const stapleHtml = cfg.showStapleZone !== false
+              ? `<div style="width:17.5mm;height:6.4mm;border:0.35mm dashed #000;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4mm;margin-bottom:0.8mm;align-self:flex-start;flex-shrink:0;"><div style="width:9mm;height:1.1mm;border-left:0.45mm solid #000;border-right:0.45mm solid #000;border-bottom:0.5mm solid #000;"></div><div style="font-size:4.8pt;font-weight:800;line-height:1;letter-spacing:0.2px;color:#000;">BẤM GHIM</div></div>`
+              : '';
             label.innerHTML = `
               <div class="print-label-info" style="align-items:${alignItemsCss};justify-content:${justifyCss};text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
+                ${stapleHtml}
                 ${orderedHtml}
               </div>
               <div class="print-label-qr-col" style="transform:translate(${Math.round((cfg.qrOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.qrOffsetY || 0) * 0.25)}mm);${cfg.qrPosition === 'left' ? 'border-left:none;padding-left:0;border-right:' + (cfg.showDivider === false ? 'none' : '0.25mm solid #000') + ';padding-right:1.4mm;' : (cfg.qrPosition === 'top' || cfg.qrPosition === 'bottom' ? 'border-left:none;padding-left:0;' : '')}">
@@ -8737,7 +8809,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.0.8)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.0)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9455,6 +9527,45 @@
           }
         }
 
+        // v9.1.0: Dedicated top-left Staple Zone (above Customer Name) ONLY on Item Label
+        const showStapleZone = cfg.showStapleZone !== false;
+        if (showStapleZone) {
+          const stapleH = Math.max(32, Math.round(52 * sizeRatio * scale));
+          const stapleGap = Math.max(4, Math.round(6 * sizeRatio * scale));
+          const stapleW = Math.min(infoW, Math.max(96, Math.round(142 * sizeRatio * scale)));
+          const stapleX = infoX;
+          const stapleY = infoY;
+          ctx.save();
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = Math.max(1.2, 1.5 * scale);
+          ctx.setLineDash([Math.round(5 * scale), Math.round(3 * scale)]);
+          ctx.strokeRect(stapleX + Math.round(1 * scale), stapleY + Math.round(1 * scale), stapleW - Math.round(2 * scale), stapleH - Math.round(2 * scale));
+          ctx.setLineDash([]);
+          // Solid staple target guide line (centered in upper half of box so real staple lands squarely inside)
+          const barW = Math.min(stapleW - Math.round(24 * scale), Math.round(72 * sizeRatio * scale));
+          const barX1 = stapleX + Math.round((stapleW - barW) / 2);
+          const barX2 = barX1 + barW;
+          const barY = stapleY + Math.round(stapleH * 0.36);
+          const tickH = Math.max(3, Math.round(5 * sizeRatio * scale));
+          ctx.lineWidth = Math.max(2, Math.round(2.4 * scale));
+          ctx.beginPath();
+          ctx.moveTo(barX1, barY - tickH);
+          ctx.lineTo(barX1, barY);
+          ctx.lineTo(barX2, barY);
+          ctx.lineTo(barX2, barY - tickH);
+          ctx.stroke();
+          // Crisp micro-label inside staple zone
+          ctx.fillStyle = '#000000';
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'center';
+          const stFontSz = Math.max(8, Math.round(10.5 * sizeRatio * scale));
+          ctx.font = `800 ${stFontSz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+          ctx.fillText('BẤM GHIM', stapleX + Math.round(stapleW / 2), barY + Math.round(4 * scale));
+          ctx.restore();
+          infoY += (stapleH + stapleGap);
+          infoH = Math.max(30, infoH - (stapleH + stapleGap));
+        }
+
         // Draw QR + Order ID
         drawQrMatrixOnCanvas(ctx, qrPayload, qrX, qrY, qrSize);
         if (showOrderId) {
@@ -9501,70 +9612,79 @@
           return out;
         }
 
-        // Build ordered field blocks to compute total height (for top/middle/bottom valign)
+                // Build ordered field blocks with auto-fit height safeguard so Staple Zone never clips bottom lines
         const vScale = isStacked ? 0.82 : 1;
-        const blocks = [];
-        fieldOrder.forEach((fKey) => {
-          if (fKey === 'name') {
-            const sz = Math.max(13, Math.round(35 * fs * nameScale * vScale * scale));
-            const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const raw = order.customerName || 'Khách lẻ';
-            const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
-            const lh = Math.round(sz * 1.04);
-            const lines = wrapLinesForBox(txt, font, infoW, (isStacked || hMm <= 32) ? 1 : 2);
-            if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-          } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
-            const sz = Math.max(10, Math.round(15.5 * fs * metaScale * vScale * scale));
-            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const lines = wrapLinesForBox(`SĐT: ${order.customerPhone}`, font, infoW, 1);
-            if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(3 * sizeRatio * scale) });
-          } else if (fKey === 'item' && cfg.showItem !== false) {
-            const sz = Math.max(11, Math.round(21.5 * fs * qtyScale * vScale * scale));
-            const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const itemLine = entry.customTitle || `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
-            const badgeStyle = cfg.itemBadgeStyle || 'solid';
-            if (badgeStyle === 'plain') {
+        function buildItemBlocks(effScale) {
+          const outBlocks = [];
+          fieldOrder.forEach((fKey) => {
+            if (fKey === 'name') {
+              const sz = Math.max(13, Math.round(35 * fs * nameScale * effScale * scale));
+              const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const raw = order.customerName || 'Khách lẻ';
+              const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
+              const lh = Math.round(sz * 1.04);
+              const lines = wrapLinesForBox(txt, font, infoW, (isStacked || hMm <= 32) ? 1 : 2);
+              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+            } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
+              const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
+              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
               const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(itemLine, font, infoW, 1);
-              if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-            } else {
-              ctx.font = font;
-              const pillPadX = Math.round(6 * scale);
-              const pillPadY = Math.round(2.5 * scale);
-              let pillTxt = itemLine;
-              while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (infoW - pillPadX * 2)) pillTxt = pillTxt.slice(0, -1);
-              if (pillTxt !== itemLine) pillTxt = pillTxt.slice(0, -1) + '…';
-              const pillW = Math.min(infoW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
-              const pillH = sz + pillPadY * 2;
-              blocks.push({ type: 'pill', font, pillTxt, pillW, pillH, pillPadX, pillPadY, badgeStyle, gapAfter: Math.round(4 * sizeRatio * scale) });
+              const lines = wrapLinesForBox(`SĐT: ${order.customerPhone}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
+            } else if (fKey === 'item' && cfg.showItem !== false) {
+              const sz = Math.max(11, Math.round(21.5 * fs * qtyScale * effScale * scale));
+              const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const itemLine = entry.customTitle || `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
+              const badgeStyle = cfg.itemBadgeStyle || 'solid';
+              if (badgeStyle === 'plain') {
+                const lh = Math.round(sz * 1.08);
+                const lines = wrapLinesForBox(itemLine, font, infoW, 1);
+                if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+              } else {
+                ctx.font = font;
+                const pillPadX = Math.round(6 * scale);
+                const pillPadY = Math.round(2.5 * scale);
+                let pillTxt = itemLine;
+                while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (infoW - pillPadX * 2)) pillTxt = pillTxt.slice(0, -1);
+                if (pillTxt !== itemLine) pillTxt = pillTxt.slice(0, -1) + '…';
+                const pillW = Math.min(infoW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
+                const pillH = sz + pillPadY * 2;
+                outBlocks.push({ type: 'pill', font, pillTxt, pillW, pillH, pillPadX, pillPadY, badgeStyle, gapAfter: Math.round(3.5 * sizeRatio * scale) });
+              }
+            } else if (fKey === 'qty' && cfg.showQty !== false) {
+              const sz = Math.max(12, Math.round(25 * fs * qtyScale * effScale * scale));
+              const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const qtyLine = entry.customQtyLine || `SL: ${itemCount} (${idx + 1}/${itemCount})`;
+              const lh = Math.round(sz * 1.06);
+              const lines = wrapLinesForBox(qtyLine, font, infoW, 1);
+              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+            } else if (fKey === 'due' && cfg.showDue !== false) {
+              const sz = Math.max(10, Math.round(15 * fs * metaScale * effScale * scale));
+              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const lines = wrapLinesForBox(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+            } else if (fKey === 'received' && cfg.showReceived !== false) {
+              const sz = Math.max(9.5, Math.round(12.5 * fs * metaScale * effScale * scale));
+              const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const lh = Math.round(sz * 1.08);
+              const lines = wrapLinesForBox(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, font, infoW, 1);
+              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: 0 });
             }
-          } else if (fKey === 'qty' && cfg.showQty !== false) {
-            const sz = Math.max(12, Math.round(25 * fs * qtyScale * vScale * scale));
-            const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const qtyLine = entry.customQtyLine || `SL: ${itemCount} (${idx + 1}/${itemCount})`;
-            const lh = Math.round(sz * 1.06);
-            const lines = wrapLinesForBox(qtyLine, font, infoW, 1);
-            if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-          } else if (fKey === 'due' && cfg.showDue !== false) {
-            const sz = Math.max(10, Math.round(15 * fs * metaScale * vScale * scale));
-            const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.1);
-            const lines = wrapLinesForBox(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, font, infoW, 1);
-            if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
-          } else if (fKey === 'received' && cfg.showReceived !== false) {
-            const sz = Math.max(9.5, Math.round(12 * fs * metaScale * vScale * scale));
-            const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-            const lh = Math.round(sz * 1.08);
-            const lines = wrapLinesForBox(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, font, infoW, 1);
-            if (lines.length) blocks.push({ type: 'text', font, lh, lines, gapAfter: 0 });
-          }
-        });
-
-        const totalContentH = blocks.reduce((acc, b, bi) => {
+          });
+          return outBlocks;
+        }
+        const calcBlocksH = (arr) => arr.reduce((acc, b, bi) => {
           const bh = b.type === 'pill' ? b.pillH : (b.lines.length * b.lh);
-          return acc + bh + (bi < blocks.length - 1 ? b.gapAfter : 0);
+          return acc + bh + (bi < arr.length - 1 ? b.gapAfter : 0);
         }, 0);
+        let blocks = buildItemBlocks(vScale);
+        let totalContentH = calcBlocksH(blocks);
+        if (totalContentH > infoH && infoH > 24) {
+          const fitRatio = Math.max(0.74, (infoH - Math.round(2 * scale)) / totalContentH);
+          blocks = buildItemBlocks(vScale * fitRatio);
+          totalContentH = calcBlocksH(blocks);
+        }
 
         let curY = infoY;
         if (infoValign === 'middle') curY = infoY + Math.max(0, Math.round((infoH - totalContentH) / 2));
@@ -9654,7 +9774,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.0.8: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.1.0: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -9794,7 +9914,7 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.0.8: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.1.0: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
         function buildFullBlocks(effScale) {
           const outBlocks = [];
@@ -10177,7 +10297,7 @@
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
 
         const isIOS = isAppleMobileDevice();
-        // v9.0.8: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
+        // v9.1.0: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
           const canShareFiles = typeof navigator.share === 'function' && (
             typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
@@ -10751,6 +10871,78 @@
         } else {
           showToast(`Đã chuyển "${o.customerName}" sang Đang giặt`, 'info');
         }
+      }
+
+      // v9.1.0: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
+      function restoreDeliveredOrderByAdmin(orderId, openInDeliver = true) {
+        if (!isSuperAdmin()) {
+          showToast('Chỉ Admin mới có quyền lấy lại đơn hàng đã giao từ kho.', 'error');
+          return false;
+        }
+        const o = orders.find(x => x.id === orderId);
+        if (!o) {
+          showToast('Không tìm thấy đơn hàng cần khôi phục.', 'error');
+          return false;
+        }
+        if (o.status !== 'delivered') {
+          showToast(`Đơn ${o.id} hiện không ở trạng thái Đã giao.`, 'info');
+          return false;
+        }
+        o.status = 'ready';
+        delete o.deliveredAt;
+        o.updatedAt = new Date().toISOString();
+        safeSetStorage(STORAGE_KEY_ORDERS, orders);
+        selectedOrderId = o.id;
+        updateActiveBadges();
+        renderDeliverTab();
+        renderRecentReceived();
+        renderAdminWarehouseTab();
+        if (typeof renderAdminDatabaseTab === 'function') renderAdminDatabaseTab();
+        if (typeof renderAdminOrdersTable === 'function') renderAdminOrdersTable();
+        maybeAutoSyncDrive();
+        closeOrderQuickInfoModal();
+        document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
+        showToast(`Đã lấy lại đơn ${o.id} (${o.customerName}) về danh sách Chờ giao (Đã giặt xong)!`, 'success');
+        if (openInDeliver) {
+          deliverFilter = 'all';
+          switchTab('deliver');
+          setTimeout(() => { try { openMobileDeliverDetail(); } catch (_) {} }, 80);
+        }
+        return true;
+      }
+
+      // v9.1.0: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
+      function deleteOrderFromArchiveByAdmin(orderId) {
+        if (!isSuperAdmin()) {
+          showToast('Chỉ Admin mới có quyền xóa đơn hàng trong Kho lưu trữ.', 'error');
+          return false;
+        }
+        const o = orders.find(x => x.id === orderId);
+        if (!o) {
+          showToast('Không tìm thấy đơn hàng cần xóa.', 'error');
+          return false;
+        }
+        openConfirm(
+          'Xóa đơn hàng khỏi Kho lưu trữ?',
+          `Bạn có chắc muốn xóa vĩnh viễn đơn ${o.id} của khách "${o.customerName}"? Thao tác này không thể hoàn tác.`,
+          () => {
+            markOrderDeletedLocally(o.id);
+            orders = orders.filter(x => x.id !== o.id);
+            safeSetStorage(STORAGE_KEY_ORDERS, orders);
+            if (selectedOrderId === o.id) selectedOrderId = getFirstActiveOrderId();
+            closeOrderQuickInfoModal();
+            document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
+            updateActiveBadges();
+            renderDeliverTab();
+            renderRecentReceived();
+            renderAdminWarehouseTab();
+            if (typeof renderAdminDatabaseTab === 'function') renderAdminDatabaseTab();
+            if (typeof renderAdminOrdersTable === 'function') renderAdminOrdersTable();
+            maybeAutoSyncDrive();
+            showToast(`Đã xóa đơn ${o.id} (${o.customerName}) khỏi Kho lưu trữ.`, 'info');
+          }
+        );
+        return true;
       }
 
       function formatOrderItemText(order, k) {
@@ -12106,7 +12298,13 @@
                       <td class="py-2.5 px-3 text-center">${(o.items && o.items['Mùng']) || 0}</td>
                       <td class="py-2.5 px-3 text-center font-bold">${o.totalQty || 0}</td>
                       <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${escapeHtml(formatDateTimeVN(o.receivedAt))}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${o.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'ready' ? 'bg-sky-100 text-sky-800' : o.status === 'pending' ? 'bg-slate-200 text-slate-800' : 'bg-amber-100 text-amber-800'}">${getOrderStatusLabelVN(o.status)}</span></td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${o.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'ready' ? 'bg-sky-100 text-sky-800' : o.status === 'pending' ? 'bg-slate-200 text-slate-800' : 'bg-amber-100 text-amber-800'}">${getOrderStatusLabelVN(o.status)}</span>
+                          ${(o.status === 'delivered' && isSuperAdmin()) ? `<button type="button" data-db-restore-order="${escapeHtml(o.id)}" title="Lấy ngược đơn này khỏi kho về mục Giao đồ" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold transition-all">↩️ Lấy lại</button>` : ''}
+                          ${isSuperAdmin() ? `<button type="button" data-db-delete-order="${escapeHtml(o.id)}" title="Xóa vĩnh viễn đơn này khỏi Kho lưu trữ" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-extrabold transition-all">🗑️ Xóa</button>` : ''}
+                        </div>
+                      </td>
                       <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${formatVND(o.amount || 0)}</td>
                       <td class="py-2.5 px-3 whitespace-nowrap">${o.paid ? '<span class="text-emerald-700 font-bold">Đã thanh toán</span>' : '<span class="text-rose-600 font-semibold">Chưa thanh toán</span>'}</td>
                       <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml((o.createdBy || SUPER_ADMIN_EMAIL).split('@')[0])}</td>
@@ -12514,6 +12712,7 @@
         _setChk('set-tpl-show-recv', tplLoad.showReceived);
         _setChk('set-tpl-show-order-id', tplLoad.showOrderId);
         _setChk('set-tpl-show-divider', tplLoad.showDivider);
+        _setChk('set-tpl-show-staple', tplLoad.showStapleZone);
         _setVal('set-tpl-qr-pos', tplLoad.qrPosition);
         _setVal('set-tpl-info-align', tplLoad.infoAlign);
         _setVal('set-tpl-info-valign', tplLoad.infoValign);
@@ -12912,14 +13111,29 @@
         startCameraScanner();
       }
 
+      let _qrTorchOn = false;
+      let _qrZoomLevel = 1;
+      let _qrFrameTick = 0;
+
       function stopCamera() {
         if (scanRafId) { cancelAnimationFrame(scanRafId); scanRafId = null; }
         if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+        _qrTorchOn = false;
+        _qrZoomLevel = 1;
         const video = document.getElementById('qr-video');
-        video.srcObject = null;
-        video.classList.add('hidden');
-        document.getElementById('qr-scan-frame').classList.add('hidden');
-        document.getElementById('qr-camera-placeholder').classList.remove('hidden');
+        if (video) {
+          video.srcObject = null;
+          video.style.transform = '';
+          video.classList.add('hidden');
+        }
+        document.getElementById('qr-scan-frame')?.classList.add('hidden');
+        document.getElementById('qr-cam-controls')?.classList.add('hidden');
+        document.getElementById('btn-qr-torch')?.classList.add('hidden');
+        const tLbl = document.getElementById('qr-torch-label');
+        if (tLbl) tLbl.textContent = 'Bật đèn';
+        const zLbl = document.getElementById('qr-zoom-label');
+        if (zLbl) zLbl.textContent = 'Zoom 1×';
+        document.getElementById('qr-camera-placeholder')?.classList.remove('hidden');
       }
 
       function closeScannerModal() {
@@ -12934,6 +13148,27 @@
       let _qrLastMissText = '';
       let _qrLastMissAt = 0;
 
+      async function applyQrCameraEnhancements(track, targetZoom = 1, targetTorch = false) {
+        if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+        try {
+          const caps = track.getCapabilities() || {};
+          const adv = {};
+          if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+          if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+          if (caps.torch) {
+            document.getElementById('btn-qr-torch')?.classList.remove('hidden');
+            adv.torch = Boolean(targetTorch);
+          }
+          if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+            const clamped = Math.min(caps.zoom.max, Math.max(caps.zoom.min, targetZoom));
+            adv.zoom = clamped;
+          }
+          if (Object.keys(adv).length) {
+            await track.applyConstraints({ advanced: [adv] });
+          }
+        } catch (_) {}
+      }
+
       async function startCameraScanner() {
         if (cameraStream || _cameraStarting) return;
         const msgEl = document.getElementById('qr-camera-msg');
@@ -12946,11 +13181,23 @@
           let stream = null;
           try {
             stream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920, min: 1280 },
+                height: { ideal: 1080, min: 720 },
+                frameRate: { ideal: 30 }
+              },
               audio: false
             });
           } catch (firstErr) {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+              });
+            } catch (secondErr) {
+              stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
           }
           // If user closed scanner modal while camera permission was resolving, stop stream immediately to avoid leak
           const modalEl = document.getElementById('modal-scanner');
@@ -12965,11 +13212,20 @@
           video.classList.remove('hidden');
           document.getElementById('qr-camera-placeholder').classList.add('hidden');
           document.getElementById('qr-scan-frame').classList.remove('hidden');
+          document.getElementById('qr-cam-controls')?.classList.remove('hidden');
+
+          // Enable continuous autofocus + detect torch/zoom capabilities for rapid close-up thermal label scanning
+          const vTrack = cameraStream.getVideoTracks()[0];
+          _qrTorchOn = false;
+          _qrZoomLevel = 1;
+          applyQrCameraEnhancements(vTrack, 1, false);
+
           if (!_qrBarcodeDetector && typeof BarcodeDetector !== 'undefined') {
             try { _qrBarcodeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { _qrBarcodeDetector = null; }
           }
           _qrLastScanAt = 0;
           _qrDetectBusy = false;
+          _qrFrameTick = 0;
           scanVideoFrame();
         } catch (err) {
           if (msgEl) msgEl.textContent = 'Không thể mở camera tự động (cần cấp quyền Camera trên Safari/Chrome HTTPS). Bấm "Bật Camera" để thử lại hoặc quét từ ảnh.';
@@ -12978,13 +13234,63 @@
         }
       }
 
+      // v9.1.0: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
+      function boostQrContrastInPlace(data) {
+        let minL = 255, maxL = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          const l = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+          if (l < minL) minL = l;
+          if (l > maxL) maxL = l;
+        }
+        const span = maxL - minL;
+        if (span < 18 || span > 210) return;
+        const scale = 255 / span;
+        for (let i = 0; i < data.length; i += 4) {
+          const l = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+          let v = (l - minL) * scale;
+          v = v < 0 ? 0 : (v > 255 ? 255 : v);
+          data[i] = data[i + 1] = data[i + 2] = v;
+        }
+      }
+
+      function decodeVideoWithJsQrHighSensitivity(video, centerCrop) {
+        if (typeof jsQR === 'undefined') return null;
+        const canvas = document.getElementById('qr-canvas');
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (centerCrop) {
+          const cropFrac = 0.62;
+          const side = Math.min(vw, vh) * cropFrac;
+          sw = Math.max(180, Math.round(side));
+          sh = Math.max(180, Math.round(side));
+          sx = Math.max(0, Math.round((vw - sw) / 2));
+          sy = Math.max(0, Math.round((vh - sh) / 2));
+        }
+        const targetMax = centerCrop ? 680 : 760;
+        const scale = Math.min(1, targetMax / Math.max(sw, sh));
+        canvas.width = Math.max(160, Math.round(sw * scale));
+        canvas.height = Math.max(120, Math.round(sh * scale));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+        if (!code && centerCrop) {
+          boostQrContrastInPlace(imageData.data);
+          code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
+        }
+        return code && code.data ? code.data : null;
+      }
+
       function scanVideoFrame() {
         if (!cameraStream) return;
         const now = performance.now();
         const video = document.getElementById('qr-video');
-        if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 110 && !_qrDetectBusy) {
+        // v9.1.0: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
+        if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 50 && !_qrDetectBusy) {
           _qrLastScanAt = now;
-          if (_qrBarcodeDetector) {
+          _qrFrameTick++;
+          if (_qrBarcodeDetector && (_qrFrameTick % 4 !== 0)) {
             _qrDetectBusy = true;
             _qrBarcodeDetector.detect(video).then(codes => {
               _qrDetectBusy = false;
@@ -12997,17 +13303,10 @@
               _qrBarcodeDetector = null;
             });
           } else if (typeof jsQR !== 'undefined') {
-            const canvas = document.getElementById('qr-canvas');
-            const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
-            canvas.width = Math.max(160, Math.round(video.videoWidth * scale));
-            canvas.height = Math.max(120, Math.round(video.videoHeight * scale));
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
-            if (code && code.data) {
-              if (handleScannedQRData(code.data, true)) return;
-            }
+            // Alternate high-res center ROI crop (sharp on small 60x40mm labels) and full frame
+            const useCenterCrop = (_qrFrameTick % 2 === 1);
+            const decoded = decodeVideoWithJsQrHighSensitivity(video, useCenterCrop);
+            if (decoded && handleScannedQRData(decoded, true)) return;
           }
         }
         scanRafId = requestAnimationFrame(scanVideoFrame);
@@ -13051,20 +13350,24 @@
           try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
           closeScannerModal();
           if (found.status === 'delivered') {
-            if (isSuperAdmin()) {
-              scannerLookupMode = 'deliver';
-              currentDbView = 'orders';
-              const dbFilter = document.getElementById('db-status-filter');
-              if (dbFilter) dbFilter.value = 'delivered';
-              const dbSearch = document.getElementById('db-search-input');
-              if (dbSearch) dbSearch.value = found.id;
-              switchTab('warehouse');
-              switchWarehouseHubTab('database');
-              openOrderQuickInfoModal(found.id);
-              showToast(`Đơn ${found.id} (${found.customerName}) đã giao — đang mở trong Kho lưu trữ Admin.`, 'info');
-            } else {
-              showToast(`Đơn ${found.id} đã giao và chuyển vào Kho lưu trữ (chỉ Admin có quyền xem).`, 'info');
+            const delivTimeStr = formatDateTimeVN(found.deliveredAt || found.updatedAt || found.receivedAt);
+            const alertModal = document.getElementById('modal-qr-delivered-alert');
+            if (alertModal) {
+              alertModal.dataset.orderId = found.id;
+              const metaEl = document.getElementById('qrd-order-meta');
+              if (metaEl) metaEl.textContent = `${found.id} • ${found.customerName || 'Khách hàng'}`;
+              const nameEl = document.getElementById('qrd-customer-name');
+              if (nameEl) nameEl.textContent = found.customerName || 'Khách hàng';
+              const idEl = document.getElementById('qrd-order-id');
+              if (idEl) idEl.textContent = found.id;
+              const dtEl = document.getElementById('qrd-delivered-at');
+              if (dtEl) dtEl.textContent = delivTimeStr;
+              const isAdm = isSuperAdmin();
+              document.getElementById('btn-qrd-admin-restore')?.classList.toggle('hidden', !isAdm);
+              document.getElementById('btn-qrd-admin-archive')?.classList.toggle('hidden', !isAdm);
+              alertModal.classList.remove('hidden');
             }
+            showToast(`Đơn hàng đã giao, vui lòng kiểm tra lại. (Cập nhật: ${delivTimeStr})`, 'warning');
             return true;
           }
           const shelfLbl = getOrderShelfLabel(found);
@@ -13548,6 +13851,19 @@
           dbTableWrap.addEventListener('click', e => {
             const img = e.target.closest('[data-db-zoom-photo]');
             if (img) { openLightbox(img.dataset.dbZoomPhoto); return; }
+            const restoreOrdBtn = e.target.closest('[data-db-restore-order]');
+            if (restoreOrdBtn) {
+              const oid = restoreOrdBtn.dataset.dbRestoreOrder;
+              if (confirm(`Lấy lại đơn ${oid} từ Kho lưu trữ về trạng thái "Đã giặt xong" để xử lý tiếp?`)) {
+                restoreDeliveredOrderByAdmin(oid, false);
+              }
+              return;
+            }
+            const delOrdBtn = e.target.closest('[data-db-delete-order]');
+            if (delOrdBtn) {
+              deleteOrderFromArchiveByAdmin(delOrdBtn.dataset.dbDeleteOrder);
+              return;
+            }
             const viewOrdBtn = e.target.closest('[data-db-view-order]');
             if (viewOrdBtn) { openOrderQuickInfoModal(viewOrdBtn.dataset.dbViewOrder); return; }
           });
@@ -14207,6 +14523,76 @@
           deliverFilter = 'all';
           switchTab('deliver');
           setTimeout(() => { openMobileDeliverDetail(); }, 80);
+        });
+        document.getElementById('btn-qi-restore-delivered')?.addEventListener('click', () => {
+          if (!quickInfoOrderId || !isSuperAdmin()) return;
+          if (confirm(`Lấy lại đơn ${quickInfoOrderId} từ Kho lưu trữ về trạng thái "Đã giặt xong" để xử lý tiếp?`)) {
+            restoreDeliveredOrderByAdmin(quickInfoOrderId, true);
+          }
+        });
+        document.getElementById('btn-qi-delete-order')?.addEventListener('click', () => {
+          if (!quickInfoOrderId || !isSuperAdmin()) return;
+          deleteOrderFromArchiveByAdmin(quickInfoOrderId);
+        });
+        // v9.1.0: Delivered QR Alert modal buttons
+        const closeQrdAlert = () => document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
+        document.getElementById('btn-qrd-close')?.addEventListener('click', closeQrdAlert);
+        document.getElementById('btn-qrd-close-x')?.addEventListener('click', closeQrdAlert);
+        document.getElementById('btn-qrd-scan-again')?.addEventListener('click', () => {
+          closeQrdAlert();
+          openScannerModal(scannerLookupMode || 'deliver');
+        });
+        document.getElementById('btn-qrd-admin-restore')?.addEventListener('click', () => {
+          const oid = document.getElementById('modal-qr-delivered-alert')?.dataset.orderId;
+          if (!oid || !isSuperAdmin()) return;
+          if (confirm(`Lấy lại đơn ${oid} từ Kho lưu trữ về trạng thái "Đã giặt xong" để xử lý tiếp?`)) {
+            restoreDeliveredOrderByAdmin(oid, true);
+          }
+        });
+        document.getElementById('btn-qrd-admin-archive')?.addEventListener('click', () => {
+          const oid = document.getElementById('modal-qr-delivered-alert')?.dataset.orderId;
+          closeQrdAlert();
+          if (!oid || !isSuperAdmin()) return;
+          currentDbView = 'orders';
+          const dbFilter = document.getElementById('db-status-filter');
+          if (dbFilter) dbFilter.value = 'delivered';
+          const dbSearch = document.getElementById('db-search-input');
+          if (dbSearch) dbSearch.value = oid;
+          switchTab('warehouse');
+          switchWarehouseHubTab('database');
+          openOrderQuickInfoModal(oid);
+        });
+        // v9.1.0: QR Camera Torch & Zoom controls
+        document.getElementById('btn-qr-torch')?.addEventListener('click', async () => {
+          if (!cameraStream) return;
+          const track = cameraStream.getVideoTracks()[0];
+          _qrTorchOn = !_qrTorchOn;
+          await applyQrCameraEnhancements(track, _qrZoomLevel, _qrTorchOn);
+          const lbl = document.getElementById('qr-torch-label');
+          if (lbl) lbl.textContent = _qrTorchOn ? 'Tắt đèn' : 'Bật đèn';
+        });
+        document.getElementById('btn-qr-zoom')?.addEventListener('click', async () => {
+          if (!cameraStream) return;
+          const track = cameraStream.getVideoTracks()[0];
+          const steps = [1, 1.6, 2.2];
+          const nextIdx = (steps.indexOf(_qrZoomLevel) + 1) % steps.length;
+          _qrZoomLevel = steps[nextIdx];
+          const lbl = document.getElementById('qr-zoom-label');
+          if (lbl) lbl.textContent = `Zoom ${_qrZoomLevel}×`;
+          let appliedHardwareZoom = false;
+          if (track && typeof track.getCapabilities === 'function') {
+            try {
+              const caps = track.getCapabilities() || {};
+              if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max > 1.05) {
+                await applyQrCameraEnhancements(track, _qrZoomLevel, _qrTorchOn);
+                appliedHardwareZoom = true;
+              }
+            } catch (_) {}
+          }
+          const video = document.getElementById('qr-video');
+          if (video) {
+            video.style.transform = appliedHardwareZoom ? '' : (_qrZoomLevel > 1 ? `scale(${_qrZoomLevel})` : '');
+          }
         });
 
         const dtClothesKgInp = document.getElementById('dt-clothes-kg-input');
