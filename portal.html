@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.1.1';
+      var BASE_VER = 'v9.1.3';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -990,7 +990,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.1.1</span>
+            <span id="app-version-badge" class="hidden">v9.1.3</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2758,10 +2758,14 @@
                       <input id="set-tpl-show-addr" type="checkbox" class="w-4 h-4 accent-sky-600" />
                       <span>Hiện địa chỉ trên tem khách</span>
                     </label>
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-                      <input id="set-tpl-lunar-always" type="checkbox" class="w-4 h-4 accent-sky-600" />
-                      <span>Luôn hiện ngày Âm lịch</span>
-                    </label>
+                    <div class="inline-flex items-center gap-2">
+                      <label for="set-tpl-calendar-mode" class="font-semibold text-slate-700">Ngày hiển thị:</label>
+                      <select id="set-tpl-calendar-mode" class="h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                        <option value="solar">Dương lịch (tự ghi 23 Tết… từ 23/12 ÂL)</option>
+                        <option value="both">Song song Dương + Âm lịch</option>
+                        <option value="lunar">Chỉ Âm lịch (23 Tết, 24 Tết…)</option>
+                      </select>
+                    </div>
                   </div>
 
                   <!-- v9.0.3: TRÌNH TÙY BIẾN TEM IN CHI TIẾT CHO ADMIN -->
@@ -2890,7 +2894,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.1) -->
+                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.3) -->
                     <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5 text-xs">
                       <div class="text-[11px] font-extrabold text-amber-900">Thông tin hiển thị trên Tem Lưu tiệm &amp; Tem Khách giữ (cài đặt riêng):</div>
                       <div class="flex flex-wrap gap-x-3 gap-y-1.5">
@@ -2921,7 +2925,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.1) -->
+                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.3) -->
                     <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2 text-xs">
                       <div class="text-[11px] font-extrabold text-sky-900">Vị trí chấm tròn bấm ghim Ø5mm (chỉ áp dụng Tem phân biệt):</div>
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3058,13 +3062,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.1</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.3</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.1.1</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.1.3</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3883,7 +3887,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.1.1';
+      const APP_VERSION = 'v9.1.3';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -3952,6 +3956,7 @@
           custFooter: 'Quét QR xem tình trạng & tiền',
           showAddress: true,
           lunarAlways: false,
+          calendarMode: 'solar',
           nameSizeScale: 1,
           qtySizeScale: 1,
           metaSizeScale: 1,
@@ -4631,13 +4636,29 @@
         return { day: lunarDay, month: lunarMonth, year: lunarYear };
       }
 
-      // Show lunar date starting from 20/12 ÂL (or always if Admin enables lunarAlways)
+      // v9.1.3: Chế độ hiển thị Dương lịch / Song song / Chỉ Âm lịch + tự động ghi "23 Tết, 24 Tết..." từ 23/12 ÂL
+      function getCalendarDisplayMode() {
+        const tpl = settings && settings.labelTemplates;
+        if (tpl && ['solar', 'both', 'lunar'].includes(tpl.calendarMode)) return tpl.calendarMode;
+        return (tpl && tpl.lunarAlways) ? 'both' : 'solar';
+      }
+
+      function formatLunarDayText(dateObj) {
+        if (!dateObj || isNaN(dateObj.getTime())) return '';
+        const l = solarToLunarVN(dateObj.getDate(), dateObj.getMonth() + 1, dateObj.getFullYear());
+        if (l.month === 12 && l.day >= 23) {
+          return `${l.day} Tết`;
+        }
+        return `${String(l.day).padStart(2, '0')}/${String(l.month).padStart(2, '0')} ÂL`;
+      }
+
       function getLunarDisplayTag(dateObj) {
         if (!dateObj || isNaN(dateObj.getTime())) return '';
         const l = solarToLunarVN(dateObj.getDate(), dateObj.getMonth() + 1, dateObj.getFullYear());
-        const alwaysShow = settings.labelTemplates && settings.labelTemplates.lunarAlways;
-        const isFrom20ThangChap = (l.month === 12 && l.day >= 20);
-        if (isFrom20ThangChap || alwaysShow) {
+        const mode = getCalendarDisplayMode();
+        const isTetSeason = (l.month === 12 && l.day >= 23);
+        if (isTetSeason) return `${l.day} Tết`;
+        if (mode === 'both' || mode === 'lunar') {
           return `${String(l.day).padStart(2, '0')}/${String(l.month).padStart(2, '0')} ÂL`;
         }
         return '';
@@ -4647,7 +4668,12 @@
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return isoStr || '';
         const wd = VN_WEEKDAYS[d.getDay()];
-        const base = `${wd}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const mode = getCalendarDisplayMode();
+        if (mode === 'lunar') {
+          return `${wd}, ${formatLunarDayText(d)} ${hm}`;
+        }
+        const base = `${wd}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${hm}`;
         const lunar = getLunarDisplayTag(d);
         return lunar ? `${base} (${lunar})` : base;
       }
@@ -4656,7 +4682,12 @@
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return '';
         const wd = VN_WEEKDAYS_SHORT[d.getDay()];
-        const base = `${wd} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const mode = getCalendarDisplayMode();
+        if (mode === 'lunar') {
+          return `${wd} ${formatLunarDayText(d)} ${hm}`;
+        }
+        const base = `${wd} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hm}`;
         const lunar = getLunarDisplayTag(d);
         return lunar ? `${base} (${lunar})` : base;
       }
@@ -4667,6 +4698,10 @@
         if (parts.length !== 3) return dateStr;
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         const wd = isNaN(d.getTime()) ? '' : VN_WEEKDAYS_SHORT[d.getDay()] + ' ';
+        const mode = getCalendarDisplayMode();
+        if (mode === 'lunar' && !isNaN(d.getTime())) {
+          return `${wd}${formatLunarDayText(d)}`;
+        }
         const base = `${wd}${parts[2]}/${parts[1]}/${parts[0]}`;
         const lunar = isNaN(d.getTime()) ? '' : getLunarDisplayTag(d);
         return lunar ? `${base} (${lunar})` : base;
@@ -4675,13 +4710,27 @@
       function formatShortTimeVN(isoStr) {
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return '';
-        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        if (getCalendarDisplayMode() === 'lunar') {
+          return `${formatLunarDayText(d)} ${hm}`;
+        }
+        const base = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hm}`;
+        const lunar = getLunarDisplayTag(d);
+        return lunar ? `${base} (${lunar})` : base;
       }
 
       function formatDateVN(dateStr) {
         if (!dateStr) return '';
         const parts = dateStr.split('-');
-        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const mode = getCalendarDisplayMode();
+        if (mode === 'lunar' && !isNaN(d.getTime())) {
+          return formatLunarDayText(d);
+        }
+        const base = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        const lunar = isNaN(d.getTime()) ? '' : getLunarDisplayTag(d);
+        return lunar ? `${base} (${lunar})` : base;
       }
 
       function getFriendlyDayLabel(dateISO) {
@@ -8325,6 +8374,7 @@
           custFooter: t.custFooter || 'Quét QR xem tình trạng & tiền',
           showAddress: t.showAddress !== false,
           lunarAlways: Boolean(t.lunarAlways),
+          calendarMode: ['solar', 'both', 'lunar'].includes(t.calendarMode) ? t.calendarMode : (t.lunarAlways ? 'both' : 'solar'),
           btDensity: clamp(t.btDensity, 1, 15, 10),
           btGapMm: clamp(t.btGapMm, 0, 10, 2),
           nameSizeScale: clamp(t.nameSizeScale, 0.7, 1.5, 1),
@@ -8385,7 +8435,8 @@
           custTitle: g('set-tpl-cust-title')?.value.trim() || 'PHIẾU KHÁCH GIỮ',
           custFooter: g('set-tpl-cust-footer')?.value.trim() || 'Quét QR xem tình trạng & tiền',
           showAddress: Boolean(g('set-tpl-show-addr')?.checked),
-          lunarAlways: Boolean(g('set-tpl-lunar-always')?.checked),
+          calendarMode: ['solar', 'both', 'lunar'].includes(g('set-tpl-calendar-mode')?.value) ? g('set-tpl-calendar-mode').value : 'solar',
+          lunarAlways: (g('set-tpl-calendar-mode')?.value === 'both'),
           btDensity: Math.min(15, Math.max(1, parseInt(g('set-bt-density')?.value, 10) || 10)),
           btGapMm: (() => { const v = parseInt(g('set-bt-gap')?.value, 10); return Number.isFinite(v) ? Math.min(10, Math.max(0, v)) : 2; })(),
           nameSizeScale: parseFloat(g('set-tpl-name-scale')?.value) || 1,
@@ -8888,11 +8939,16 @@
             const stapleDotHtml = cfg.showStapleZone !== false
               ? `<div style="position:absolute;${stPosCss}width:5mm;height:5mm;border:0.35mm solid #000;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;transform:translate(${stOxMm}mm,${stOyMm}mm);pointer-events:none;z-index:2;"><div style="width:1.1mm;height:1.1mm;border-radius:50%;background:#000;"></div></div>`
               : '';
-            const infoPadTopCss = (cfg.showStapleZone !== false && stPos === 'top-left' && cfg.qrPosition !== 'left' && cfg.qrPosition !== 'top') ? 'padding-top:5.8mm;' : '';
+            const useWrapFloat = (cfg.showStapleZone !== false && stPos.startsWith('top') && cfg.qrPosition !== 'left' && cfg.qrPosition !== 'top');
+            const floatSide = stPos.endsWith('right') ? 'right' : 'left';
+            const stapleFloatSpacer = useWrapFloat
+              ? `<div style="float:${floatSide};width:6.2mm;height:5.6mm;margin-${floatSide === 'left' ? 'right' : 'left'}:1mm;"></div>`
+              : '';
             label.style.position = 'relative';
             label.innerHTML = `
               ${stapleDotHtml}
-              <div class="print-label-info" style="${infoPadTopCss}align-items:${alignItemsCss};justify-content:${justifyCss};text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
+              <div class="print-label-info" style="display:block;text-align:${cfg.infoAlign || 'left'};transform:translate(${Math.round((cfg.infoOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.infoOffsetY || 0) * 0.25)}mm);">
+                ${stapleFloatSpacer}
                 ${orderedHtml}
               </div>
               <div class="print-label-qr-col" style="transform:translate(${Math.round((cfg.qrOffsetX || 0) * 0.25)}mm, ${Math.round((cfg.qrOffsetY || 0) * 0.25)}mm);${cfg.qrPosition === 'left' ? 'border-left:none;padding-left:0;border-right:' + (cfg.showDivider === false ? 'none' : '0.25mm solid #000') + ';padding-right:1.4mm;' : (cfg.qrPosition === 'top' || cfg.qrPosition === 'bottom' ? 'border-left:none;padding-left:0;' : '')}">
@@ -8903,7 +8959,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.1)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.3)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9621,7 +9677,7 @@
           }
         }
 
-        // v9.1.1: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
+        // v9.1.3: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
         const showStapleZone = cfg.showStapleZone !== false;
         const staplePos = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(cfg.staplePosition) ? cfg.staplePosition : 'top-left';
         const stapleOx = Math.round((Number(cfg.stapleOffsetX) || 0) * scale);
@@ -9646,14 +9702,31 @@
           ctx.arc(stCx, stCy, Math.max(2.5, Math.round(3.4 * scale)), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          // Reserve clean top space above Customer Name when circle sits in top-left above info column
-          if (staplePos === 'top-left' && qrPos !== 'left' && qrPos !== 'top') {
-            const reserveH = Math.max(0, (stCy + stRadius + Math.round(5 * scale)) - infoY);
-            if (reserveH > 0 && reserveH < Math.round(hPx * 0.45)) {
-              infoY += reserveH;
-              infoH = Math.max(30, infoH - reserveH);
-            }
+          // v9.1.3: Wrap text around the 5mm staple circle so Customer Name uses the space beside it!
+        }
+        const _stGeom = showStapleZone ? (() => {
+          const stR = Math.max(12, Math.round(2.5 * A318_DOTS_PER_MM * scale));
+          const stM = pad + stR + Math.round(3 * scale);
+          let cx = staplePos.endsWith('right') ? (wPx - stM) : stM;
+          let cy = staplePos.startsWith('bottom') ? (hPx - stM) : stM;
+          cx = Math.min(wPx - pad - stR, Math.max(pad + stR, cx + stapleOx));
+          cy = Math.min(hPx - pad - stR, Math.max(pad + stR, cy + stapleOy));
+          return { cx, cy, r: stR };
+        })() : null;
+        function getLineBoxAtY(yPos, lineH) {
+          if (!_stGeom) return { x: infoX, w: infoW };
+          const padGap = Math.round(5 * scale);
+          const vOverlap = (yPos < _stGeom.cy + _stGeom.r + padGap) && ((yPos + (lineH || 14)) > _stGeom.cy - _stGeom.r);
+          if (!vOverlap) return { x: infoX, w: infoW };
+          if (_stGeom.cx < infoX + infoW * 0.48 && (_stGeom.cx + _stGeom.r + padGap) > infoX) {
+            const nx = _stGeom.cx + _stGeom.r + padGap;
+            return { x: nx, w: Math.max(40, (infoX + infoW) - nx) };
           }
+          if (_stGeom.cx > infoX + infoW * 0.52 && (_stGeom.cx - _stGeom.r - padGap) < (infoX + infoW)) {
+            const nw = (_stGeom.cx - _stGeom.r - padGap) - infoX;
+            return { x: infoX, w: Math.max(40, nw) };
+          }
+          return { x: infoX, w: infoW };
         }
 
         // Draw QR + Order ID
@@ -9713,7 +9786,28 @@
               const raw = order.customerName || 'Khách lẻ';
               const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
               const lh = Math.round(sz * 1.04);
-              const lines = wrapLinesForBox(txt, font, infoW, (isStacked || hMm <= 32) ? 1 : 2);
+              const firstBox = (outBlocks.length === 0 && infoValign === 'top') ? getLineBoxAtY(infoY + infoOy, lh) : { x: infoX, w: infoW };
+              const maxNameLines = (isStacked || hMm <= 32) ? 1 : 2;
+              // Wrap line 1 to firstBox.w (beside 5mm circle) and line 2 to full infoW
+              let lines;
+              if (firstBox.w < infoW - 4 && maxNameLines > 1) {
+                ctx.font = font;
+                const words = String(txt || '').trim().split(/\s+/).filter(Boolean);
+                let l1 = '', wi = 0;
+                for (; wi < words.length; wi++) {
+                  const test = l1 ? (l1 + ' ' + words[wi]) : words[wi];
+                  if (ctx.measureText(test).width > firstBox.w && l1) break;
+                  l1 = test;
+                }
+                if (ctx.measureText(l1).width > firstBox.w) {
+                  while (l1.length > 2 && ctx.measureText(l1 + '…').width > firstBox.w) l1 = l1.slice(0, -1);
+                  l1 += '…';
+                }
+                const restTxt = words.slice(wi).join(' ');
+                lines = restTxt ? [l1, ...wrapLinesForBox(restTxt, font, infoW, maxNameLines - 1)] : [l1];
+              } else {
+                lines = wrapLinesForBox(txt, font, firstBox.w, maxNameLines);
+              }
               if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
               const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
@@ -9789,9 +9883,11 @@
           if (curY + Math.min(bh, 14) > maxBottomY) return;
           ctx.font = b.font;
           if (b.type === 'pill') {
-            let px = baseInfoX;
-            if (infoAlign === 'center') px = baseInfoX + Math.round((infoW - b.pillW) / 2);
-            else if (infoAlign === 'right') px = baseInfoX + (infoW - b.pillW);
+            const lb = getLineBoxAtY(curY, b.pillH);
+            const lBaseX = lb.x + infoOx;
+            let px = lBaseX;
+            if (infoAlign === 'center') px = lBaseX + Math.round((lb.w - b.pillW) / 2);
+            else if (infoAlign === 'right') px = lBaseX + (lb.w - b.pillW);
             ctx.textAlign = 'left';
             if (b.badgeStyle === 'outline') {
               ctx.strokeStyle = '#000000';
@@ -9810,9 +9906,11 @@
           } else {
             ctx.fillStyle = '#000000';
             ctx.textAlign = infoAlign;
-            const drawX = infoAlign === 'center' ? (baseInfoX + Math.round(infoW / 2)) : (infoAlign === 'right' ? (baseInfoX + infoW) : baseInfoX);
             b.lines.forEach((ln) => {
               if (curY + b.lh <= maxBottomY + Math.round(4 * scale)) {
+                const lb = getLineBoxAtY(curY, b.lh);
+                const lBaseX = lb.x + infoOx;
+                const drawX = infoAlign === 'center' ? (lBaseX + Math.round(lb.w / 2)) : (infoAlign === 'right' ? (lBaseX + lb.w) : lBaseX);
                 ctx.fillText(ln, drawX, curY);
                 curY += b.lh;
               }
@@ -9865,7 +9963,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.1.1: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.1.3: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -10005,7 +10103,7 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.1.1: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.1.3: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
         function buildFullBlocks(effScale) {
           const outBlocks = [];
@@ -10390,7 +10488,7 @@
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
 
         const isIOS = isAppleMobileDevice();
-        // v9.1.1: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
+        // v9.1.3: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
           const canShareFiles = typeof navigator.share === 'function' && (
             typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
@@ -10966,7 +11064,7 @@
         }
       }
 
-      // v9.1.1: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
+      // v9.1.3: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
       function restoreDeliveredOrderByAdmin(orderId, openInDeliver = true) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền lấy lại đơn hàng đã giao từ kho.', 'error');
@@ -11004,7 +11102,7 @@
         return true;
       }
 
-      // v9.1.1: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
+      // v9.1.3: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
       function deleteOrderFromArchiveByAdmin(orderId) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền xóa đơn hàng trong Kho lưu trữ.', 'error');
@@ -12786,7 +12884,8 @@
         document.getElementById('set-tpl-cust-title').value = tplLoad.custTitle;
         document.getElementById('set-tpl-cust-footer').value = tplLoad.custFooter;
         document.getElementById('set-tpl-show-addr').checked = tplLoad.showAddress;
-        document.getElementById('set-tpl-lunar-always').checked = tplLoad.lunarAlways;
+        const calModeEl = document.getElementById('set-tpl-calendar-mode');
+        if (calModeEl) calModeEl.value = tplLoad.calendarMode || (tplLoad.lunarAlways ? 'both' : 'solar');
         const _setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
         const _setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
         _setVal('set-tpl-name-scale', tplLoad.nameSizeScale);
@@ -13336,7 +13435,7 @@
         }
       }
 
-      // v9.1.1: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
+      // v9.1.3: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
       function boostQrContrastInPlace(data) {
         let minL = 255, maxL = 0;
         for (let i = 0; i < data.length; i += 16) {
@@ -13388,7 +13487,7 @@
         if (!cameraStream) return;
         const now = performance.now();
         const video = document.getElementById('qr-video');
-        // v9.1.1: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
+        // v9.1.3: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
         if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 50 && !_qrDetectBusy) {
           _qrLastScanAt = now;
           _qrFrameTick++;
@@ -14636,7 +14735,7 @@
           if (!quickInfoOrderId || !isSuperAdmin()) return;
           deleteOrderFromArchiveByAdmin(quickInfoOrderId);
         });
-        // v9.1.1: Delivered QR Alert modal buttons
+        // v9.1.3: Delivered QR Alert modal buttons
         const closeQrdAlert = () => document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
         document.getElementById('btn-qrd-close')?.addEventListener('click', closeQrdAlert);
         document.getElementById('btn-qrd-close-x')?.addEventListener('click', closeQrdAlert);
@@ -14664,7 +14763,7 @@
           switchWarehouseHubTab('database');
           openOrderQuickInfoModal(oid);
         });
-        // v9.1.1: QR Camera Torch & Zoom controls
+        // v9.1.3: QR Camera Torch & Zoom controls
         document.getElementById('btn-qr-torch')?.addEventListener('click', async () => {
           if (!cameraStream) return;
           const track = cameraStream.getVideoTracks()[0];
@@ -14993,7 +15092,13 @@
             triggerShopAutoSave();
           });
           shopFormEl.addEventListener('change', (ev) => {
-            if (ev && ev.target && String(ev.target.id || '').startsWith('set-tpl-')) renderAdminLabelLivePreview();
+            if (ev && ev.target && String(ev.target.id || '').startsWith('set-tpl-')) {
+              if (ev.target.id === 'set-tpl-calendar-mode') {
+                settings.labelTemplates = readLabelTemplateConfigFromForm();
+                try { renderLiveLabelPreview(); renderRecentReceived(); renderDeliverTab(); } catch (_) {}
+              }
+              renderAdminLabelLivePreview();
+            }
             triggerShopAutoSave();
           });
           document.querySelectorAll('[data-admin-preview-kind]').forEach(btn => {
