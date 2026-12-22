@@ -63,7 +63,7 @@
         try { indexedDB.deleteDatabase('GiatUiPro_OTA_DB'); } catch (e) {}
         return;
       }
-      var BASE_VER = 'v9.1.4';
+      var BASE_VER = 'v9.1.5';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
           var cleanUrl = window.location.pathname + (window.location.hash || '');
@@ -992,7 +992,7 @@
               </svg>
             </div>
             <h1 id="header-shop-name" class="font-extrabold text-white text-base sm:text-lg md:text-xl tracking-tight truncate">Tiệm giặt ủi Ngọc Trí</h1>
-            <span id="app-version-badge" class="hidden">v9.1.4</span>
+            <span id="app-version-badge" class="hidden">v9.1.5</span>
           </div>
 
           <!-- Nút Cài App gọn bên phải (tự ẩn khi đã cài PWA) -->
@@ -2896,7 +2896,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.4) -->
+                    <!-- 3a-2. Thông tin hiển thị RIÊNG cho Tem Lưu tiệm & Tem Khách giữ (v9.1.5) -->
                     <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-1.5 text-xs">
                       <div class="text-[11px] font-extrabold text-amber-900">Thông tin hiển thị trên Tem Lưu tiệm &amp; Tem Khách giữ (cài đặt riêng):</div>
                       <div class="flex flex-wrap gap-x-3 gap-y-1.5">
@@ -2927,7 +2927,7 @@
                       </div>
                     </div>
 
-                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.4) -->
+                    <!-- 3a-3. Vị trí chấm tròn bấm ghim Ø5mm trên Tem phân biệt (v9.1.5) -->
                     <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200/80 space-y-2 text-xs">
                       <div class="text-[11px] font-extrabold text-sky-900">Vị trí chấm tròn bấm ghim Ø5mm (chỉ áp dụng Tem phân biệt):</div>
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3064,13 +3064,13 @@
                     <i data-lucide="rocket" class="w-5 h-5 text-emerald-600"></i>
                     Cập nhật phần mềm
                   </h3>
-                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.4</span>
+                  <span id="ota-current-ver-badge" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">v9.1.5</span>
                 </div>
 
                 <div class="p-3 rounded-xl bg-white/90 border border-emerald-200/80 text-[11px] space-y-1.5">
                   <div class="flex justify-between gap-2">
                     <span class="text-slate-500">Phiên bản:</span>
-                    <strong id="ota-status-label" class="text-emerald-700">v9.1.4</strong>
+                    <strong id="ota-status-label" class="text-emerald-700">v9.1.5</strong>
                   </div>
                   <div class="flex justify-between gap-2 items-center">
                     <span class="text-slate-500">GitHub Auto-Push:</span>
@@ -3889,7 +3889,7 @@
       // ============================================================
       // 1. CONSTANTS, SUPER ADMIN & DEFAULTS
       // ============================================================
-      const APP_VERSION = 'v9.1.4';
+      const APP_VERSION = 'v9.1.5';
       function safeLucideIcons() {
         try {
           if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -4638,7 +4638,7 @@
         return { day: lunarDay, month: lunarMonth, year: lunarYear };
       }
 
-      // v9.1.4: Chế độ hiển thị Dương lịch / Song song / Chỉ Âm lịch + tự động ghi "23 Tết, 24 Tết..." từ 23/12 ÂL
+      // v9.1.5: Chế độ hiển thị Dương lịch / Song song / Chỉ Âm lịch + tự động ghi "23 Tết, 24 Tết..." từ 23/12 ÂL
       function getCalendarDisplayMode() {
         const tpl = settings && settings.labelTemplates;
         if (tpl && ['solar', 'both', 'lunar'].includes(tpl.calendarMode)) return tpl.calendarMode;
@@ -8961,7 +8961,7 @@
             frag.appendChild(label);
           });
 
-          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.4)
+          // 2. 2 tem cuối đầy đủ thông tin (Lưu tiệm & Gửi khách — áp dụng 100% Trình Tùy Biến Tem Admin v9.1.5)
           const extraCopies = getExtraLabelDefinitions(order, itemCount, itemsSummary);
           extraCopies.forEach((copy) => {
             const label = document.createElement('div');
@@ -9679,7 +9679,7 @@
           }
         }
 
-        // v9.1.4: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
+        // v9.1.5: 5mm-diameter circle with center dot (adjustable corner + X/Y offset) ONLY on Item Label
         const showStapleZone = cfg.showStapleZone !== false;
         const staplePos = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(cfg.staplePosition) ? cfg.staplePosition : 'top-left';
         const stapleOx = Math.round((Number(cfg.stapleOffsetX) || 0) * scale);
@@ -9704,7 +9704,7 @@
           ctx.arc(stCx, stCy, Math.max(2.5, Math.round(3.4 * scale)), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          // v9.1.4: Wrap text around the 5mm staple circle so Customer Name uses the space beside it!
+          // v9.1.5: Wrap text around the 5mm staple circle so Customer Name uses the space beside it!
         }
         const _stGeom = showStapleZone ? (() => {
           const stR = Math.max(12, Math.round(2.5 * A318_DOTS_PER_MM * scale));
@@ -9715,7 +9715,7 @@
           cy = Math.min(hPx - pad - stR, Math.max(pad + stR, cy + stapleOy));
           return { cx, cy, r: stR };
         })() : null;
-        // v9.1.4: Safe info bounds accounting for infoOx so text NEVER bleeds across divider into QR
+        // v9.1.5: Safe info bounds accounting for infoOx so text NEVER bleeds across divider into QR
         const effInfoX = Math.max(infoX, infoX + infoOx);
         const effInfoW = Math.max(36, (infoX + infoW) - effInfoX);
         function getLineBoxAtY(yPos, lineH) {
@@ -9973,7 +9973,7 @@
         const bodyBottom = hPx - pad - footerH - Math.round(2 * scale);
         const bodyH = Math.max(40, bodyBottom - bodyTop);
 
-        // v9.1.4: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
+        // v9.1.5: Apply full Admin Label Customizer settings to BOTH Shop Copy & Customer Copy!
         const nameScale = Number(cfg.nameSizeScale) || 1;
         const qtyScale = Number(cfg.qtySizeScale) || 1;
         const metaScale = Number(cfg.metaSizeScale) || 1;
@@ -10113,7 +10113,7 @@
           return out;
         }
 
-        // Build ordered field blocks (v9.1.4: allow multi-line customer name wrapping + auto-fit height)
+        // Build ordered field blocks (v9.1.5: allow multi-line customer name wrapping + auto-fit height)
         const vScale = isStacked ? 0.80 : 1;
         const _wrapFullW = Math.max(36, infoW - Math.max(0, infoOx));
         function buildFullBlocks(effScale) {
@@ -10309,11 +10309,14 @@
       async function buildDeliveryReceiptCanvas203(order, scale = 1) {
         const wMm = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
         const wPx = Math.round(wMm * A318_DOTS_PER_MM * scale);
-        const pad = Math.round(16 * scale);
+        const pad = Math.round((wMm === 58 ? 14 : 18) * scale);
+        const is58 = (wMm === 58);
         const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
         const activeItems = ITEM_TYPES.filter(k => (safeItems[k] || 0) > 0);
-        // Generous canvas height so long item lists, wrapped addresses, notes & VietQR are never truncated
-        const estHeightPx = Math.round((980 + activeItems.length * 46 + (order.note ? 90 : 0) + (order.amount > 0 ? 340 : 0)) * scale);
+        const amt = Math.max(0, Math.round(Number(order && order.amount) || 0));
+        const hasBank = Boolean(settings.bankId && settings.bankAcc);
+        // Generous canvas height so larger fonts, item rows, notes & VietQR + amount box never clip
+        const estHeightPx = Math.round((1280 + activeItems.length * 56 + (order.note ? 110 : 0) + (hasBank ? 460 : 0)) * scale);
         const canvas = document.createElement('canvas');
         canvas.width = wPx;
         canvas.height = estHeightPx;
@@ -10323,93 +10326,143 @@
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
 
+        const fontFam = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
         let y = pad;
-        const centerText = (txt, size, bold = true) => {
-          ctx.font = `${bold ? 800 : 600} ${Math.round(size * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+        const centerText = (txt, size, weight = 800, extraGap = 6) => {
+          ctx.font = `${weight} ${Math.round(size * scale)}px ${fontFam}`;
           const maxW = wPx - pad * 2;
           if (ctx.measureText(txt).width <= maxW) {
             const tw = ctx.measureText(txt).width;
             ctx.fillText(txt, Math.max(pad, Math.round((wPx - tw) / 2)), y);
-            y += Math.round((size + 6) * scale);
+            y += Math.round((size + extraGap) * scale);
           } else {
             y = drawWrappedCanvasText(ctx, txt, pad, y, maxW, Math.round((size + 5) * scale), 3);
+            y += Math.round(extraGap * 0.5 * scale);
           }
         };
-        const divider = () => {
-          y += Math.round(4 * scale);
+        const divider = (solid = false) => {
+          y += Math.round(5 * scale);
           ctx.strokeStyle = '#000000';
-          ctx.setLineDash([Math.round(5 * scale), Math.round(4 * scale)]);
-          ctx.lineWidth = Math.max(1, Math.round(1.5 * scale));
+          ctx.lineWidth = Math.max(1.5, Math.round((solid ? 2.5 : 1.8) * scale));
+          ctx.setLineDash(solid ? [] : [Math.round(6 * scale), Math.round(4 * scale)]);
           ctx.beginPath();
           ctx.moveTo(pad, y);
           ctx.lineTo(wPx - pad, y);
           ctx.stroke();
           ctx.setLineDash([]);
-          y += Math.round(10 * scale);
+          y += Math.round(11 * scale);
         };
-        const rowLR = (left, right, size = 18, bold = false) => {
-          ctx.font = `${bold ? 800 : 600} ${Math.round(size * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          ctx.fillText(left, pad, y);
+        const rowLR = (left, right, size = 21, weight = 700, extraGap = 9) => {
+          ctx.font = `${weight} ${Math.round(size * scale)}px ${fontFam}`;
           const rw = ctx.measureText(right).width;
+          const leftMaxW = Math.max(60, wPx - pad * 2 - rw - Math.round(10 * scale));
+          let lTxt = String(left || '');
+          while (lTxt.length > 3 && ctx.measureText(lTxt).width > leftMaxW) lTxt = lTxt.slice(0, -1);
+          if (lTxt !== String(left || '')) lTxt = lTxt.slice(0, -1) + '…';
+          ctx.fillText(lTxt, pad, y);
           ctx.fillText(right, Math.max(pad, wPx - pad - rw), y);
-          y += Math.round((size + 8) * scale);
+          y += Math.round((size + extraGap) * scale);
         };
 
-        centerText(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ', wMm === 58 ? 20 : 24, true);
-        if (settings.shopAddress) centerText(settings.shopAddress, 14, false);
-        if (settings.shopPhone) centerText('Hotline: ' + settings.shopPhone, 15, true);
-        divider();
-        centerText('PHIẾU GIAO ĐỒ GIẶT', 20, true);
-        ctx.font = `600 ${Math.round(17 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, `Mã đơn: ${order.id}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 1);
-        y = drawWrappedCanvasText(ctx, `Khách hàng: ${order.customerName}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 2);
-        y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone || ''}`, pad, y, wPx - pad * 2, Math.round(23 * scale), 1);
-        y = drawWrappedCanvasText(ctx, `Ngày giặt: ${formatDateTimeVN(order.receivedAt)}`, pad, y, wPx - pad * 2, Math.round(22 * scale), 2);
-        y = drawWrappedCanvasText(ctx, `Ngày lấy: ${formatDueDateTimeVN(order)}`, pad, y, wPx - pad * 2, Math.round(22 * scale), 1);
-        divider();
-        ctx.font = `800 ${Math.round(17 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, `CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món):`, pad, y, wPx - pad * 2, Math.round(24 * scale), 1);
+        // 1. Header: Shop Name + Address + Hotline
+        centerText(String(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ').toUpperCase(), is58 ? 24 : 30, 900, 6);
+        if (settings.shopAddress) centerText(settings.shopAddress, is58 ? 15 : 17, 600, 4);
+        if (settings.shopPhone) centerText('Hotline: ' + settings.shopPhone, is58 ? 17 : 19, 800, 8);
+
+        // Inverted black title bar
+        const bannerH = Math.round((is58 ? 36 : 42) * scale);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(pad, y, wPx - pad * 2, bannerH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round((is58 ? 20 : 24) * scale)}px ${fontFam}`;
+        const titleTxt = 'PHIẾU GIAO HÀNG';
+        const titleW = ctx.measureText(titleTxt).width;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titleTxt, Math.max(pad, Math.round((wPx - titleW) / 2)), y + bannerH / 2);
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#000000';
+        y += bannerH + Math.round(12 * scale);
+
+        // 2. Customer & Order Info (Clear & Large)
+        ctx.font = `900 ${Math.round((is58 ? 24 : 28) * scale)}px ${fontFam}`;
+        y = drawWrappedCanvasText(ctx, `KH: ${order.customerName || 'Khách lẻ'}`, pad, y, wPx - pad * 2, Math.round((is58 ? 28 : 33) * scale), 2);
+        y += Math.round(3 * scale);
+        ctx.font = `700 ${Math.round((is58 ? 18 : 21) * scale)}px ${fontFam}`;
+        if (order.customerPhone) {
+          y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 27) * scale), 1);
+        }
+        y = drawWrappedCanvasText(ctx, `Mã đơn: ${order.id}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 27) * scale), 1);
+        ctx.font = `600 ${Math.round((is58 ? 16 : 19) * scale)}px ${fontFam}`;
+        y = drawWrappedCanvasText(ctx, `Nhận: ${formatDateTimeVN(order.receivedAt)}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 25) * scale), 2);
+        y = drawWrappedCanvasText(ctx, `Giao: ${formatDueDateTimeVN(order)}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 25) * scale), 2);
+        divider(false);
+
+        // 3. Itemized Laundry Details (Larger, Bold)
+        ctx.font = `900 ${Math.round((is58 ? 18 : 21) * scale)}px ${fontFam}`;
+        y = drawWrappedCanvasText(ctx, `CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món)`, pad, y, wPx - pad * 2, Math.round((is58 ? 25 : 28) * scale), 1);
+        y += Math.round(4 * scale);
         activeItems.forEach(k => {
           const lbl = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
-          rowLR(lbl, `x ${safeItems[k]}`, 18, false);
+          rowLR(`• ${lbl}`, `x ${safeItems[k]}`, is58 ? 19 : 22, 800, 9);
         });
         if (order.note) {
-          ctx.font = `italic 600 ${Math.round(15 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-          y = drawWrappedCanvasText(ctx, `Ghi chú: ${order.note}`, pad, y, wPx - pad * 2, Math.round(20 * scale), 3);
+          y += Math.round(2 * scale);
+          ctx.font = `italic 700 ${Math.round((is58 ? 16 : 18) * scale)}px ${fontFam}`;
+          y = drawWrappedCanvasText(ctx, `Ghi chú: ${order.note}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 24) * scale), 3);
         }
-        divider();
-        rowLR('TỔNG CỘNG:', order.amount > 0 ? formatVND(order.amount) : '0 đ', 22, true);
-        ctx.font = `700 ${Math.round(16 * scale)}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-        y = drawWrappedCanvasText(ctx, `Trạng thái TT: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}`, pad, y, wPx - pad * 2, Math.round(24 * scale), 1);
+        divider(true);
 
-        if (order.amount > 0 && settings.bankId && settings.bankAcc) {
-          y += Math.round(6 * scale);
-          centerText('QUÉT MÃ VIETQR THANH TOÁN', 15, true);
+        // 4. Total Amount & Payment Status
+        rowLR('TỔNG TIỀN:', amt > 0 ? formatVND(amt) : 'Chưa cập nhật', is58 ? 23 : 28, 900, 8);
+        ctx.font = `800 ${Math.round((is58 ? 17 : 20) * scale)}px ${fontFam}`;
+        y = drawWrappedCanvasText(ctx, `Thanh toán: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 28) * scale), 1);
+
+        // 5. VietQR Block (Always shown when bank is configured; open amount if amt === 0) + Large Amount directly UNDER QR
+        if (hasBank) {
+          divider(false);
+          centerText('QUÉT MÃ VIETQR THANH TOÁN', is58 ? 18 : 21, 900, 8);
           try {
-            // v9.0.5: Draw razor-sharp 203 DPI EMVCo NAPAS VietQR directly (0ms, works offline, zero CORS taint!)
             const emvPayload = typeof buildVietQREmvPayload === 'function' ? buildVietQREmvPayload(order) : '';
             if (emvPayload) {
-              const qrSize = Math.round(Math.min(wPx - pad * 4, 230 * scale));
+              const qrSize = Math.round(Math.min(wPx - pad * 3, (is58 ? 240 : 290) * scale));
               drawQrMatrixOnCanvas(ctx, emvPayload, Math.round((wPx - qrSize) / 2), y, qrSize);
-              y += qrSize + Math.round(8 * scale);
+              y += qrSize + Math.round(10 * scale);
             } else {
               const qrUrl = typeof buildVietQRUrl === 'function' ? buildVietQRUrl(order) : '';
               const qrImg = await loadImageCorsForCanvas(qrUrl, 800);
               if (qrImg) {
-                const qrW = Math.round(Math.min(wPx - pad * 4, 240 * scale));
+                const qrW = Math.round(Math.min(wPx - pad * 3, (is58 ? 240 : 290) * scale));
                 const qrH = Math.round(qrW * (qrImg.naturalHeight / Math.max(1, qrImg.naturalWidth)));
                 ctx.drawImage(qrImg, Math.round((wPx - qrW) / 2), y, qrW, qrH);
-                y += qrH + Math.round(8 * scale);
+                y += qrH + Math.round(10 * scale);
               }
             }
           } catch (_) {}
-          centerText(`${BANK_NAMES[settings.bankId] || settings.bankId} - ${settings.bankAcc}`, 15, false);
-          if (settings.bankOwner) centerText(settings.bankOwner, 14, false);
-        }
-        divider();
-        centerText('Cảm ơn quý khách đã sử dụng dịch vụ!', 15, false);
 
-        const finalH = Math.min(estHeightPx, Math.max(Math.round(240 * scale), y + pad));
+          // Prominent bordered AMOUNT box directly under VietQR
+          const amtLineTxt = amt > 0 ? `SỐ TIỀN: ${formatVND(amt)}` : 'SỐ TIỀN: (Khách tự nhập)';
+          const boxH = Math.round((is58 ? 40 : 46) * scale);
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
+          ctx.strokeRect(pad, y, wPx - pad * 2, boxH);
+          ctx.fillStyle = '#000000';
+          ctx.font = `900 ${Math.round((is58 ? (amt > 0 ? 22 : 18) : (amt > 0 ? 26 : 21)) * scale)}px ${fontFam}`;
+          const aw = ctx.measureText(amtLineTxt).width;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(amtLineTxt, Math.max(pad + Math.round(6 * scale), Math.round((wPx - aw) / 2)), y + boxH / 2, wPx - pad * 2 - Math.round(12 * scale));
+          ctx.textBaseline = 'top';
+          y += boxH + Math.round(10 * scale);
+
+          centerText(`${BANK_NAMES[settings.bankId] || settings.bankId} • ${settings.bankAcc}`, is58 ? 17 : 20, 800, 4);
+          if (settings.bankOwner) centerText(String(settings.bankOwner).toUpperCase(), is58 ? 16 : 18, 700, 4);
+          const memoTxt = typeof buildVietQRMemo === 'function' ? buildVietQRMemo(order) : '';
+          if (memoTxt) centerText(`ND: ${memoTxt}`, is58 ? 15 : 17, 600, 4);
+        }
+
+        divider(false);
+        centerText('Cảm ơn quý khách đã sử dụng dịch vụ!', is58 ? 16 : 18, 700, 4);
+
+        const finalH = Math.min(estHeightPx, Math.max(Math.round(260 * scale), y + pad));
         const trimmed = document.createElement('canvas');
         trimmed.width = wPx;
         trimmed.height = finalH;
@@ -10505,7 +10558,7 @@
         document.getElementById('ios-share-rescue-bar')?.classList.add('hidden');
 
         const isIOS = isAppleMobileDevice();
-        // v9.1.4: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
+        // v9.1.5: On iOS Safari / Home Screen PWA, share PURE { files: [pdfFile] } without title so FlashLabel appears reliably!
         try {
           const canShareFiles = typeof navigator.share === 'function' && (
             typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] })
@@ -11081,7 +11134,7 @@
         }
       }
 
-      // v9.1.4: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
+      // v9.1.5: Cho phép Admin lấy ngược đơn hàng đã giao từ Kho lưu trữ về trạng thái Chờ giao (Đã giặt xong)
       function restoreDeliveredOrderByAdmin(orderId, openInDeliver = true) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền lấy lại đơn hàng đã giao từ kho.', 'error');
@@ -11119,7 +11172,7 @@
         return true;
       }
 
-      // v9.1.4: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
+      // v9.1.5: Cho phép Admin xóa đơn trực tiếp từ Kho lưu trữ (có xác nhận + ghi tombstone đồng bộ đám mây)
       function deleteOrderFromArchiveByAdmin(orderId) {
         if (!isSuperAdmin()) {
           showToast('Chỉ Admin mới có quyền xóa đơn hàng trong Kho lưu trữ.', 'error');
@@ -11438,21 +11491,31 @@
         return crc.toString(16).toUpperCase().padStart(4, '0');
       }
 
+      function buildVietQRMemo(order) {
+        const oid = String((order && order.id) || '').replace(/[^A-Za-z0-9-]/g, '').trim();
+        const raw = oid ? `Giat ui ${oid}` : 'Thanh toan giat ui';
+        return removeVietnameseTones(raw).replace(/[^A-Za-z0-9 -]/g, '').trim().slice(0, 25);
+      }
+
       function buildVietQREmvPayload(order) {
         const bankKey = String(settings.bankId || '').trim().toUpperCase();
         const bin = /^\d{6}$/.test(bankKey) ? bankKey : (BANK_BINS[bankKey] || '');
         const cleanAcc = String(settings.bankAcc || '').replace(/\s+/g, '').trim();
         if (!bin || !cleanAcc) return '';
         const amt = Math.max(0, Math.round(Number(order && order.amount) || 0));
+        const memo = buildVietQRMemo(order);
         const merchantAcc = vietQrTlv('00', 'A000000727')
           + vietQrTlv('01', vietQrTlv('00', bin) + vietQrTlv('01', cleanAcc))
           + vietQrTlv('02', 'QRIBFTTA');
+        // v9.1.5: If amt > 0 -> dynamic QR (12) with exact Tag 54; if amt === 0 -> static QR (11) without Tag 54 so customer enters amount!
         let payload = vietQrTlv('00', '01')
           + vietQrTlv('01', amt > 0 ? '12' : '11')
           + vietQrTlv('38', merchantAcc)
           + vietQrTlv('53', '704');
         if (amt > 0) payload += vietQrTlv('54', String(amt));
-        payload += vietQrTlv('58', 'VN') + '6304';
+        payload += vietQrTlv('58', 'VN');
+        if (memo) payload += vietQrTlv('62', vietQrTlv('08', memo));
+        payload += '6304';
         return payload + vietQrCrc16(payload);
       }
 
@@ -11462,21 +11525,29 @@
         const cleanAcc = String(settings.bankAcc || '').replace(/\s+/g, '').trim();
         if (!bankKey || !cleanAcc) return '';
         const owner = encodeURIComponent(removeVietnameseTones(settings.bankOwner || settings.shopName || '').toUpperCase().trim());
-        return `https://img.vietqr.io/image/${encodeURIComponent(bankKey)}-${encodeURIComponent(cleanAcc)}-compact2.png?amount=${amt}&accountName=${owner}`;
+        const memo = encodeURIComponent(buildVietQRMemo(order));
+        const params = [];
+        if (amt > 0) params.push(`amount=${amt}`);
+        if (memo) params.push(`addInfo=${memo}`);
+        if (owner) params.push(`accountName=${owner}`);
+        return `https://img.vietqr.io/image/${encodeURIComponent(bankKey)}-${encodeURIComponent(cleanAcc)}-compact2.png?${params.join('&')}`;
       }
 
       function updatePaymentQRDisplay(order) {
         const amt = Math.max(0, Number(order.amount) || 0);
-        document.getElementById('dt-amount-formatted').textContent = formatVND(amt);
+        const memo = buildVietQRMemo(order);
+        document.getElementById('dt-amount-formatted').textContent = amt > 0 ? formatVND(amt) : 'Chưa cập nhật (Khách tự nhập)';
         document.getElementById('dt-bank-name').textContent = BANK_NAMES[settings.bankId] || settings.bankId;
         document.getElementById('dt-bank-acc').textContent = settings.bankAcc || 'Chưa cài đặt';
         document.getElementById('dt-bank-owner').textContent = settings.bankOwner || 'Chưa cài đặt';
-        document.getElementById('dt-bank-memo').textContent = 'Mặc định theo ngân hàng';
+        document.getElementById('dt-bank-memo').textContent = memo || 'Mặc định theo ngân hàng';
 
         const qrImg = document.getElementById('dt-vietqr-img');
         const fallback = document.getElementById('dt-vietqr-fallback');
 
-        if (settings.bankId && settings.bankAcc && amt > 0) {
+        // v9.1.5: Always show VietQR when bank is configured (if amt === 0, banking app lets customer input amount)
+        if (settings.bankId && settings.bankAcc) {
+          const amtCaption = amt > 0 ? formatVND(amt) : 'Khách tự nhập số tiền';
           qrImg.removeAttribute('crossorigin');
           qrImg.onload = () => {
             qrImg.classList.remove('hidden');
@@ -11490,13 +11561,13 @@
               if (svgMarkup) {
                 qrImg.classList.add('hidden');
                 fallback.classList.remove('hidden');
-                fallback.innerHTML = `<div class="w-40 h-40 mx-auto bg-white p-1">${svgMarkup.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div><p class="text-[10px] font-bold text-emerald-700 mt-1">VietQR chuẩn NAPAS • ${formatVND(amt)}</p>`;
+                fallback.innerHTML = `<div class="w-40 h-40 mx-auto bg-white p-1">${svgMarkup.replace('<svg ', '<svg style="width:100%;height:100%;display:block;" ')}</div><p class="text-[11px] font-extrabold text-emerald-700 mt-1">VietQR • ${escapeHtml(amtCaption)}</p>`;
                 return;
               }
             }
             qrImg.classList.add('hidden');
             fallback.classList.remove('hidden');
-            fallback.innerHTML = `<p class="text-xs font-bold text-slate-700 mb-1">Không tải được ảnh VietQR</p><p class="text-[11px] text-slate-500">CK ${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId || '')} • STK: <strong>${escapeHtml(settings.bankAcc)}</strong> • <strong>${formatVND(amt)}</strong></p>`;
+            fallback.innerHTML = `<p class="text-xs font-bold text-slate-700 mb-1">Không tải được ảnh VietQR</p><p class="text-[11px] text-slate-500">CK ${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId || '')} • STK: <strong>${escapeHtml(settings.bankAcc)}</strong> • <strong>${escapeHtml(amtCaption)}</strong></p>`;
           };
           qrImg.src = buildVietQRUrl(order);
           qrImg.classList.remove('hidden');
@@ -11504,7 +11575,7 @@
         } else {
           qrImg.classList.add('hidden');
           fallback.classList.remove('hidden');
-          fallback.innerHTML = `<i data-lucide="qr-code" class="w-10 h-10 text-slate-300 mx-auto mb-1.5"></i><p class="text-xs text-slate-500">${!settings.bankAcc ? 'Admin chưa cài số tài khoản ngân hàng' : 'Nhập số tiền để tự động tạo QR thanh toán'}</p>`;
+          fallback.innerHTML = `<i data-lucide="qr-code" class="w-10 h-10 text-slate-300 mx-auto mb-1.5"></i><p class="text-xs text-slate-500">Admin chưa cài số tài khoản ngân hàng</p>`;
           safeLucideIcons();
         }
       }
@@ -11828,47 +11899,61 @@
         }
         const receiptW = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
         const innerW = receiptW === 58 ? 54 : 76;
-        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
+        const is58 = (receiptW === 58);
+        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; font-size: ${is58 ? '9.5pt' : '10.5pt'} !important; line-height: 1.32 !important; color: #000 !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
         const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
         const itemsHtml = ITEM_TYPES
           .filter(k => (safeItems[k] || 0) > 0)
           .map(k => {
             const label = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
-            return `<div style="display:flex;justify-content:space-between;margin:1mm 0;"><span>${escapeHtml(label)}</span><strong>x ${safeItems[k]}</strong></div>`;
+            return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:1.2mm 0;font-size:${is58 ? '10pt' : '11pt'};font-weight:800;"><span>• ${escapeHtml(label)}</span><span style="white-space:nowrap;margin-left:2mm;">x ${safeItems[k]}</span></div>`;
           })
           .join('');
-        const qrUrl = buildVietQRUrl(order);
-        if (qrUrl && order.amount > 0) { try { const _preQr = new Image(); _preQr.src = qrUrl; } catch (_) {} }
-        const showQr = Boolean(qrUrl && order.amount > 0);
+        const amt = Math.max(0, Math.round(Number(order.amount) || 0));
+        const hasBank = Boolean(settings.bankId && settings.bankAcc);
+        let qrMarkupHtml = '';
+        if (hasBank) {
+          const emv = typeof buildVietQREmvPayload === 'function' ? buildVietQREmvPayload(order) : '';
+          const qrSzMm = is58 ? 42 : 52;
+          if (emv && typeof generateQrMarkupForPrint === 'function') {
+            const svg = generateQrMarkupForPrint(emv, 220);
+            if (svg) qrMarkupHtml = `<div style="width:${qrSzMm}mm;height:${qrSzMm}mm;margin:0 auto;">${svg.replace('<svg ', `<svg style="width:${qrSzMm}mm;height:${qrSzMm}mm;display:block;" `)}</div>`;
+          }
+          if (!qrMarkupHtml) {
+            const qrUrl = buildVietQRUrl(order);
+            if (qrUrl) qrMarkupHtml = `<img src="${qrUrl}" style="width:${qrSzMm}mm;height:auto;margin:0 auto;display:block;" />`;
+          }
+        }
+        const amtUnderQrText = amt > 0 ? `SỐ TIỀN: ${formatVND(amt)}` : 'SỐ TIỀN: (Khách tự nhập)';
+        const memoTxt = typeof buildVietQRMemo === 'function' ? buildVietQRMemo(order) : '';
 
         document.getElementById('print-area').innerHTML = `
           <div class="print-receipt">
-            <h2>${escapeHtml(settings.shopName)}</h2>
-            <div style="text-align:center;font-size:8.5pt;">${escapeHtml(settings.shopAddress)}</div>
-            <div style="text-align:center;font-size:8.5pt;font-weight:700;">Hotline: ${escapeHtml(settings.shopPhone)}</div>
+            <div style="text-align:center;font-size:${is58 ? '12.5pt' : '14.5pt'};font-weight:900;text-transform:uppercase;line-height:1.18;">${escapeHtml(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ')}</div>
+            ${settings.shopAddress ? `<div style="text-align:center;font-size:${is58 ? '8.5pt' : '9.5pt'};margin-top:0.6mm;">${escapeHtml(settings.shopAddress)}</div>` : ''}
+            ${settings.shopPhone ? `<div style="text-align:center;font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:800;margin-top:0.4mm;">Hotline: ${escapeHtml(settings.shopPhone)}</div>` : ''}
+            <div style="background:#000;color:#fff;text-align:center;font-weight:900;font-size:${is58 ? '11pt' : '12.5pt'};padding:1.4mm 1mm;margin:2.2mm 0 2mm;letter-spacing:0.4px;">PHIẾU GIAO HÀNG</div>
+            <div style="font-size:${is58 ? '12pt' : '13.5pt'};font-weight:900;line-height:1.2;margin-bottom:1mm;">KH: ${escapeHtml(order.customerName || 'Khách lẻ')}</div>
+            ${order.customerPhone ? `<div style="font-size:${is58 ? '9.8pt' : '10.8pt'};font-weight:700;">SĐT: ${escapeHtml(order.customerPhone)}</div>` : ''}
+            <div style="font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:700;">Mã đơn: ${escapeHtml(order.id)}</div>
+            <div style="font-size:${is58 ? '8.8pt' : '9.8pt'};">Nhận: ${formatDateTimeVN(order.receivedAt)}</div>
+            <div style="font-size:${is58 ? '8.8pt' : '9.8pt'};">Giao: ${formatDueDateTimeVN(order)}</div>
             <div class="divider"></div>
-            <div style="text-align:center;font-weight:800;font-size:11pt;margin-bottom:2mm;">PHIẾU GIAO ĐỒ GIẶT</div>
-            <div><strong>Mã đơn:</strong> ${escapeHtml(order.id)}</div>
-            <div><strong>Khách hàng:</strong> ${escapeHtml(order.customerName)}</div>
-            <div><strong>SĐT:</strong> ${escapeHtml(order.customerPhone)}</div>
-            <div><strong>Ngày giặt:</strong> ${formatDateTimeVN(order.receivedAt)}</div>
-            <div><strong>Ngày lấy:</strong> ${formatDueDateTimeVN(order)}</div>
-            <div class="divider"></div>
-            <div style="font-weight:700;margin-bottom:1mm;">CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món):</div>
+            <div style="font-weight:900;font-size:${is58 ? '9.8pt' : '10.8pt'};margin-bottom:1.2mm;">CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món)</div>
             ${itemsHtml}
-            ${order.note ? `<div style="margin-top:1.5mm;font-size:8.5pt;"><em>Ghi chú: ${escapeHtml(order.note)}</em></div>` : ''}
-            <div class="divider"></div>
-            <div style="display:flex;justify-content:space-between;font-size:11pt;font-weight:800;">
-              <span>TỔNG CỘNG:</span>
-              <span>${order.amount > 0 ? formatVND(order.amount) : '0 đ'}</span>
+            ${order.note ? `<div style="margin-top:1.5mm;font-size:${is58 ? '9pt' : '9.5pt'};font-style:italic;font-weight:700;">Ghi chú: ${escapeHtml(order.note)}</div>` : ''}
+            <div style="border-top:0.5mm solid #000;margin:2.2mm 0;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:${is58 ? '12pt' : '13.5pt'};font-weight:900;">
+              <span>TỔNG TIỀN:</span>
+              <span>${amt > 0 ? formatVND(amt) : 'Chưa cập nhật'}</span>
             </div>
-            <div style="font-size:8.5pt;margin-top:1mm;">Trạng thái TT: <strong>${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}</strong></div>
-            ${showQr ? `<div style="text-align:center;margin-top:3mm;"><div style="font-size:8.5pt;font-weight:700;margin-bottom:1.5mm;">QUÉT MÃ QR THANH TOÁN</div><img src="${qrUrl}" style="width:48mm;height:auto;margin:0 auto;display:block;" /><div style="font-size:8pt;margin-top:1mm;">${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId)} - ${escapeHtml(settings.bankAcc)}</div></div>` : ''}
+            <div style="font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:800;margin-top:1mm;">Thanh toán: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}</div>
+            ${hasBank ? `<div class="divider"></div><div style="text-align:center;margin-top:1.5mm;"><div style="font-size:${is58 ? '9.5pt' : '10.8pt'};font-weight:900;margin-bottom:1.8mm;">QUÉT MÃ VIETQR THANH TOÁN</div>${qrMarkupHtml}<div style="border:0.5mm solid #000;padding:1.4mm 1mm;margin:2mm 0 1.4mm;font-size:${is58 ? (amt > 0 ? '11.5pt' : '9.5pt') : (amt > 0 ? '13pt' : '10.8pt')};font-weight:900;">${escapeHtml(amtUnderQrText)}</div><div style="font-size:${is58 ? '9pt' : '10pt'};font-weight:800;">${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId)} • ${escapeHtml(settings.bankAcc)}</div>${settings.bankOwner ? `<div style="font-size:${is58 ? '8.5pt' : '9.5pt'};font-weight:700;text-transform:uppercase;">${escapeHtml(settings.bankOwner)}</div>` : ''}${memoTxt ? `<div style="font-size:${is58 ? '8.2pt' : '9pt'};">ND: ${escapeHtml(memoTxt)}</div>` : ''}</div>` : ''}
             <div class="divider"></div>
-            <div style="text-align:center;font-size:8.5pt;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
+            <div style="text-align:center;font-size:${is58 ? '9pt' : '9.8pt'};font-weight:700;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
           </div>
         `;
-        invokeSafePrint(document.getElementById('print-area'), { title: `Phiếu giao đồ ${order.id}` });
+        invokeSafePrint(document.getElementById('print-area'), { title: `Phiếu giao hàng ${order.id}` });
         } catch (err) {
           console.error('executePrintDeliveryReceipt error:', err);
           showToast('Lỗi tạo phiếu in: ' + (err && err.message ? err.message : 'Không xác định'), 'error');
@@ -13452,7 +13537,7 @@
         }
       }
 
-      // v9.1.4: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
+      // v9.1.5: Fast contrast stretch on RGBA buffer to boost faint/glossy thermal QR labels for jsQR
       function boostQrContrastInPlace(data) {
         let minL = 255, maxL = 0;
         for (let i = 0; i < data.length; i += 16) {
@@ -13504,7 +13589,7 @@
         if (!cameraStream) return;
         const now = performance.now();
         const video = document.getElementById('qr-video');
-        // v9.1.4: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
+        // v9.1.5: 50ms scan cadence (~20fps) + dual-pass center-crop/contrast jsQR fallback
         if (video && video.readyState >= video.HAVE_CURRENT_DATA && video.videoWidth > 0 && (now - _qrLastScanAt) >= 50 && !_qrDetectBusy) {
           _qrLastScanAt = now;
           _qrFrameTick++;
@@ -14752,7 +14837,7 @@
           if (!quickInfoOrderId || !isSuperAdmin()) return;
           deleteOrderFromArchiveByAdmin(quickInfoOrderId);
         });
-        // v9.1.4: Delivered QR Alert modal buttons
+        // v9.1.5: Delivered QR Alert modal buttons
         const closeQrdAlert = () => document.getElementById('modal-qr-delivered-alert')?.classList.add('hidden');
         document.getElementById('btn-qrd-close')?.addEventListener('click', closeQrdAlert);
         document.getElementById('btn-qrd-close-x')?.addEventListener('click', closeQrdAlert);
@@ -14780,7 +14865,7 @@
           switchWarehouseHubTab('database');
           openOrderQuickInfoModal(oid);
         });
-        // v9.1.4: QR Camera Torch & Zoom controls
+        // v9.1.5: QR Camera Torch & Zoom controls
         document.getElementById('btn-qr-torch')?.addEventListener('click', async () => {
           if (!cameraStream) return;
           const track = cameraStream.getVideoTracks()[0];
