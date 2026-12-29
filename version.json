@@ -1,6 +1,6 @@
 {
-  "version": "v9.1.5",
-  "build": 1797920423278,
-  "architecture": "autoloader-edutools-v1",
+  "version": "v9.2.0",
+  "build": 1798528816721,
+  "architecture": "vite-modular-autoloader-v2",
   "entry": "portal.html"
 }

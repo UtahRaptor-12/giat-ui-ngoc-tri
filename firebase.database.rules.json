@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "giatui_sync": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.token.email === 'ngocduy200199@gmail.com' || root.child('giatui_staff_allowlist').child(auth.uid).exists())"
+      }
+    },
+    "giatui_public_track": {
+      "$room": {
+        "$orderId": {
+          ".read": true,
+          ".write": "auth != null"
+        }
+      }
+    },
+    "giatui_portal": {
+      "$room": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'ngocduy200199@gmail.com'"
+      }
+    }
+  }
+}
