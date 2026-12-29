@@ -4369,7 +4369,7 @@ import {
 
         const shelfLbl = getOrderShelfLabel(order);
         const ovDays = getOrderOverdueDays(order, getTodayISO(0));
-        const itemsChips = getItemTypeNames(o)
+        const itemsChips = getItemTypeNames(order)
           .filter(k => (order.items && order.items[k] || 0) > 0)
           .map(k => `<span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 text-xs font-bold">${escapeHtml(formatOrderItemText(order, k))}</span>`)
           .join('');
@@ -5143,10 +5143,16 @@ import {
             const label = document.createElement('div');
             label.className = 'print-label-60x40';
             const dispName = cfg.nameUppercase ? String(order.customerName || 'Khách lẻ').toUpperCase() : (order.customerName || 'Khách lẻ');
+            const nameLen = dispName.trim().length;
+            const smartNameFactor = nameLen <= 10 ? 1 : (nameLen <= 16 ? 0.86 : (nameLen <= 24 ? 0.74 : 0.64));
+            const baseNamePt = 13.5 * (cfg.fontScale || 1) * (cfg.nameSizeScale || 1);
+            const itemTxt = `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
+            const smartItemFactor = itemTxt.length <= 15 ? 1 : (itemTxt.length <= 24 ? 0.84 : 0.74);
+            const baseItemPt = 8.4 * (cfg.fontScale || 1) * (cfg.qtySizeScale || 1);
             const fieldHtmlMap = {
-              name: `<div class="print-label-name">${escapeHtml(dispName)}</div>`,
+              name: `<div class="print-label-name" style="font-size:${(baseNamePt * smartNameFactor).toFixed(1)}pt;line-height:1.08;">${escapeHtml(dispName)}</div>`,
               phone: (cfg.showPhone && order.customerPhone) ? `<div class="print-label-phone">SĐT: ${escapeHtml(order.customerPhone)}</div>` : '',
-              item: cfg.showItem ? `<div class="print-label-item">${escapeHtml(entry.typeName)} (${entry.typeIndex}/${entry.typeTotal})</div>` : '',
+              item: cfg.showItem ? `<div class="print-label-item" style="font-size:${(baseItemPt * smartItemFactor).toFixed(1)}pt;">${escapeHtml(itemTxt)}</div>` : '',
               qty: cfg.showQty ? `<div class="print-label-qty">SL: ${itemCount} (Tem ${i}/${itemCount})</div>` : '',
               due: cfg.showDue ? `<div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>` : '',
               received: cfg.showReceived ? `<div style="font-size:${(6 * (cfg.metaSizeScale || 1)).toFixed(1)}pt;color:#111;font-weight:${cfg.metaWeight || 600};">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>` : ''
@@ -5484,12 +5490,19 @@ import {
           const seqText = extraPrintState.addToOrder
             ? `SL: ${currentTotalQty} (Tem ${oldTotalQty + i}/${currentTotalQty})`
             : `SL: ${currentTotalQty} (${tagLabel} ${i}/${itemQty})`;
+          const dispName = cfg.nameUppercase ? String(order.customerName || 'Khách lẻ').toUpperCase() : (order.customerName || 'Khách lẻ');
+          const nameLen = dispName.trim().length;
+          const smartNameFactor = nameLen <= 10 ? 1 : (nameLen <= 16 ? 0.86 : (nameLen <= 24 ? 0.74 : 0.64));
+          const baseNamePt = 13.5 * (cfg.fontScale || 1) * (cfg.nameSizeScale || 1);
+          const itemTxt = `${extraPrintState.itemType} • ${tagLabel}`;
+          const smartItemFactor = itemTxt.length <= 15 ? 1 : (itemTxt.length <= 24 ? 0.84 : 0.74);
+          const baseItemPt = 8.4 * (cfg.fontScale || 1) * (cfg.qtySizeScale || 1);
           const label = document.createElement('div');
           label.className = 'print-label-60x40';
           label.innerHTML = `
             <div class="print-label-info">
-              <div class="print-label-name">${escapeHtml(order.customerName)}</div>
-              <div class="print-label-item">${escapeHtml(extraPrintState.itemType)} • ${tagLabel}</div>
+              <div class="print-label-name" style="font-size:${(baseNamePt * smartNameFactor).toFixed(1)}pt;line-height:1.08;">${escapeHtml(dispName)}</div>
+              <div class="print-label-item" style="font-size:${(baseItemPt * smartItemFactor).toFixed(1)}pt;">${escapeHtml(itemTxt)}</div>
               <div class="print-label-qty">${escapeHtml(seqText)}</div>
               <div class="print-label-due">Giao: ${escapeHtml(formatDueDateWithWeekdayAndPeriod(order))}</div>
               <div style="font-size:6.2pt;color:#222;">Nhận: ${escapeHtml(formatCompactCreatedVN(order.receivedAt))}</div>
@@ -6002,85 +6015,168 @@ import {
           return out;
         }
 
-                // Build ordered field blocks with auto-fit height safeguard so Staple Zone never clips bottom lines
-        const vScale = isStacked ? 0.82 : 1;
+        // Smart auto-fit text engine: finds largest font size in [minSz..maxSz] that fits cleanly
+        // within maxLines without truncation, with balanced 2-line breaks and staple-dot awareness.
+        function fitSmartText(text, maxSz, minSz, weight, maxW, maxLines, firstLineW = maxW, lhMult = 1.06) {
+          const clean = String(text || '').trim();
+          const words = clean.split(/\s+/).filter(Boolean);
+          const safeMaxW = Math.max(24, maxW);
+          const safeFirstW = Math.max(24, firstLineW);
+          const hi = Math.max(minSz, Math.round(maxSz));
+          const lo = Math.max(8, Math.round(minSz));
+          const makeFont = (s) => `${weight} ${s}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+
+          if (!words.length) return { sz: hi, font: makeFont(hi), lines: [], lh: Math.round(hi * lhMult) };
+
+          const tryWrapExact = (sz) => {
+            ctx.font = makeFont(sz);
+            const lines = [];
+            let line = '';
+            let limitW = safeFirstW;
+            for (let i = 0; i < words.length; i++) {
+              const w = words[i];
+              if (ctx.measureText(w).width > limitW) {
+                // Single word exceeds current line width
+                if (line) {
+                  lines.push(line);
+                  if (lines.length >= maxLines) return null;
+                  limitW = safeMaxW;
+                  if (ctx.measureText(w).width > limitW) return null;
+                  line = w;
+                } else {
+                  return null;
+                }
+                continue;
+              }
+              const test = line ? (line + ' ' + w) : w;
+              if (ctx.measureText(test).width > limitW) {
+                lines.push(line);
+                if (lines.length >= maxLines) return null;
+                limitW = safeMaxW;
+                if (ctx.measureText(w).width > limitW) return null;
+                line = w;
+              } else {
+                line = test;
+              }
+            }
+            if (line) lines.push(line);
+            if (lines.length > maxLines) return null;
+
+            // Balance 2-line wraps visually when both lines share the same width
+            if (lines.length === 2 && Math.abs(safeFirstW - safeMaxW) < 4 && words.length >= 3) {
+              let bestSplit = -1;
+              let bestDiff = Infinity;
+              for (let k = 1; k < words.length; k++) {
+                const a = words.slice(0, k).join(' ');
+                const b = words.slice(k).join(' ');
+                const wa = ctx.measureText(a).width;
+                const wb = ctx.measureText(b).width;
+                if (wa <= safeMaxW && wb <= safeMaxW) {
+                  const diff = Math.abs(wa - wb);
+                  if (diff < bestDiff) { bestDiff = diff; bestSplit = k; }
+                }
+              }
+              if (bestSplit > 0) {
+                return [words.slice(0, bestSplit).join(' '), words.slice(bestSplit).join(' ')];
+              }
+            }
+            return lines;
+          };
+
+          const step = Math.max(1, Math.round((hi - lo) / 14));
+          for (let sz = hi; sz >= lo; sz -= step) {
+            const fitted = tryWrapExact(sz);
+            if (fitted) {
+              return { sz, font: makeFont(sz), lines: fitted, lh: Math.round(sz * lhMult) };
+            }
+            if (sz - step < lo && sz > lo) {
+              const fittedLo = tryWrapExact(lo);
+              if (fittedLo) return { sz: lo, font: makeFont(lo), lines: fittedLo, lh: Math.round(lo * lhMult) };
+            }
+          }
+
+          // Fallback at minSz with ellipsis
+          const fontLo = makeFont(lo);
+          let lines;
+          if (safeFirstW < safeMaxW - 4 && maxLines > 1) {
+            ctx.font = fontLo;
+            let l1 = '', wi = 0;
+            for (; wi < words.length; wi++) {
+              const test = l1 ? (l1 + ' ' + words[wi]) : words[wi];
+              if (ctx.measureText(test).width > safeFirstW && l1) break;
+              l1 = test;
+            }
+            if (ctx.measureText(l1).width > safeFirstW) {
+              while (l1.length > 2 && ctx.measureText(l1 + '…').width > safeFirstW) l1 = l1.slice(0, -1);
+              l1 += '…';
+            }
+            const restTxt = words.slice(wi).join(' ');
+            lines = restTxt ? [l1, ...wrapLinesForBox(restTxt, fontLo, safeMaxW, maxLines - 1)] : [l1];
+          } else {
+            lines = wrapLinesForBox(clean, fontLo, safeFirstW, maxLines);
+          }
+          return { sz: lo, font: fontLo, lines, lh: Math.round(lo * lhMult) };
+        }
+
+        // Build ordered field blocks with smart auto-fit font & height safeguard
+        const vScale = isStacked ? 0.84 : 1;
         function buildItemBlocks(effScale) {
           const outBlocks = [];
           fieldOrder.forEach((fKey) => {
             if (fKey === 'name') {
-              const sz = Math.max(13, Math.round(35 * fs * nameScale * effScale * scale));
-              const font = `${nameW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const maxSz = Math.max(14, Math.round(35 * fs * nameScale * effScale * scale));
+              const minSz = Math.max(11, Math.round(maxSz * 0.54));
               const raw = order.customerName || 'Khách lẻ';
               const txt = cfg.nameUppercase ? String(raw).toUpperCase() : raw;
-              const lh = Math.round(sz * 1.04);
-              const firstBox = (outBlocks.length === 0 && infoValign === 'top') ? getLineBoxAtY(infoY + infoOy, lh) : { x: effInfoX, w: effInfoW };
-              const maxNameLines = (isStacked || hMm <= 32) ? 1 : 2;
-              // Wrap line 1 to firstBox.w (beside 5mm circle) and line 2 to full infoW
-              let lines;
-              if (firstBox.w < effInfoW - 4 && maxNameLines > 1) {
-                ctx.font = font;
-                const words = String(txt || '').trim().split(/\s+/).filter(Boolean);
-                let l1 = '', wi = 0;
-                for (; wi < words.length; wi++) {
-                  const test = l1 ? (l1 + ' ' + words[wi]) : words[wi];
-                  if (ctx.measureText(test).width > firstBox.w && l1) break;
-                  l1 = test;
-                }
-                if (ctx.measureText(l1).width > firstBox.w) {
-                  while (l1.length > 2 && ctx.measureText(l1 + '…').width > firstBox.w) l1 = l1.slice(0, -1);
-                  l1 += '…';
-                }
-                const restTxt = words.slice(wi).join(' ');
-                lines = restTxt ? [l1, ...wrapLinesForBox(restTxt, font, effInfoW, maxNameLines - 1)] : [l1];
-              } else {
-                lines = wrapLinesForBox(txt, font, firstBox.w, maxNameLines);
-              }
-              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+              const estLh = Math.round(maxSz * 1.05);
+              const firstBox = (outBlocks.length === 0 && infoValign === 'top') ? getLineBoxAtY(infoY + infoOy, estLh) : { x: effInfoX, w: effInfoW };
+              const maxNameLines = (isStacked || hMm <= 30) ? 2 : (hMm >= 38 ? 3 : 2);
+              const fit = fitSmartText(txt, maxSz, minSz, nameW, effInfoW, maxNameLines, firstBox.w, 1.06);
+              if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
             } else if (fKey === 'phone' && cfg.showPhone !== false && order.customerPhone) {
-              const sz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
-              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-              const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`SĐT: ${order.customerPhone}`, font, effInfoW, 1);
-              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
+              const maxSz = Math.max(10, Math.round(15.5 * fs * metaScale * effScale * scale));
+              const minSz = Math.max(9, Math.round(maxSz * 0.74));
+              const fit = fitSmartText(`SĐT: ${order.customerPhone}`, maxSz, minSz, metaW, effInfoW, 1, effInfoW, 1.08);
+              if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
             } else if (fKey === 'item' && cfg.showItem !== false) {
-              const sz = Math.max(11, Math.round(21.5 * fs * qtyScale * effScale * scale));
-              const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const maxSz = Math.max(11, Math.round(21.5 * fs * qtyScale * effScale * scale));
+              const minSz = Math.max(9.5, Math.round(maxSz * 0.68));
               const itemLine = entry.customTitle || `${entry.typeName} (${entry.typeIndex}/${entry.typeTotal})`;
               const badgeStyle = cfg.itemBadgeStyle || 'solid';
               if (badgeStyle === 'plain') {
-                const lh = Math.round(sz * 1.08);
-                const lines = wrapLinesForBox(itemLine, font, effInfoW, 1);
-                if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+                const fit = fitSmartText(itemLine, maxSz, minSz, qtyW, effInfoW, 2, effInfoW, 1.08);
+                if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: Math.round(2.5 * sizeRatio * scale) });
               } else {
-                ctx.font = font;
                 const pillPadX = Math.round(6 * scale);
                 const pillPadY = Math.round(2.5 * scale);
-                let pillTxt = itemLine;
-                while (pillTxt.length > 3 && ctx.measureText(pillTxt).width > (effInfoW - pillPadX * 2)) pillTxt = pillTxt.slice(0, -1);
-                if (pillTxt !== itemLine) pillTxt = pillTxt.slice(0, -1) + '…';
-                const pillW = Math.min(effInfoW, Math.ceil(ctx.measureText(pillTxt).width) + pillPadX * 2);
-                const pillH = sz + pillPadY * 2;
-                outBlocks.push({ type: 'pill', font, pillTxt, pillW, pillH, pillPadX, pillPadY, badgeStyle, gapAfter: Math.round(3.5 * sizeRatio * scale) });
+                const innerMaxW = Math.max(36, effInfoW - pillPadX * 2);
+                // Try 1-line smart shrink first; if still too wide, allow 2-line balanced pill
+                let fit = fitSmartText(itemLine, maxSz, minSz, qtyW, innerMaxW, 1, innerMaxW, 1.08);
+                if (fit.lines.some(l => l.endsWith('…'))) {
+                  fit = fitSmartText(itemLine, Math.round(maxSz * 0.88), minSz, qtyW, innerMaxW, 2, innerMaxW, 1.08);
+                }
+                ctx.font = fit.font;
+                const maxLineW = fit.lines.reduce((m, l) => Math.max(m, Math.ceil(ctx.measureText(l).width)), 0);
+                const pillW = Math.min(effInfoW, maxLineW + pillPadX * 2);
+                const pillH = (fit.lines.length === 1 ? fit.sz : fit.lines.length * fit.lh) + pillPadY * 2;
+                outBlocks.push({ type: 'pill', font: fit.font, lh: fit.lh, pillLines: fit.lines, pillW, pillH, pillPadX, pillPadY, badgeStyle, gapAfter: Math.round(3.5 * sizeRatio * scale) });
               }
             } else if (fKey === 'qty' && cfg.showQty !== false) {
-              const sz = Math.max(12, Math.round(25 * fs * qtyScale * effScale * scale));
-              const font = `${qtyW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+              const maxSz = Math.max(12, Math.round(25 * fs * qtyScale * effScale * scale));
+              const minSz = Math.max(10, Math.round(maxSz * 0.72));
               const qtyLine = entry.customQtyLine || `SL: ${itemCount} (${idx + 1}/${itemCount})`;
-              const lh = Math.round(sz * 1.06);
-              const lines = wrapLinesForBox(qtyLine, font, effInfoW, 1);
-              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+              const fit = fitSmartText(qtyLine, maxSz, minSz, qtyW, effInfoW, 1, effInfoW, 1.06);
+              if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'due' && cfg.showDue !== false) {
-              const sz = Math.max(10, Math.round(15 * fs * metaScale * effScale * scale));
-              const font = `${metaW} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-              const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, font, effInfoW, 1);
-              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: Math.round(2 * sizeRatio * scale) });
+              const maxSz = Math.max(10, Math.round(15 * fs * metaScale * effScale * scale));
+              const minSz = Math.max(9, Math.round(maxSz * 0.76));
+              const fit = fitSmartText(`Giao: ${formatDueDateWithWeekdayAndPeriod(order)}`, maxSz, minSz, metaW, effInfoW, 2, effInfoW, 1.08);
+              if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: Math.round(2 * sizeRatio * scale) });
             } else if (fKey === 'received' && cfg.showReceived !== false) {
-              const sz = Math.max(9.5, Math.round(12.5 * fs * metaScale * effScale * scale));
-              const font = `${Math.min(metaW, 700)} ${sz}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
-              const lh = Math.round(sz * 1.08);
-              const lines = wrapLinesForBox(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, font, effInfoW, 1);
-              if (lines.length) outBlocks.push({ type: 'text', font, lh, lines, gapAfter: 0 });
+              const maxSz = Math.max(9.5, Math.round(12.5 * fs * metaScale * effScale * scale));
+              const minSz = Math.max(8.5, Math.round(maxSz * 0.78));
+              const fit = fitSmartText(`Nhận: ${formatCompactCreatedVN(order.receivedAt)}`, maxSz, minSz, Math.min(metaW, 700), effInfoW, 1, effInfoW, 1.08);
+              if (fit.lines.length) outBlocks.push({ type: 'text', font: fit.font, lh: fit.lh, lines: fit.lines, gapAfter: 0 });
             }
           });
           return outBlocks;
@@ -6089,11 +6185,13 @@ import {
           const bh = b.type === 'pill' ? b.pillH : (b.lines.length * b.lh);
           return acc + bh + (bi < arr.length - 1 ? b.gapAfter : 0);
         }, 0);
-        let blocks = buildItemBlocks(vScale);
+        let curEffScale = vScale;
+        let blocks = buildItemBlocks(curEffScale);
         let totalContentH = calcBlocksH(blocks);
-        if (totalContentH > infoH && infoH > 24) {
-          const fitRatio = Math.max(0.74, (infoH - Math.round(2 * scale)) / totalContentH);
-          blocks = buildItemBlocks(vScale * fitRatio);
+        for (let pass = 0; pass < 3 && totalContentH > infoH && infoH > 24; pass++) {
+          const fitRatio = Math.max(0.62, (infoH - Math.round(2 * scale)) / totalContentH);
+          curEffScale *= fitRatio;
+          blocks = buildItemBlocks(curEffScale);
           totalContentH = calcBlocksH(blocks);
         }
 
@@ -6120,17 +6218,18 @@ import {
             if (infoAlign === 'center') px = lBaseX + Math.round((lb.w - b.pillW) / 2);
             else if (infoAlign === 'right') px = lBaseX + (lb.w - b.pillW);
             ctx.textAlign = 'left';
+            const pLines = b.pillLines || [];
             if (b.badgeStyle === 'outline') {
               ctx.strokeStyle = '#000000';
               ctx.lineWidth = Math.max(1.5, Math.round(2 * scale));
               ctx.strokeRect(px, curY, b.pillW, b.pillH);
               ctx.fillStyle = '#000000';
-              ctx.fillText(b.pillTxt, px + b.pillPadX, curY + b.pillPadY);
+              pLines.forEach((pl, pi) => ctx.fillText(pl, px + b.pillPadX, curY + b.pillPadY + pi * b.lh));
             } else {
               ctx.fillStyle = '#000000';
               ctx.fillRect(px, curY, b.pillW, b.pillH);
               ctx.fillStyle = '#ffffff';
-              ctx.fillText(b.pillTxt, px + b.pillPadX, curY + b.pillPadY);
+              pLines.forEach((pl, pi) => ctx.fillText(pl, px + b.pillPadX, curY + b.pillPadY + pi * b.lh));
               ctx.fillStyle = '#000000';
             }
             curY += b.pillH + b.gapAfter;
@@ -6529,168 +6628,200 @@ import {
       }
 
       async function buildDeliveryReceiptCanvas203(order, scale = 1) {
-        const wMm = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
+        const wMm = 75;
+        const hMm = 100;
         const wPx = Math.round(wMm * A318_DOTS_PER_MM * scale);
-        const pad = Math.round((wMm === 58 ? 14 : 18) * scale);
-        const is58 = (wMm === 58);
+        const hPx = Math.round(hMm * A318_DOTS_PER_MM * scale);
+        const padX = Math.round(18 * scale);
+        const padTop = Math.round(14 * scale);
+        const padBot = Math.round(12 * scale);
+        const contentW = wPx - padX * 2;
         const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
         const activeItems = getItemTypeNames({ items: safeItems }).filter(k => (safeItems[k] || 0) > 0);
         const amt = Math.max(0, Math.round(Number(order && order.amount) || 0));
         const hasBank = Boolean(settings.bankId && settings.bankAcc);
-        // Generous canvas height so larger fonts, item rows, notes & VietQR + amount box never clip
-        const estHeightPx = Math.round((1280 + activeItems.length * 56 + (order.note ? 110 : 0) + (hasBank ? 460 : 0)) * scale);
+
         const canvas = document.createElement('canvas');
         canvas.width = wPx;
-        canvas.height = estHeightPx;
+        canvas.height = hPx;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, wPx, estHeightPx);
+        ctx.fillRect(0, 0, wPx, hPx);
         ctx.fillStyle = '#000000';
         ctx.textBaseline = 'top';
 
         const fontFam = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-        let y = pad;
-        const centerText = (txt, size, weight = 800, extraGap = 6) => {
+        let y = padTop;
+
+        const centerText = (txt, size, weight = 700, extraGap = 4) => {
           ctx.font = `${weight} ${Math.round(size * scale)}px ${fontFam}`;
-          const maxW = wPx - pad * 2;
-          if (ctx.measureText(txt).width <= maxW) {
-            const tw = ctx.measureText(txt).width;
-            ctx.fillText(txt, Math.max(pad, Math.round((wPx - tw) / 2)), y);
+          const tw = ctx.measureText(txt).width;
+          if (tw <= contentW) {
+            ctx.fillText(txt, Math.round((wPx - tw) / 2), y);
             y += Math.round((size + extraGap) * scale);
           } else {
-            y = drawWrappedCanvasText(ctx, txt, pad, y, maxW, Math.round((size + 5) * scale), 3);
+            y = drawWrappedCanvasText(ctx, txt, padX, y, contentW, Math.round((size + 4) * scale), 2);
             y += Math.round(extraGap * 0.5 * scale);
           }
         };
-        const divider = (solid = false) => {
-          y += Math.round(5 * scale);
+
+        const drawDivider = (solid = false, thickness = 1.6, gapBefore = 4, gapAfter = 7) => {
+          y += Math.round(gapBefore * scale);
           ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(1.5, Math.round((solid ? 2.5 : 1.8) * scale));
-          ctx.setLineDash(solid ? [] : [Math.round(6 * scale), Math.round(4 * scale)]);
+          ctx.lineWidth = Math.max(1.2, Math.round(thickness * scale));
+          ctx.setLineDash(solid ? [] : [Math.round(5 * scale), Math.round(4 * scale)]);
           ctx.beginPath();
-          ctx.moveTo(pad, y);
-          ctx.lineTo(wPx - pad, y);
+          ctx.moveTo(padX, y);
+          ctx.lineTo(wPx - padX, y);
           ctx.stroke();
           ctx.setLineDash([]);
-          y += Math.round(11 * scale);
+          y += Math.round(gapAfter * scale);
         };
-        const rowLR = (left, right, size = 21, weight = 700, extraGap = 9) => {
-          ctx.font = `${weight} ${Math.round(size * scale)}px ${fontFam}`;
+
+        const rowLR = (left, right, size = 17, weight = 600, extraGap = 5, rightWeight = weight) => {
+          ctx.font = `${rightWeight} ${Math.round(size * scale)}px ${fontFam}`;
           const rw = ctx.measureText(right).width;
-          const leftMaxW = Math.max(60, wPx - pad * 2 - rw - Math.round(10 * scale));
+          ctx.font = `${weight} ${Math.round(size * scale)}px ${fontFam}`;
+          const leftMaxW = Math.max(60, contentW - rw - Math.round(10 * scale));
           let lTxt = String(left || '');
           while (lTxt.length > 3 && ctx.measureText(lTxt).width > leftMaxW) lTxt = lTxt.slice(0, -1);
           if (lTxt !== String(left || '')) lTxt = lTxt.slice(0, -1) + '…';
-          ctx.fillText(lTxt, pad, y);
-          ctx.fillText(right, Math.max(pad, wPx - pad - rw), y);
+          ctx.fillText(lTxt, padX, y);
+          ctx.font = `${rightWeight} ${Math.round(size * scale)}px ${fontFam}`;
+          ctx.fillText(right, Math.max(padX, wPx - padX - rw), y);
           y += Math.round((size + extraGap) * scale);
         };
 
-        // 1. Header: Shop Name + Address + Hotline
-        centerText(String(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ').toUpperCase(), is58 ? 24 : 30, 900, 6);
-        if (settings.shopAddress) centerText(settings.shopAddress, is58 ? 15 : 17, 600, 4);
-        if (settings.shopPhone) centerText('Hotline: ' + settings.shopPhone, is58 ? 17 : 19, 800, 8);
-
-        // Inverted black title bar
-        const bannerH = Math.round((is58 ? 36 : 42) * scale);
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(pad, y, wPx - pad * 2, bannerH);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `900 ${Math.round((is58 ? 20 : 24) * scale)}px ${fontFam}`;
-        const titleTxt = 'PHIẾU GIAO HÀNG';
-        const titleW = ctx.measureText(titleTxt).width;
+        // 1. Circular Monogram Logo (NT)
+        const logoR = Math.round(28 * scale);
+        const logoCx = Math.round(wPx / 2);
+        const logoCy = y + logoR;
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = Math.max(2, Math.round(3 * scale));
+        ctx.beginPath();
+        ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+        ctx.stroke();
+        const shopWords = String(settings.shopName || 'Ngọc Trí').trim().split(/\s+/).filter(Boolean);
+        const mono = shopWords.length >= 2
+          ? (shopWords[shopWords.length - 2][0] + shopWords[shopWords.length - 1][0]).toUpperCase()
+          : 'NT';
+        ctx.font = `900 ${Math.round(24 * scale)}px ${fontFam}`;
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(titleTxt, Math.max(pad, Math.round((wPx - titleW) / 2)), y + bannerH / 2);
+        ctx.fillText(mono, logoCx, logoCy + Math.round(1 * scale));
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillStyle = '#000000';
-        y += bannerH + Math.round(12 * scale);
+        y += logoR * 2 + Math.round(8 * scale);
 
-        // 2. Customer & Order Info (Clear & Large)
-        ctx.font = `900 ${Math.round((is58 ? 24 : 28) * scale)}px ${fontFam}`;
-        y = drawWrappedCanvasText(ctx, `KH: ${order.customerName || 'Khách lẻ'}`, pad, y, wPx - pad * 2, Math.round((is58 ? 28 : 33) * scale), 2);
-        y += Math.round(3 * scale);
-        ctx.font = `700 ${Math.round((is58 ? 18 : 21) * scale)}px ${fontFam}`;
-        if (order.customerPhone) {
-          y = drawWrappedCanvasText(ctx, `SĐT: ${order.customerPhone}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 27) * scale), 1);
+        // 2. Shop Name, Address, Phone
+        centerText(String(settings.shopName || 'Tiệm Giặt Ủi Ngọc Trí'), 26, 900, 5);
+        if (settings.shopAddress) centerText(String(settings.shopAddress), 14, 600, 3);
+        if (settings.shopPhone) centerText(`Điện thoại: ${settings.shopPhone}`, 15, 700, 4);
+
+        // Dashed divider + Title
+        drawDivider(false, 1.5, 3, 7);
+        centerText('PHIẾU THANH TOÁN', 22, 900, 7);
+
+        // 3. Order & Customer Metadata
+        const createdDate = order.receivedAt ? new Date(order.receivedAt) : new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dateStr = `${pad2(createdDate.getDate())}/${pad2(createdDate.getMonth() + 1)}/${createdDate.getFullYear()}`;
+        const now = new Date();
+        const printTimeStr = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}-${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        rowLR(`HĐ: ${order.id || ''}`, `Ngày lập: ${dateStr}`, 15, 700, 5, 600);
+
+        const custLine = `KH: ${order.customerName || 'Khách lẻ'}${order.customerPhone ? ' - ĐT: ' + order.customerPhone : ''}`;
+        ctx.font = `700 ${Math.round(16 * scale)}px ${fontFam}`;
+        y = drawWrappedCanvasText(ctx, custLine, padX, y, contentW, Math.round(20 * scale), 2);
+        y += Math.round(2 * scale);
+
+        const shelfLbl = typeof getOrderShelfLabel === 'function' ? getOrderShelfLabel(order) : '';
+        const dueCompact = typeof formatDueDateWithWeekdayAndPeriod === 'function' ? formatDueDateWithWeekdayAndPeriod(order) : formatDueDateTimeVN(order);
+        if (shelfLbl) {
+          rowLR(`Hẹn giao: ${dueCompact}`, `Kệ: ${shelfLbl}`, 14, 600, 6, 800);
+        } else {
+          ctx.font = `600 ${Math.round(14 * scale)}px ${fontFam}`;
+          y = drawWrappedCanvasText(ctx, `Hẹn giao: ${dueCompact}`, padX, y, contentW, Math.round(18 * scale), 1);
+          y += Math.round(4 * scale);
         }
-        y = drawWrappedCanvasText(ctx, `Mã đơn: ${order.id}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 27) * scale), 1);
-        ctx.font = `600 ${Math.round((is58 ? 16 : 19) * scale)}px ${fontFam}`;
-        y = drawWrappedCanvasText(ctx, `Nhận: ${formatDateTimeVN(order.receivedAt)}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 25) * scale), 2);
-        y = drawWrappedCanvasText(ctx, `Giao: ${formatDueDateTimeVN(order)}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 25) * scale), 2);
-        divider(false);
 
-        // 3. Itemized Laundry Details (Larger, Bold)
-        ctx.font = `900 ${Math.round((is58 ? 18 : 21) * scale)}px ${fontFam}`;
-        y = drawWrappedCanvasText(ctx, `CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món)`, pad, y, wPx - pad * 2, Math.round((is58 ? 25 : 28) * scale), 1);
-        y += Math.round(4 * scale);
-        activeItems.forEach(k => {
-          const lbl = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
-          rowLR(`• ${lbl}`, `x ${safeItems[k]}`, is58 ? 19 : 22, 800, 9);
+        // 4. Items Table (NO per-item prices, matching user request)
+        rowLR('Hàng hóa / Dịch vụ', 'SL', 15, 900, 3, 900);
+        drawDivider(true, 2, 1, 6);
+
+        const compactItems = activeItems.length > 4;
+        const itemFontSz = compactItems ? 14.5 : 16;
+        const itemGap = compactItems ? 4 : 6;
+        activeItems.forEach((k, idx) => {
+          const isClothesKg = (k === 'Quần áo' && Number(order.clothesKg) > 0);
+          const lbl = isClothesKg ? `#${idx + 1}. ${k} (${order.clothesKg} kg)` : `#${idx + 1}. ${k}`;
+          rowLR(lbl, `${safeItems[k]}`, itemFontSz, 700, itemGap, 800);
         });
-        if (order.note) {
-          y += Math.round(2 * scale);
-          ctx.font = `italic 700 ${Math.round((is58 ? 16 : 18) * scale)}px ${fontFam}`;
-          y = drawWrappedCanvasText(ctx, `Ghi chú: ${order.note}`, pad, y, wPx - pad * 2, Math.round((is58 ? 22 : 24) * scale), 3);
+        if (!activeItems.length) {
+          rowLR('#1. Đồ giặt ủi', `${order.totalQty || 1}`, itemFontSz, 700, itemGap, 800);
         }
-        divider(true);
+        if (order.note) {
+          ctx.font = `italic 600 ${Math.round(13.5 * scale)}px ${fontFam}`;
+          y = drawWrappedCanvasText(ctx, `Ghi chú: ${order.note}`, padX, y, contentW, Math.round(17 * scale), 2);
+          y += Math.round(2 * scale);
+        }
 
-        // 4. Total Amount & Payment Status
-        rowLR('TỔNG TIỀN:', amt > 0 ? formatVND(amt) : 'Chưa cập nhật', is58 ? 23 : 28, 900, 8);
-        ctx.font = `800 ${Math.round((is58 ? 17 : 20) * scale)}px ${fontFam}`;
-        y = drawWrappedCanvasText(ctx, `Thanh toán: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}`, pad, y, wPx - pad * 2, Math.round((is58 ? 24 : 28) * scale), 1);
+        drawDivider(true, 1.5, 3, 7);
 
-        // 5. VietQR Block (Always shown when bank is configured; open amount if amt === 0) + Large Amount directly UNDER QR
-        if (hasBank) {
-          divider(false);
-          centerText('QUÉT MÃ VIETQR THANH TOÁN', is58 ? 18 : 21, 900, 8);
+        // 5. Print time (left) + Total & Payment status (right-aligned)
+        const summaryStartY = y;
+        ctx.font = `600 ${Math.round(12.5 * scale)}px ${fontFam}`;
+        ctx.fillText(`Giờ in: ${printTimeStr}`, padX, summaryStartY + Math.round(3 * scale));
+
+        const totalTxt = `Tổng cộng: ${amt > 0 ? formatVND(amt) : 'Chưa nhập'}`;
+        ctx.font = `900 ${Math.round(20 * scale)}px ${fontFam}`;
+        const totW = ctx.measureText(totalTxt).width;
+        ctx.fillText(totalTxt, Math.max(padX, wPx - padX - totW), summaryStartY);
+        y = summaryStartY + Math.round(25 * scale);
+
+        const payStatusTxt = order.paid ? 'Trạng thái: ĐÃ THANH TOÁN' : 'Trạng thái: Chưa thanh toán';
+        ctx.font = `800 ${Math.round(14.5 * scale)}px ${fontFam}`;
+        const psW = ctx.measureText(payStatusTxt).width;
+        ctx.fillText(payStatusTxt, Math.max(padX, wPx - padX - psW), y);
+        y += Math.round(22 * scale);
+
+        // 6. Centered VietQR Block + Footer (dynamically sized to fit cleanly inside 100mm)
+        const footerH = Math.round(24 * scale);
+        const bankTextH = hasBank ? Math.round((20 + (settings.bankOwner ? 19 : 0) + 22) * scale) : 0;
+        const availForQr = hPx - padBot - footerH - bankTextH - y - Math.round(8 * scale);
+
+        if (hasBank && availForQr >= Math.round(90 * scale)) {
+          const bankLabel = String(BANK_NAMES[settings.bankId] || settings.bankId || '').toUpperCase();
+          centerText(bankLabel, 15, 900, 4);
+
+          const qrSize = Math.min(Math.round(210 * scale), Math.max(Math.round(95 * scale), availForQr));
           try {
             const emvPayload = typeof buildVietQREmvPayload === 'function' ? buildVietQREmvPayload(order) : '';
             if (emvPayload) {
-              const qrSize = Math.round(Math.min(wPx - pad * 3, (is58 ? 240 : 290) * scale));
               drawQrMatrixOnCanvas(ctx, emvPayload, Math.round((wPx - qrSize) / 2), y, qrSize);
-              y += qrSize + Math.round(10 * scale);
+              y += qrSize + Math.round(6 * scale);
             } else {
               const qrUrl = typeof buildVietQRUrl === 'function' ? buildVietQRUrl(order) : '';
               const qrImg = await loadImageCorsForCanvas(qrUrl, 800);
               if (qrImg) {
-                const qrW = Math.round(Math.min(wPx - pad * 3, (is58 ? 240 : 290) * scale));
-                const qrH = Math.round(qrW * (qrImg.naturalHeight / Math.max(1, qrImg.naturalWidth)));
-                ctx.drawImage(qrImg, Math.round((wPx - qrW) / 2), y, qrW, qrH);
-                y += qrH + Math.round(10 * scale);
+                ctx.drawImage(qrImg, Math.round((wPx - qrSize) / 2), y, qrSize, qrSize);
+                y += qrSize + Math.round(6 * scale);
               }
             }
           } catch (_) {}
 
-          // Prominent bordered AMOUNT box directly under VietQR
-          const amtLineTxt = amt > 0 ? `SỐ TIỀN: ${formatVND(amt)}` : 'SỐ TIỀN: (Khách tự nhập)';
-          const boxH = Math.round((is58 ? 40 : 46) * scale);
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(2, Math.round(2.5 * scale));
-          ctx.strokeRect(pad, y, wPx - pad * 2, boxH);
-          ctx.fillStyle = '#000000';
-          ctx.font = `900 ${Math.round((is58 ? (amt > 0 ? 22 : 18) : (amt > 0 ? 26 : 21)) * scale)}px ${fontFam}`;
-          const aw = ctx.measureText(amtLineTxt).width;
-          ctx.textBaseline = 'middle';
-          ctx.fillText(amtLineTxt, Math.max(pad + Math.round(6 * scale), Math.round((wPx - aw) / 2)), y + boxH / 2, wPx - pad * 2 - Math.round(12 * scale));
-          ctx.textBaseline = 'top';
-          y += boxH + Math.round(10 * scale);
-
-          centerText(`${BANK_NAMES[settings.bankId] || settings.bankId} • ${settings.bankAcc}`, is58 ? 17 : 20, 800, 4);
-          if (settings.bankOwner) centerText(String(settings.bankOwner).toUpperCase(), is58 ? 16 : 18, 700, 4);
-          const memoTxt = typeof buildVietQRMemo === 'function' ? buildVietQRMemo(order) : '';
-          if (memoTxt) centerText(`ND: ${memoTxt}`, is58 ? 15 : 17, 600, 4);
+          if (settings.bankOwner) centerText(String(settings.bankOwner).toUpperCase(), 14.5, 800, 2);
+          centerText(String(settings.bankAcc || ''), 17, 900, 4);
         }
 
-        divider(false);
-        centerText('Cảm ơn quý khách đã sử dụng dịch vụ!', is58 ? 16 : 18, 700, 4);
+        // Bottom Thank-you line pinned cleanly near bottom
+        const footY = Math.min(hPx - padBot - Math.round(18 * scale), Math.max(y + Math.round(4 * scale), hPx - padBot - Math.round(22 * scale)));
+        ctx.font = `800 ${Math.round(14.5 * scale)}px ${fontFam}`;
+        const tyTxt = 'Cảm ơn quý khách, hẹn gặp lại!';
+        const tyW = ctx.measureText(tyTxt).width;
+        ctx.fillText(tyTxt, Math.max(padX, Math.round((wPx - tyW) / 2)), footY);
 
-        const finalH = Math.min(estHeightPx, Math.max(Math.round(260 * scale), y + pad));
-        const trimmed = document.createElement('canvas');
-        trimmed.width = wPx;
-        trimmed.height = finalH;
-        trimmed.getContext('2d').drawImage(canvas, 0, 0, wPx, finalH, 0, 0, wPx, finalH);
-        const hMm = Math.ceil(finalH / (A318_DOTS_PER_MM * scale));
-        return { canvas: trimmed, widthMm: wMm, heightMm: hMm, isReceipt: true };
+        return { canvas, widthMm: wMm, heightMm: hMm, isReceipt: true };
       }
 
       // Offline Zero-Dependency Multi-Page PDF 1.4 Builder (exact mm page size for FlashLabel / FlashLabel Pro)
@@ -8131,63 +8262,100 @@ import {
           dynStyle.id = 'dynamic-page-style';
           document.head.appendChild(dynStyle);
         }
-        const receiptW = (Number(settings.receiptWidthMm) === 58) ? 58 : 80;
-        const innerW = receiptW === 58 ? 54 : 76;
-        const is58 = (receiptW === 58);
-        dynStyle.textContent = `@page { size: ${receiptW}mm auto; margin: 2mm; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: ${receiptW}mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: ${innerW}mm !important; max-width: 100% !important; font-size: ${is58 ? '9.5pt' : '10.5pt'} !important; line-height: 1.32 !important; color: #000 !important; word-break: break-word !important; overflow-wrap: anywhere !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: anywhere !important; } }`;
+        dynStyle.textContent = `@page { size: 75mm 100mm; margin: 0; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box !important; } html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 75mm !important; height: 100mm !important; overflow: hidden !important; } body > *:not(#print-area), #app-shell, #auth-gate-screen, #customer-track-screen, #modal-print-labels, #modal-extra-labels, #modal-admin-login, #modal-scanner, #modal-order-quick-info, #modal-confirm, #toast-container, #safe-update-banner, #ios-print-sheet-screen, .no-print { display: none !important; visibility: hidden !important; } #print-area { display: block !important; visibility: visible !important; position: static !important; width: 75mm !important; height: 100mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; } .print-receipt { width: 75mm !important; height: 100mm !important; padding: 1.6mm 2.5mm 1.5mm !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important; font-size: 7.8pt !important; line-height: 1.18 !important; color: #000 !important; overflow: hidden !important; } .print-receipt * { word-break: break-word !important; overflow-wrap: break-word !important; } }`;
+
         const safeItems = (order.items && typeof order.items === 'object') ? order.items : {};
-        const itemsHtml = getItemTypeNames(order)
-          .filter(k => (safeItems[k] || 0) > 0)
-          .map(k => {
-            const label = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
-            return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:1.2mm 0;font-size:${is58 ? '10pt' : '11pt'};font-weight:800;"><span>• ${escapeHtml(label)}</span><span style="white-space:nowrap;margin-left:2mm;">x ${safeItems[k]}</span></div>`;
-          })
-          .join('');
+        const activeItems = getItemTypeNames(order).filter(k => (safeItems[k] || 0) > 0);
+        const compactItems = activeItems.length > 3;
+        const itemsHtml = activeItems.length
+          ? activeItems.map((k, idx) => {
+              const label = (k === 'Quần áo' && Number(order.clothesKg) > 0) ? `${k} (${order.clothesKg} kg)` : k;
+              return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:${compactItems ? '0.35mm' : '0.55mm'} 0;font-size:${compactItems ? '7.4pt' : '8pt'};font-weight:700;"><span>#${idx + 1}. ${escapeHtml(label)}</span><span style="white-space:nowrap;margin-left:2mm;font-weight:800;">${safeItems[k]}</span></div>`;
+            }).join('')
+          : `<div style="display:flex;justify-content:space-between;align-items:baseline;margin:0.55mm 0;font-size:8pt;font-weight:700;"><span>#1. Đồ giặt ủi</span><span style="font-weight:800;">${order.totalQty || 1}</span></div>`;
+
         const amt = Math.max(0, Math.round(Number(order.amount) || 0));
         const hasBank = Boolean(settings.bankId && settings.bankAcc);
+        const qrSzMm = compactItems ? 16.5 : 20;
         let qrMarkupHtml = '';
         if (hasBank) {
           const emv = typeof buildVietQREmvPayload === 'function' ? buildVietQREmvPayload(order) : '';
-          const qrSzMm = is58 ? 42 : 52;
           if (emv && typeof generateQrMarkupForPrint === 'function') {
             const svg = generateQrMarkupForPrint(emv, 220);
-            if (svg) qrMarkupHtml = `<div style="width:${qrSzMm}mm;height:${qrSzMm}mm;margin:0 auto;">${svg.replace('<svg ', `<svg style="width:${qrSzMm}mm;height:${qrSzMm}mm;display:block;" `)}</div>`;
+            if (svg) qrMarkupHtml = `<div style="width:${qrSzMm}mm;height:${qrSzMm}mm;margin:0.5mm auto 0.4mm;">${svg.replace('<svg ', `<svg style="width:${qrSzMm}mm;height:${qrSzMm}mm;display:block;" `)}</div>`;
           }
           if (!qrMarkupHtml) {
             const qrUrl = buildVietQRUrl(order);
-            if (qrUrl) qrMarkupHtml = `<img src="${qrUrl}" style="width:${qrSzMm}mm;height:auto;margin:0 auto;display:block;" />`;
+            if (qrUrl) qrMarkupHtml = `<img src="${qrUrl}" style="width:${qrSzMm}mm;height:${qrSzMm}mm;object-fit:contain;margin:0.5mm auto 0.4mm;display:block;" />`;
           }
         }
-        const amtUnderQrText = amt > 0 ? `SỐ TIỀN: ${formatVND(amt)}` : 'SỐ TIỀN: (Khách tự nhập)';
-        const memoTxt = typeof buildVietQRMemo === 'function' ? buildVietQRMemo(order) : '';
+
+        const shopName = settings.shopName || 'Tiệm Giặt Ủi Ngọc Trí';
+        const shopWords = String(shopName).trim().split(/\s+/).filter(Boolean);
+        const mono = shopWords.length >= 2
+          ? (shopWords[shopWords.length - 2][0] + shopWords[shopWords.length - 1][0]).toUpperCase()
+          : 'NT';
+        const createdDate = order.receivedAt ? new Date(order.receivedAt) : new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dateStr = `${pad2(createdDate.getDate())}/${pad2(createdDate.getMonth() + 1)}/${createdDate.getFullYear()}`;
+        const now = new Date();
+        const printTimeStr = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}-${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const shelfLbl = typeof getOrderShelfLabel === 'function' ? getOrderShelfLabel(order) : '';
+        const dueCompact = typeof formatDueDateWithWeekdayAndPeriod === 'function' ? formatDueDateWithWeekdayAndPeriod(order) : formatDueDateTimeVN(order);
+        const bankLabel = String(BANK_NAMES[settings.bankId] || settings.bankId || '').toUpperCase();
 
         document.getElementById('print-area').innerHTML = `
           <div class="print-receipt">
-            <div style="text-align:center;font-size:${is58 ? '12.5pt' : '14.5pt'};font-weight:900;text-transform:uppercase;line-height:1.18;">${escapeHtml(settings.shopName || 'TIỆM GIẶT ỦI NGỌC TRÍ')}</div>
-            ${settings.shopAddress ? `<div style="text-align:center;font-size:${is58 ? '8.5pt' : '9.5pt'};margin-top:0.6mm;">${escapeHtml(settings.shopAddress)}</div>` : ''}
-            ${settings.shopPhone ? `<div style="text-align:center;font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:800;margin-top:0.4mm;">Hotline: ${escapeHtml(settings.shopPhone)}</div>` : ''}
-            <div style="background:#000;color:#fff;text-align:center;font-weight:900;font-size:${is58 ? '11pt' : '12.5pt'};padding:1.4mm 1mm;margin:2.2mm 0 2mm;letter-spacing:0.4px;">PHIẾU GIAO HÀNG</div>
-            <div style="font-size:${is58 ? '12pt' : '13.5pt'};font-weight:900;line-height:1.2;margin-bottom:1mm;">KH: ${escapeHtml(order.customerName || 'Khách lẻ')}</div>
-            ${order.customerPhone ? `<div style="font-size:${is58 ? '9.8pt' : '10.8pt'};font-weight:700;">SĐT: ${escapeHtml(order.customerPhone)}</div>` : ''}
-            <div style="font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:700;">Mã đơn: ${escapeHtml(order.id)}</div>
-            <div style="font-size:${is58 ? '8.8pt' : '9.8pt'};">Nhận: ${formatDateTimeVN(order.receivedAt)}</div>
-            <div style="font-size:${is58 ? '8.8pt' : '9.8pt'};">Giao: ${formatDueDateTimeVN(order)}</div>
-            <div class="divider"></div>
-            <div style="font-weight:900;font-size:${is58 ? '9.8pt' : '10.8pt'};margin-bottom:1.2mm;">CHI TIẾT ĐỒ GIẶT (Tổng: ${order.totalQty} món)</div>
-            ${itemsHtml}
-            ${order.note ? `<div style="margin-top:1.5mm;font-size:${is58 ? '9pt' : '9.5pt'};font-style:italic;font-weight:700;">Ghi chú: ${escapeHtml(order.note)}</div>` : ''}
-            <div style="border-top:0.5mm solid #000;margin:2.2mm 0;"></div>
-            <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:${is58 ? '12pt' : '13.5pt'};font-weight:900;">
-              <span>TỔNG TIỀN:</span>
-              <span>${amt > 0 ? formatVND(amt) : 'Chưa cập nhật'}</span>
+            <div>
+              <div style="text-align:center;">
+                <div style="width:6.2mm;height:6.2mm;border:0.45mm solid #000;border-radius:50%;margin:0 auto 0.7mm;display:flex;align-items:center;justify-content:center;font-size:7.6pt;font-weight:900;letter-spacing:-0.3px;">${escapeHtml(mono)}</div>
+                <div style="font-size:11pt;font-weight:900;line-height:1.1;">${escapeHtml(shopName)}</div>
+                ${settings.shopAddress ? `<div style="font-size:6.6pt;margin-top:0.35mm;">${escapeHtml(settings.shopAddress)}</div>` : ''}
+                ${settings.shopPhone ? `<div style="font-size:7.2pt;font-weight:700;margin-top:0.25mm;">Điện thoại: ${escapeHtml(settings.shopPhone)}</div>` : ''}
+              </div>
+              <div style="border-top:0.35mm dashed #000;margin:1mm 5mm;"></div>
+              <div style="text-align:center;font-size:9.8pt;font-weight:900;letter-spacing:0.3px;margin-bottom:0.9mm;">PHIẾU THANH TOÁN</div>
+
+              <div style="display:flex;justify-content:space-between;font-size:7.2pt;margin-bottom:0.4mm;">
+                <span><strong>HĐ:</strong> ${escapeHtml(order.id)}</span>
+                <span>Ngày lập: ${dateStr}</span>
+              </div>
+              <div style="font-size:7.8pt;font-weight:700;margin-bottom:0.35mm;">KH: ${escapeHtml(order.customerName || 'Khách lẻ')}${order.customerPhone ? ` - ĐT: ${escapeHtml(order.customerPhone)}` : ''}</div>
+              <div style="display:flex;justify-content:space-between;font-size:7pt;margin-bottom:0.9mm;">
+                <span>Hẹn giao: ${escapeHtml(dueCompact)}</span>
+                ${shelfLbl ? `<span style="font-weight:800;">Kệ: ${escapeHtml(shelfLbl)}</span>` : ''}
+              </div>
+
+              <div style="display:flex;justify-content:space-between;font-size:7.4pt;font-weight:900;border-bottom:0.4mm solid #000;padding-bottom:0.45mm;margin-bottom:0.55mm;">
+                <span>Hàng hóa / Dịch vụ</span>
+                <span>SL</span>
+              </div>
+              ${itemsHtml}
+              ${order.note ? `<div style="margin-top:0.5mm;font-size:6.8pt;font-style:italic;">Ghi chú: ${escapeHtml(order.note)}</div>` : ''}
+
+              <div style="border-top:0.35mm solid #000;margin:0.9mm 0 0.7mm;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;">
+                <div style="font-size:6.3pt;padding-top:0.5mm;">Giờ in: ${printTimeStr}</div>
+                <div style="text-align:right;">
+                  <div style="font-size:9.8pt;font-weight:900;line-height:1.12;">Tổng cộng: ${amt > 0 ? formatVND(amt) : 'Chưa nhập'}</div>
+                  <div style="font-size:7.2pt;font-weight:800;margin-top:0.3mm;">${order.paid ? 'Trạng thái: ĐÃ THANH TOÁN' : 'Trạng thái: Chưa thanh toán'}</div>
+                </div>
+              </div>
             </div>
-            <div style="font-size:${is58 ? '9.5pt' : '10.5pt'};font-weight:800;margin-top:1mm;">Thanh toán: ${order.paid ? 'ĐÃ THANH TOÁN' : 'CHƯA THANH TOÁN'}</div>
-            ${hasBank ? `<div class="divider"></div><div style="text-align:center;margin-top:1.5mm;"><div style="font-size:${is58 ? '9.5pt' : '10.8pt'};font-weight:900;margin-bottom:1.8mm;">QUÉT MÃ VIETQR THANH TOÁN</div>${qrMarkupHtml}<div style="border:0.5mm solid #000;padding:1.4mm 1mm;margin:2mm 0 1.4mm;font-size:${is58 ? (amt > 0 ? '11.5pt' : '9.5pt') : (amt > 0 ? '13pt' : '10.8pt')};font-weight:900;">${escapeHtml(amtUnderQrText)}</div><div style="font-size:${is58 ? '9pt' : '10pt'};font-weight:800;">${escapeHtml(BANK_NAMES[settings.bankId] || settings.bankId)} • ${escapeHtml(settings.bankAcc)}</div>${settings.bankOwner ? `<div style="font-size:${is58 ? '8.5pt' : '9.5pt'};font-weight:700;text-transform:uppercase;">${escapeHtml(settings.bankOwner)}</div>` : ''}${memoTxt ? `<div style="font-size:${is58 ? '8.2pt' : '9pt'};">ND: ${escapeHtml(memoTxt)}</div>` : ''}</div>` : ''}
-            <div class="divider"></div>
-            <div style="text-align:center;font-size:${is58 ? '9pt' : '9.8pt'};font-weight:700;">Cảm ơn quý khách đã sử dụng dịch vụ!</div>
+
+            ${hasBank ? `
+              <div style="text-align:center;margin-top:0.6mm;">
+                <div style="font-size:7.4pt;font-weight:900;letter-spacing:0.3px;">${escapeHtml(bankLabel)}</div>
+                ${qrMarkupHtml}
+                ${settings.bankOwner ? `<div style="font-size:7.1pt;font-weight:800;text-transform:uppercase;line-height:1.12;">${escapeHtml(settings.bankOwner)}</div>` : ''}
+                <div style="font-size:8.4pt;font-weight:900;letter-spacing:0.3px;line-height:1.12;">${escapeHtml(settings.bankAcc)}</div>
+              </div>
+            ` : ''}
+
+            <div style="text-align:center;font-size:7.2pt;font-weight:800;margin-top:0.5mm;">Cảm ơn quý khách, hẹn gặp lại!</div>
           </div>
         `;
-        invokeSafePrint(document.getElementById('print-area'), { title: `Phiếu giao hàng ${order.id}` });
+        invokeSafePrint(document.getElementById('print-area'), { title: `Phiếu thanh toán ${order.id} (75x100mm)` });
         } catch (err) {
           console.error('executePrintDeliveryReceipt error:', err);
           showToast('Lỗi tạo phiếu in: ' + (err && err.message ? err.message : 'Không xác định'), 'error');
@@ -12188,6 +12356,165 @@ import {
             }
           });
 
+          // Mobile Touch: Tap = open order details, Long-press (~300ms) + drag = move order onto shelf tier
+          let whTouchTimer = null;
+          let whTouchActive = false;
+          let whTouchOid = null;
+          let whTouchChip = null;
+          let whTouchGhost = null;
+          let whTouchBanner = null;
+          let whTouchStartX = 0;
+          let whTouchStartY = 0;
+          let whTouchLastX = 0;
+          let whTouchLastY = 0;
+          let whTouchScrollRaf = null;
+          let suppressNextWhClick = false;
+
+          const clearWhTouchHighlights = () => {
+            whPanel.querySelectorAll('.wh-drop-over').forEach(el => el.classList.remove('wh-drop-over'));
+            const uz = document.getElementById('wh-unassigned-zone');
+            if (uz) uz.classList.remove('bg-sky-50');
+          };
+
+          const cleanupWhTouchDrag = () => {
+            if (whTouchTimer) { clearTimeout(whTouchTimer); whTouchTimer = null; }
+            if (whTouchScrollRaf) { cancelAnimationFrame(whTouchScrollRaf); whTouchScrollRaf = null; }
+            if (whTouchChip) { whTouchChip.classList.remove('wh-dragging'); whTouchChip = null; }
+            if (whTouchGhost) { whTouchGhost.remove(); whTouchGhost = null; }
+            if (whTouchBanner) { whTouchBanner.remove(); whTouchBanner = null; }
+            clearWhTouchHighlights();
+            whTouchActive = false;
+            whTouchOid = null;
+          };
+
+          const updateWhTouchTarget = (clientX, clientY) => {
+            clearWhTouchHighlights();
+            const el = document.elementFromPoint(clientX, clientY);
+            if (!el) return null;
+            const tier = el.closest('[data-wh-drop-shelf]');
+            if (tier) {
+              tier.classList.add('wh-drop-over');
+              return { type: 'tier', el: tier };
+            }
+            const unZone = el.closest('#wh-unassigned-zone');
+            if (unZone) {
+              unZone.classList.add('bg-sky-50');
+              return { type: 'unassigned', el: unZone };
+            }
+            return null;
+          };
+
+          const runWhAutoScroll = () => {
+            if (!whTouchActive) { whTouchScrollRaf = null; return; }
+            const edge = 75;
+            const vh = window.innerHeight || 700;
+            let dy = 0;
+            if (whTouchLastY < edge) dy = -Math.ceil(((edge - whTouchLastY) / edge) * 14);
+            else if (whTouchLastY > vh - edge) dy = Math.ceil(((whTouchLastY - (vh - edge)) / edge) * 14);
+            if (dy !== 0) {
+              window.scrollBy(0, dy);
+              updateWhTouchTarget(whTouchLastX, whTouchLastY);
+            }
+            whTouchScrollRaf = requestAnimationFrame(runWhAutoScroll);
+          };
+
+          whPanel.addEventListener('touchstart', e => {
+            if (!isSuperAdmin()) return;
+            if (!e.touches || e.touches.length !== 1) { cleanupWhTouchDrag(); return; }
+            // Ignore interactive buttons/images inside the chip
+            if (e.target.closest('button, a, input, [data-wh-zoom], [data-wh-remove], [data-wh-info], [data-wh-add-after-photo], [data-wh-inspect]')) return;
+            const chip = e.target.closest('[data-wh-order-id]');
+            if (!chip) return;
+
+            cleanupWhTouchDrag();
+            const t = e.touches[0];
+            whTouchStartX = whTouchLastX = t.clientX;
+            whTouchStartY = whTouchLastY = t.clientY;
+            whTouchOid = chip.dataset.whOrderId;
+            whTouchChip = chip;
+
+            whTouchTimer = setTimeout(() => {
+              whTouchTimer = null;
+              if (!whTouchChip || !whTouchOid) return;
+              whTouchActive = true;
+              suppressNextWhClick = true;
+              try { if (navigator.vibrate) navigator.vibrate(25); } catch {}
+              whTouchChip.classList.add('wh-dragging');
+
+              // Create floating ghost clone
+              const ghost = whTouchChip.cloneNode(true);
+              ghost.classList.remove('wh-dragging', 'wh-selected-chip', 'wh-chip-found');
+              ghost.classList.add('wh-touch-ghost');
+              ghost.style.left = `${whTouchLastX}px`;
+              ghost.style.top = `${whTouchLastY}px`;
+              document.body.appendChild(ghost);
+              whTouchGhost = ghost;
+
+              // Create top guidance banner
+              const ord = orders.find(o => o.id === whTouchOid);
+              const banner = document.createElement('div');
+              banner.className = 'wh-touch-drag-banner';
+              banner.textContent = `Đang kéo: ${ord ? ord.customerName : whTouchOid} — thả vào tầng kệ để xếp`;
+              document.body.appendChild(banner);
+              whTouchBanner = banner;
+
+              updateWhTouchTarget(whTouchLastX, whTouchLastY);
+              whTouchScrollRaf = requestAnimationFrame(runWhAutoScroll);
+            }, 300);
+          }, { passive: true });
+
+          whPanel.addEventListener('touchmove', e => {
+            if (!whTouchTimer && !whTouchActive) return;
+            if (!e.touches || e.touches.length !== 1) { cleanupWhTouchDrag(); return; }
+            const t = e.touches[0];
+            whTouchLastX = t.clientX;
+            whTouchLastY = t.clientY;
+
+            if (!whTouchActive) {
+              // Cancel long-press if user moves finger to scroll
+              if (Math.hypot(t.clientX - whTouchStartX, t.clientY - whTouchStartY) > 10) {
+                cleanupWhTouchDrag();
+              }
+              return;
+            }
+
+            e.preventDefault();
+            if (whTouchGhost) {
+              whTouchGhost.style.left = `${t.clientX}px`;
+              whTouchGhost.style.top = `${t.clientY}px`;
+            }
+            updateWhTouchTarget(t.clientX, t.clientY);
+          }, { passive: false });
+
+          const finishWhTouchDrag = (e) => {
+            if (!whTouchActive) {
+              cleanupWhTouchDrag();
+              return;
+            }
+            e.preventDefault();
+            const touch = (e.changedTouches && e.changedTouches[0]) || null;
+            const dropX = touch ? touch.clientX : whTouchLastX;
+            const dropY = touch ? touch.clientY : whTouchLastY;
+            const oid = whTouchOid;
+            const target = updateWhTouchTarget(dropX, dropY);
+            cleanupWhTouchDrag();
+
+            if (oid && target) {
+              if (target.type === 'tier') {
+                assignOrderToShelf(oid, target.el.dataset.whDropShelf, Number(target.el.dataset.whDropLevel));
+              } else if (target.type === 'unassigned') {
+                removeOrderFromShelf(oid);
+              }
+            }
+            setTimeout(() => { suppressNextWhClick = false; }, 350);
+          };
+
+          whPanel.addEventListener('touchend', finishWhTouchDrag, { passive: false });
+          whPanel.addEventListener('touchcancel', () => {
+            cleanupWhTouchDrag();
+            setTimeout(() => { suppressNextWhClick = false; }, 200);
+          });
+
           whPanel.addEventListener('click', e => {
             const btnEdit = e.target.closest('[data-wh-edit-shelf]');
             if (btnEdit) { openShelfFormForEdit(btnEdit.dataset.whEditShelf); return; }
@@ -12223,13 +12550,9 @@ import {
 
             const chip = e.target.closest('[data-wh-order-id]');
             if (chip) {
+              if (suppressNextWhClick) return;
               const oid = chip.dataset.whOrderId;
-              if (!isSuperAdmin()) {
-                openOrderQuickInfoModal(oid);
-                return;
-              }
-              whSelectedOrderId = (whSelectedOrderId === oid) ? null : oid;
-              renderAdminWarehouseTab();
+              openOrderQuickInfoModal(oid);
               return;
             }
 
