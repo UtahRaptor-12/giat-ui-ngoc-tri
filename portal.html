@@ -66,8 +66,11 @@
       var BASE_VER = 'v9.1.5';
       try {
         if (/[?&]v=v?\d/i.test(window.location.search || '') && window.history && typeof window.history.replaceState === 'function') {
-          var cleanUrl = window.location.pathname + (window.location.hash || '');
-          window.history.replaceState(null, '', cleanUrl);
+          var cleanParams = new URLSearchParams(window.location.search || '');
+          cleanParams.delete('v');
+          cleanParams.delete('t');
+          var qs = cleanParams.toString();
+          window.history.replaceState(null, '', window.location.pathname + (qs ? ('?' + qs) : '') + (window.location.hash || ''));
         }
       } catch (e) {}
       try {
@@ -4450,6 +4453,7 @@
           else if (currentTab === 'deliver') renderDeliverTab();
           else if (currentTab === 'warehouse') switchWarehouseHubTab(currentWarehouseHubTab);
           else if (currentTab === 'settings') renderSettingsTab();
+          else if (currentTab === 'my-wages') renderMyWagesTab();
           const b = document.getElementById('iphone-empty-sync-banner');
           if (b && (orders.length > 0 || isCustomizedShopSettings(settings))) b.classList.add('hidden');
         }
@@ -4476,18 +4480,27 @@
       }
 
       const STORAGE_KEY_SAVED_LOGIN = 'giatui_pro_saved_login_v7';
+      let currentSessionIsPersistent = false;
       function loadActiveSession() {
         const persistent = safeGetStorage(STORAGE_KEY_SESSION);
-        if (persistent) return persistent;
+        if (persistent) {
+          currentSessionIsPersistent = true;
+          return persistent;
+        }
         try {
           const temp = sessionStorage.getItem(STORAGE_KEY_SESSION);
+          currentSessionIsPersistent = false;
           return temp ? JSON.parse(temp) : null;
         } catch (e) { return null; }
       }
       let currentSession = loadActiveSession();
       if (currentSession && currentSession.email && currentSession.email.toLowerCase() !== SUPER_ADMIN_EMAIL) {
         currentSession.role = 'receive_only';
-        safeSetStorage(STORAGE_KEY_SESSION, currentSession);
+        if (currentSessionIsPersistent) {
+          safeSetStorage(STORAGE_KEY_SESSION, currentSession);
+        } else {
+          try { sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(currentSession)); } catch (e) {}
+        }
       }
       // Pure local + GitHub architecture (zero Google Drive / Google Sheets)
 
@@ -4794,9 +4807,17 @@
         const prefix = buildOrderIdPrefix(cfg, new Date());
         let maxSeq = 0;
         const list = Array.isArray(orders) ? orders : [];
+        const allIds = new Set();
+        for (const o of list) {
+          if (o && o.id) allIds.add(String(o.id));
+        }
+        if (deletedOrderIds && typeof deletedOrderIds === 'object') {
+          for (const k of Object.keys(deletedOrderIds)) {
+            if (k) allIds.add(String(k));
+          }
+        }
         if (cfg.resetDaily) {
-          for (const o of list) {
-            const oid = String(o.id || '');
+          for (const oid of allIds) {
             if (oid.startsWith(prefix)) {
               const tail = oid.slice(prefix.length);
               const n = parseInt(tail, 10);
@@ -4804,8 +4825,7 @@
             }
           }
         } else {
-          for (const o of list) {
-            const oid = String(o.id || '');
+          for (const oid of allIds) {
             const m = oid.match(/(\d+)$/);
             if (m) {
               const n = parseInt(m[1], 10);
@@ -4813,7 +4833,13 @@
             }
           }
         }
-        return prefix + String(maxSeq + 1).padStart(cfg.seqDigits, '0');
+        let nextSeq = maxSeq + 1;
+        let candidate = prefix + String(nextSeq).padStart(cfg.seqDigits, '0');
+        while (allIds.has(candidate)) {
+          nextSeq++;
+          candidate = prefix + String(nextSeq).padStart(cfg.seqDigits, '0');
+        }
+        return candidate;
       }
 
       const STORAGE_KEY_EMERGENCY_BACKUP = 'giatui_pro_emergency_backup_v1';
@@ -5235,8 +5261,9 @@
           if (mobileDot) mobileDot.classList.add('hidden');
           if (banner) banner.classList.add('hidden');
           if (bLogout) {
-            const isImp = currentSession.authMethod === 'impersonate';
-            bLogout.querySelector('span').textContent = isImp ? 'Thoát thử quyền' : 'Đăng xuất';
+            const isImp = currentSession.method === 'impersonate' || currentSession.authMethod === 'impersonate';
+            const sp = bLogout.querySelector('span');
+            if (sp) sp.textContent = isImp ? 'Thoát thử quyền' : 'Đăng xuất';
           }
           if (bName) bName.textContent = currentSession.name || currentSession.email.split('@')[0];
           if (bEmail) bEmail.textContent = currentSession.email;
@@ -5260,7 +5287,7 @@
         }
 
         // If user is receive_only and somehow on deliver/settings, redirect to receive
-        if (!allowDeliver && currentTab === 'deliver') {
+        if ((!allowDeliver && currentTab === 'deliver') || (!admin && currentTab === 'settings')) {
           switchTab('receive');
         }
 
@@ -5969,8 +5996,9 @@
       function scheduleAutoRtdbPush(delayMs = 150) {
         try {
           const cfg = loadRtdbConfig();
-          if (!cfg.url || !cfg.enabled || !navigator.onLine) return;
+          if (!cfg.url || !cfg.enabled) return;
           _hasPendingRtdbPush = true; persistPendingSyncState();
+          if (!navigator.onLine) return;
           clearTimeout(_autoRtdbPushTimer);
           _autoRtdbPushTimer = setTimeout(() => {
             pushShopSyncToFirebaseRTDB(true, false).catch(() => {});
@@ -6682,7 +6710,7 @@
         const hasIncomingOrders = Array.isArray(data.orders) && data.orders.length > 0;
         const hasIncomingDeleted = data.deletedOrderIds && typeof data.deletedOrderIds === 'object' && Object.keys(data.deletedOrderIds).length > 0;
         if (hasIncomingOrders || hasIncomingDeleted) {
-          const makeOrderSig = o => `${o.id}|${o.updatedAt || ''}|${o.status || ''}|${o.totalQty || 0}|${o.clothesKg || 0}|${o.customerName || ''}|${o.customerPhone || ''}|${o.dueDate || ''}|${o.duePeriod || ''}|${o.amount || 0}|${o.paid ? 1 : 0}|${o.notifiedAt || ''}|${o.note || ''}|${o.shelfLocation ? o.shelfLocation.shelfId + ':' + o.shelfLocation.level : ''}`;
+          const makeOrderSig = o => `${o.id}|${o.updatedAt || ''}|${o.status || ''}|${o.totalQty || 0}|${o.clothesKg || 0}|${JSON.stringify(o.items || {})}|${Array.isArray(o.photos) ? o.photos.length : 0}|${Array.isArray(o.afterPhotos) ? o.afterPhotos.length : 0}|${o.customerName || ''}|${o.customerPhone || ''}|${o.dueDate || ''}|${o.duePeriod || ''}|${o.amount || 0}|${o.paid ? 1 : 0}|${o.notifiedAt || ''}|${o.note || ''}|${o.shelfLocation ? o.shelfLocation.shelfId + ':' + o.shelfLocation.level : ''}`;
           const prevSig = orders.map(makeOrderSig).join('||');
           const mergedOrders = mergeOrdersList(orders, data.orders || [], data.deletedOrderIds || {});
           const nextSig = mergedOrders.map(makeOrderSig).join('||');
@@ -6722,6 +6750,7 @@
           else if (currentTab === 'warehouse') switchWarehouseHubTab(currentWarehouseHubTab);
           else if (currentTab === 'settings' && !isEditingForm) renderSettingsTab();
           else if (currentTab === 'receive') { renderRecentReceived(); updateLiveLabelPreview(); }
+          else if (currentTab === 'my-wages') renderMyWagesTab();
           const b = document.getElementById('iphone-empty-sync-banner');
           if (b) b.classList.add('hidden');
         }
@@ -7850,6 +7879,10 @@
 
       function switchTab(tabName) {
         if (tabName === 'admin') tabName = 'settings';
+        if (tabName === 'settings' && !isSuperAdmin()) {
+          showToast('Trang Quản trị chỉ dành cho Admin.', 'error');
+          tabName = 'receive';
+        }
         if (tabName === 'deliver' && !canDeliver()) {
           showToast('Tài khoản của bạn chỉ được cấp quyền Nhận đồ.', 'error');
           tabName = 'receive';
@@ -8832,15 +8865,15 @@
           printDialogSeen = true;
           if (fallbackBar) fallbackBar.classList.add('hidden');
         };
-        const unlock = () => {
+        function onAfterPrint() {
+          printDialogSeen = true;
+          unlock();
+        }
+        function unlock() {
           _isPrintJobActive = false;
           window.removeEventListener('beforeprint', onBeforePrint);
           window.removeEventListener('afterprint', onAfterPrint);
-        };
-        const onAfterPrint = () => {
-          printDialogSeen = true;
-          unlock();
-        };
+        }
         window.addEventListener('beforeprint', onBeforePrint, { once: true });
         window.addEventListener('afterprint', onAfterPrint, { once: true });
         setTimeout(unlock, 1200);
@@ -11987,7 +12020,7 @@
 
       function renderAdminRevenue() {
         const today = getTodayISO(0);
-        const todayOrders = orders.filter(o => getISODateOnly(o.receivedAt) === today || o.dueDate === today);
+        const todayOrders = orders.filter(o => getISODateOnly(o.receivedAt) === today);
         const revToday = todayOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
         const paidOrders = orders.filter(o => o.paid);
         const unpaidOrders = orders.filter(o => !o.paid);
@@ -13243,27 +13276,6 @@
         // Detailed task list hidden for User (Admin only)
         const detailEl = document.getElementById('my-wage-detail-list');
         if (detailEl) detailEl.innerHTML = '';
-        if (false && detailEl) {
-        detailEl.innerHTML = filtered.length
-          ? filtered.map(w => `
-              <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/60 flex items-center justify-between gap-3">
-                <div class="min-w-0 space-y-1">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${getWageTaskBadgeHtml(w)}
-                    <span class="text-[11px] font-mono text-slate-500">${formatShortTimeVN(w.createdAt)}</span>
-                  </div>
-                  <p class="text-xs font-bold text-slate-800 truncate">
-                    ${w.orderId ? `${escapeHtml(w.orderId)} • ${escapeHtml(w.customerName || '')}` : escapeHtml(w.note || 'Xếp đồ')}
-                  </p>
-                  ${w.note ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(w.note)}</p>` : ''}
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-sm font-extrabold ${Number(w.totalWage) < 0 ? 'text-rose-600' : 'text-emerald-700'}">${Number(w.totalWage) < 0 ? '' : '+'}${formatVND(w.totalWage)}</p>
-                  ${w.photoBonus > 0 ? `<p class="text-[10px] text-sky-600 font-semibold">Gồm +${formatVND(w.photoBonus)} ảnh</p>` : ''}
-                </div>
-              </div>`).join('')
-          : ``;
-        }
         safeLucideIcons();
       }
 
@@ -15023,6 +15035,10 @@
           });
         });
         document.getElementById('btn-delete-order').addEventListener('click', () => {
+          if (settings.features && settings.features.adminOnlyDelete && !isSuperAdmin()) {
+            showToast('Chỉ Admin mới có quyền xóa đơn hàng.', 'error');
+            return;
+          }
           const o = orders.find(x => x.id === selectedOrderId);
           if (!o) return;
           openConfirm('Xóa đơn hàng?', `Bạn có chắc muốn xóa đơn ${o.id} của khách "${o.customerName}"?`, () => {
@@ -15043,8 +15059,9 @@
 
         document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
         document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-          if (typeof confirmCallback === 'function') confirmCallback();
+          const cb = confirmCallback;
           closeConfirm();
+          if (typeof cb === 'function') cb();
         });
 
         // Live preview for Order ID format editor
@@ -15197,7 +15214,7 @@
             if (ev && ev.target && String(ev.target.id || '').startsWith('set-tpl-')) {
               if (ev.target.id === 'set-tpl-calendar-mode') {
                 settings.labelTemplates = readLabelTemplateConfigFromForm();
-                try { renderLiveLabelPreview(); renderRecentReceived(); renderDeliverTab(); } catch (_) {}
+                try { updateLiveLabelPreview(); renderRecentReceived(); renderDeliverTab(); } catch (_) {}
               }
               renderAdminLabelLivePreview();
             }
@@ -15941,6 +15958,7 @@
         window.addEventListener('focus', onAppResume);
 
         // Auto-Loader handoff: wire snapshot UI, ?mode=admin auto-gate, and Dual PWA Admin install
+        let deferredInstallPrompt = window.__giatuiDeferredPrompt || null;
         renderPortalVersionSnapshotsUI();
         document.getElementById('btn-save-version-snapshot')?.addEventListener('click', async () => {
           const snap = await savePortalVersionSnapshot('Lưu thủ công bởi Admin');
@@ -15974,7 +15992,6 @@
         }
 
         // PWA Install Prompt & Standalone detection (inherits early prompt captured by Auto-Loader index.html)
-        let deferredInstallPrompt = window.__giatuiDeferredPrompt || null;
         if (deferredInstallPrompt) {
           const earlyBtn = document.getElementById('btn-trigger-native-install');
           if (earlyBtn) earlyBtn.classList.remove('hidden');

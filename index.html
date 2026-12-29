@@ -182,7 +182,11 @@
               if (!db.objectStoreNames.contains('bundles')) db.createObjectStore('bundles', { keyPath: 'id' });
               if (!db.objectStoreNames.contains('version_snapshots')) db.createObjectStore('version_snapshots', { keyPath: 'id' });
             };
-            req.onsuccess = function () { resolve(req.result); };
+            req.onsuccess = function () {
+              var db = req.result;
+              db.onversionchange = function () { try { db.close(); } catch (e) {} };
+              resolve(db);
+            };
             req.onerror = function () { reject(new Error('idb_error')); };
           } catch (e) { reject(e); }
         });
@@ -295,15 +299,15 @@
         }
       } catch (e) {}
 
-      // 0. Safe Mode: clear cached bundle and load fresh portal.html from hosting
+      // 0. Safe Mode: fetch fresh portal.html first, only clear cached bundle once fresh copy succeeds (preserves offline fallback)
       if (isSafeMode) {
         setMsg('Chế độ An toàn: đang nạp bản gốc từ máy chủ...');
-        await clearCachedBundle();
         try {
           var safeRes = await fetchWithTimeout('./portal.html?safe=1&t=' + Date.now(), {}, 8000);
           if (safeRes && safeRes.ok) {
             var safeHtml = await safeRes.text();
             if (safeHtml.length > 40000) {
+              await clearCachedBundle();
               renderPortalHtml(safeHtml, 'safe-mode-hosting', { version: LOADER_BASE_VER });
               return;
             }
